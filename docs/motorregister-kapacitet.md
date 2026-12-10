@@ -2,7 +2,7 @@
 
 Målingen bruger decimal GB, hvor 1 GB er 1.000.000.000 byte. Den fysiske lagergrænse gælder også mellem to målinger. Importørens `peak_observed_bytes` viser det højeste observerede forbrug af arkiv, PostgreSQL, indekser, WAL, sorteringsfiler og filsystemets metadata på prøvelageret.
 
-**Et fuldt ugeskift brugte højst 45,56 GB ved målingerne.** Den lokale PostgreSQL 16 gik fra udtrækket fra 29. november til 6. december. Samtlige 1.397 kontrolopslag fandt samme køretøj via plade og stelnummer gennem det vellykkede skift. Prøven havde et fysisk loft på 52 GB. Produktionssiden betjener fortsat sin stikprøve på 5.000 kilderækker, mens den afventer et afgrænset lager på Dokploy-værten.
+**Et fuldt ugeskift brugte højst 45,56 GB ved målingerne.** Den lokale PostgreSQL 16 gik fra udtrækket fra 29. november til 6. december. Samtlige 1.397 kontrolopslag fandt samme køretøj via plade og stelnummer gennem det vellykkede skift. Prøven havde et fysisk loft på 52 GB. Produktionskataloget bruger nu det fulde decemberudtræk på et afgrænset lager på 100 GB.
 
 ## Nationale kildefiler
 
@@ -135,6 +135,14 @@ Den 10. december 2026 kl. 19.33–20.27 dansk tid indlæste en separat PostgreSQ
 | Spidsforbrug på det nye lager plus den målte størrelse af de eksisterende volumener | 33.337.530.368 byte |
 | Offentlige HTTP-kontrolkald under importen med forventet svar | 312 af 312 |
 
-Kildearkivets SHA-256 matchede den lokale prøve. Den nye instans publicerede 14.204.872 kilderækker og 5.144.085 registrerede køretøjer. Opslagsprøven fandt ingen afvigelser for 236 køretøjer. Katalogets læserolle returnerede 6.125 mærker og 51.035 modeller og havde kun adgang til katalog og metadata. De offentlige HTTP-kald læste fortsat datasætstatus og Volvo fra stikprøven på 5.000 kilderækker. Den afgrænsede Compose-konfiguration blev valideret med de nye volumener før et fremtidigt skift af det offentlige katalog.
+Kildearkivets SHA-256 matchede den lokale prøve. Den nye instans publicerede 14.204.872 kilderækker og 5.144.085 registrerede køretøjer. Opslagsprøven fandt ingen afvigelser for 236 køretøjer. Katalogets læserolle returnerede 6.125 mærker og 51.035 modeller. De offentlige HTTP-kald læste fortsat datasætstatus og et Volvo-mærke fra stikprøven på 5.000 kilderækker under denne første import.
+
+### Overgang til fuldt katalog og køretøjsopslag
+
+Dokploy overtog den klargjorte database den 10. december 2026. Den automatiske importør bekræftede loftet på 100 GB, fandt samme kildefil og fortsatte med den godkendte version. Nginx skiftede katalogets upstream kl. 22.02.41 dansk tid med en konfigurationsgenindlæsning. Web- og gatewaycontainerne beholdt deres ID.
+
+Fra kl. 21.56 til 22.07 gav 928 offentlige kald til datasætstatus og mærkeopslag HTTP 200. I minuttet omkring selve skiftet lykkedes alle 88 kald, fordelt på 58 svar fra stikprøven og 30 fra det fulde udtræk. Efter skiftet returnerede også modelopslag svar fra det fulde udtræk.
+
+I Brave gennemførte en rigtig Mercantec-session login efterfulgt af ét vellykket opslag pr. nøgletype. Nummerplade og stelnummer gav samme køretøj. Direkte kald uden token og med et ugyldigt token gav HTTP 401. En databaseprøve matchede yderligere otte køretøjer på begge nøgler og kontrollerede, at tvetydige nøgler blev afvist. [Motorregister-siden](https://api-opgaver.mercantec.tech/demo/motorregister/)
 
 Motorstyrelsen beskriver gratis adgang til udtrækkets offentlige tekniske oplysninger og en normalt ugentlig opdatering. Kildesiden angiver ingen udtrykkelig licens for skolens videreudstilling gennem et elev-API. Afklar vilkårene for den anvendelse før åbning af individuelle opslag. [Motorstyrelsens beskrivelse af statistikudtrækket](https://motorst.dk/erhverv/motorregistret-for-virksomheder/faa-adgang-til-motorregistret/andre-adgange)
