@@ -22,6 +22,40 @@ Browser → Cloudflare → Traefik → gateway (nginx)
 | `web/` | `apier-web` | Endpoint-katalog (datakilde + sprog + server) |
 | `go/` | `go-api` | Golang backend (`/go/...`) |
 | rod (C#) | `opgaver-api` | OpgaverAPI .NET 10 |
+| `DmrImport/`, `Dmr/` og `ops/dmr-sync.py` | `opgaver-dmr-import` og `opgaver-dmr-db` | Motorstyrelsens ugeudtræk og et normaliseret PostgreSQL-katalog |
+
+## Motorregistret
+
+Afprøv [mærker, modeller og varianter](https://api-opgaver.mercantec.tech/demo/motorregister/) eller brug API'et direkte. De offentlige katalogsvar indeholder koder og betegnelser. Swagger findes på `/swagger`.
+
+| GET under `/api/v1/motorregister` | Resultat |
+|---|---|
+| `/dataset` | Kildetidspunkt, importtid, antal kildeposter og omfang (`sample` eller `full`) |
+| `/kinds` | Køretøjsarter |
+| `/makes?kindId=1` | Mærker for personbiler |
+| `/makes/{makeId}/models` | Modeller under mærket |
+| `/makes/{makeId}/models/{modelId}/variants` | Varianter under modellen |
+
+Brug id'erne fra det foregående svar som tekst. Listerne accepterer `q`, `limit` (1–1.000) og `offset`; model- og variantlister accepterer også `kindId`. Ved første opstart viser `/dataset` feltet `ready`. Indtil første import er klar, svarer kataloget med HTTP 503.
+
+### Lokal test og drift
+
+Udfyld en lokal `.env` ud fra `.env.example`. Kør derefter:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+docker compose logs -f opgaver-dmr-import
+```
+
+Åbn `http://localhost:8080/demo/motorregister/`. Lokal Compose bruger de første 5.000 faktiske kildeposter til hurtig test. Det er en stikprøve i filrækkefølge. I produktion publicerer første opstart en stikprøve, henter hele ZIP-filen og skifter automatisk til `full` efter validering. Workerens navngivne volumen kan genoptage en ufuldstændig download. Den tjekker som standard kilden hver 12. time. FTP-adgangen læses fra [Motorstyrelsens side om statistikudtræk](https://motorst.dk/erhverv/motorregistret-for-virksomheder/faa-adgang-til-motorregistret/andre-adgange).
+
+I databasen `motorregister` findes hver oprindelig XML-post i `dmr.raw_record`, identificeret af udtræk og rækkenummer. `dmr.vehicle` bruger Motorregistrets køretøjs-ID. `dmr.kind`, `dmr.make`, `dmr.model`, `dmr.variant` og deres relationstabeller beskriver kataloget. Nummerplade og stelnummer kan gå igen. Manglende koder med kendt tekst får et deterministisk id med præfikset `text-`. Kataloget læser det udtræk, som `dmr.active_dataset` peger på.
+
+Indlæsningen læser XML direkte fra ZIP, kontrollerer længde og CRC ved fuld import og gemmer arkivets SHA-256. Før en ny indlæsning frigøres pladsen fra det foregående inaktive datasæt. Den aktive version betjener opslag under importen. Efter et godkendt skift findes begge versioner indtil næste indlæsning. En identisk kilde springes over.
+
+De interne SQL-views `dmr.engine`, `dmr.fuel`, `dmr.inspection`, `dmr.permit` og `dmr.equipment` viser tekniske felter fra en kilderække. Brug datasæt og kilderækkens nummer som filter. PostgreSQL læser de relevante XML-poster ved forespørgslen. API'ens databasebruger kan kun læse kataloget og udtrækkets metadata. DMR-databasen genererer selv adskilte adgangskoder til API og import og gendanner deres passfiler fra sit persistente volumen ved genstart. En valgfri `DMR_POSTGRES_PASSWORD` gælder ved første oprettelse.
+
+Filen fra 6. december 2026 fyldte 7,15 GB som ZIP og 130,52 GB som XML. Dimensionér lagring til to databaseversioner, indekser, WAL, sortering og ZIP-arkiver. Standardopsætningen bruger lokale Docker-volumener på samme filsystem. `DMR_DISK_RESERVE_GIB` måler fri plads på arkivets filsystem. Ved separat database-storage skal pladsen dér overvåges særskilt. En ny fuld import med under 90 % af forrige kildepostantal afvises. Grænsen kan justeres med `DMR_MIN_FULL_RATIO` efter kontrol af kilden.
 
 ## Endpoints
 

@@ -1,6 +1,10 @@
 # Lokal: docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
 # Gateway: http://localhost:8080  |  Go: /go/  |  .NET: /swagger
 services:
+  opgaver-dmr-import:
+    environment:
+      DMR_IMPORT_MODE: ${DMR_IMPORT_MODE:-sample}
+      DMR_DISK_RESERVE_GIB: ${DMR_DISK_RESERVE_GIB:-2}
   gateway:
     ports:
       - "8080:80"
@@ -31,6 +35,9 @@ services:
       - "9001:9001"
 
 networks:
+  ingress:
+    name: apier-local-ingress
+    external: false
   default:
     name: apier-local-net
     external: false

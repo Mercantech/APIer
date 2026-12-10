@@ -1,0 +1,30 @@
+.demo-hero .brand { font-size: clamp(1.65rem, 8vw, 4.2rem); }
+
+.catalog-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.catalog-fields label {
+  display: grid;
+  gap: .35rem;
+  font-weight: 600;
+}
+
+.catalog-fields select {
+  width: 100%;
+  min-width: 0;
+  padding: .6rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--bp-bg-deep);
+  border: 1px solid var(--line);
+}
+
+.catalog-fields select:disabled { opacity: .55; }
+#variants table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; }
+#variants th, #variants td { padding: .45rem .6rem; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
+#variants th { color: var(--accent); }
+[hidden] { display: none !important; }

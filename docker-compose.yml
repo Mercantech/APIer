@@ -1,11 +1,12 @@
 # Gateway foran backends. Kun gateway har Traefik-labels.
-# Unikke service-navne på dokploy-network (ingen ekstra bridge).
+# Interne tjenester bruger stackens eget net.
 services:
   gateway:
     build:
       context: ./gateway
       dockerfile: Dockerfile
     restart: unless-stopped
+    networks: [default, ingress]
     depends_on:
       - apier-web
       - opgaver-api
@@ -26,6 +27,9 @@ services:
     restart: unless-stopped
 
   go-api:
+    networks:
+      default:
+        aliases: [apier-private-go]
     build:
       context: ./go
       dockerfile: Dockerfile
@@ -71,7 +75,8 @@ services:
 
   # S3-kompatibel object storage (unikt navn på dokploy-network)
   opgaver-minio:
-    image: minio/minio:latest
+    # Samme upstream-release som den hidtidige produktionscontainer.
+    build: ./ops/minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
@@ -95,6 +100,7 @@ services:
     environment:
       ASPNETCORE_URLS: http://+:5104
       ConnectionStrings__DefaultConnection: Host=opgaver-db;Port=5432;Database=${POSTGRES_DB:-opgaver};Username=${POSTGRES_USER:-opgaver};Password=${POSTGRES_PASSWORD}
+      ConnectionStrings__Dmr: Host=opgaver-dmr-db;Database=motorregister;Username=dmr_reader;Passfile=/run/dmr-reader/pgpass
       ConnectionStrings__MongoDB: mongodb://${MONGO_USER:-opgaver}:${MONGO_PASSWORD}@opgaver-mongo:27017/?authSource=admin
       MongoDB__Database: ${MONGO_DATABASE:-opgaverapi}
       Seed__ApiKey: ${SEED_API_KEY:?SEED_API_KEY required}
@@ -112,13 +118,64 @@ services:
       S3__SyncChampionsOnStartup: ${S3_SYNC_CHAMPIONS_ON_STARTUP:-true}
       S3__ForceSyncOnStartup: ${S3_FORCE_SYNC_ON_STARTUP:-false}
       S3__InsecureDdragon: ${S3_INSECURE_DDRAGON:-true}
+    volumes:
+      - opgaver_dmr_reader:/run/dmr-reader:ro
+
+  opgaver-dmr-db:
+    build:
+      context: .
+      dockerfile: ops/dmr-db/Dockerfile
+    restart: unless-stopped
+    shm_size: 256mb
+    environment:
+      POSTGRES_DB: motorregister
+      POSTGRES_USER: dmr
+      DMR_POSTGRES_PASSWORD: ${DMR_POSTGRES_PASSWORD:-}
+    volumes:
+      - opgaver_dmr_pgdata:/var/lib/postgresql/data
+      - opgaver_dmr_reader:/run/dmr-reader
+      - opgaver_dmr_import_login:/run/dmr-import
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "dmr", "-d", "motorregister"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  opgaver-dmr-import:
+    build:
+      context: .
+      dockerfile: DmrImport/Dockerfile
+    restart: unless-stopped
+    init: true
+    entrypoint: ["python3", "/app/dmr-sync.py"]
+    environment:
+      DMR_CONNECTION_STRING: Host=opgaver-dmr-db;Database=motorregister;Username=dmr;Passfile=/run/dmr-import/pgpass
+      DMR_IMPORT_MODE: ${DMR_IMPORT_MODE:-full}
+      DMR_SAMPLE_RECORDS: ${DMR_SAMPLE_RECORDS:-5000}
+      DMR_DISK_RESERVE_GIB: ${DMR_DISK_RESERVE_GIB:-24}
+      DMR_POLL_HOURS: ${DMR_POLL_HOURS:-12}
+      DMR_MIN_FULL_RATIO: ${DMR_MIN_FULL_RATIO:-0.9}
+    depends_on:
+      opgaver-dmr-db:
+        condition: service_healthy
+    volumes:
+      - opgaver_dmr_archives:/archive
+      - opgaver_dmr_import_login:/run/dmr-import:ro
 
 networks:
   default:
+    ipam:
+      config:
+        - subnet: ${APIER_PRIVATE_SUBNET:-10.42.115.0/27}
+  ingress:
     name: dokploy-network
     external: true
 
 volumes:
+  opgaver_dmr_archives:
+  opgaver_dmr_pgdata:
+  opgaver_dmr_reader:
+  opgaver_dmr_import_login:
   opgaver_pgdata:
   opgaver_mongodata:
   opgaver_minio_data:

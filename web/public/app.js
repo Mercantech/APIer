@@ -1083,6 +1083,7 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
           <header class="category-head">
             <h3 id="cat-title-${escapeHtml(catId)}">${escapeHtml(meta.title)}</h3>
             ${meta.description ? `<p>${escapeHtml(meta.description)}</p>` : ""}
+            ${meta.demo ? `<a href="${escapeHtml(meta.demo)}">Åbn katalogdemo →</a>` : ""}
             <span class="category-count">${eps.length} endpoint${eps.length === 1 ? "" : "s"}${typeof callStatsByCategory.get(catId) === "number" ? ` · ${(callStatsByCategory.get(catId) || 0).toLocaleString("da-DK")} kald` : ""}</span>
           </header>
           <div class="category-endpoints">

@@ -12,6 +12,7 @@ namespace OpgaverAPI.Services
         [
             new("opgaver", "Opgaver (JSON)"),
             new("countries", "Countries"),
+            new("motorregister", "Motorregistret"),
             new("pokemon", "Pokémon"),
             new("minecraft", "Minecraft"),
             new("lol", "League of Legends"),
@@ -26,6 +27,7 @@ namespace OpgaverAPI.Services
         [
             ("/Opgaver/", "opgaver"),
             ("/api/Countries", "countries"),
+            ("/api/v1/motorregister", "motorregister"),
             ("/go/pokemon", "pokemon"),
             ("/go/minecraft", "minecraft"),
             ("/LeagueOfLegends", "lol"),

@@ -9,6 +9,7 @@
     <DockerfileContext>.</DockerfileContext>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
+    <DefaultItemExcludes>$(DefaultItemExcludes);DmrImport/**;ops/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

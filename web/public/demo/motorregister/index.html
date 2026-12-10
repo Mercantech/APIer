@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Motorregistret · Mærker og modeller · APIer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=20261020bp" />
+  <link rel="stylesheet" href="/demo.css?v=20261020bp" />
+  <link rel="stylesheet" href="/demo/motorregister/catalog.css" />
+</head>
+<body>
+  <main class="demo-shell">
+    <nav class="demo-nav" aria-label="Navigation">
+      <a class="back" href="/demo">← Demoer</a>
+      <a class="btn ghost sm" href="/#cat-motorregister">API-endpoints</a>
+    </nav>
+    <header class="demo-hero">
+      <h1 class="brand">Motorregistret</h1>
+      <p class="lede">Find mærker, modeller og varianter i Motorstyrelsens køretøjsdata.</p>
+      <p class="demo-meta-line" id="dataset"></p>
+    </header>
+    <section aria-label="Mærke- og modelkatalog">
+      <div class="catalog-fields">
+        <label>Køretøjsart<select id="kind" disabled><option value="">Vælg køretøjsart</option></select></label>
+        <label>Mærke<select id="make" disabled><option value="">Vælg mærke</option></select></label>
+        <label>Model<select id="model" disabled><option value="">Vælg model</option></select></label>
+      </div>
+      <p id="status" class="demo-status" role="status">Henter datasæt …</p>
+      <button id="retry" class="btn ghost sm" type="button" hidden>Prøv igen</button>
+      <section id="variants" hidden aria-labelledby="variant-title">
+        <h2 id="variant-title">Varianter</h2>
+        <table>
+          <thead><tr><th scope="col">Variant</th><th scope="col">DMR-kode</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <button id="more" class="btn ghost sm" type="button" hidden>Vis flere varianter</button>
+      </section>
+      <p class="call-box"><a id="api-call" href="/api/v1/motorregister/dataset"><code>GET /api/v1/motorregister/dataset</code></a></p>
+    </section>
+  </main>
+  <script src="/demo/motorregister/app.js" defer></script>
+</body>
+</html>
