@@ -163,7 +163,10 @@ namespace OpgaverAPI.Controllers
         private void SetPublicImage(RmCharacter character)
         {
             if (!string.IsNullOrEmpty(character.Image))
-                character.Image = $"{_publicAssetBase}/rickandmorty/{character.ApiId}.jpeg";
+            {
+                var path = $"{_publicAssetBase}/rickandmorty/{character.ApiId}.jpeg";
+                character.Image = path.StartsWith('/') ? $"{Request.Scheme}://{Request.Host}{path}" : path;
+            }
         }
 
         /// <summary>

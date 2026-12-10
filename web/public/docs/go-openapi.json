@@ -197,7 +197,7 @@
                     "abilities": [
                       "static"
                     ],
-                    "artworkUrl": "/assets/pokemon/artwork/25.png",
+                    "artworkUrl": "https://api-opgaver.mercantec.tech/assets/pokemon/artwork/25.png",
                     "baseExperience": 112,
                     "evolutionChainId": 10,
                     "evolvesFromId": 172,
@@ -208,7 +208,7 @@
                     "isLegendary": false,
                     "isMythical": false,
                     "name": "pikachu",
-                    "spriteUrl": "/assets/pokemon/sprites/25.png",
+                    "spriteUrl": "https://api-opgaver.mercantec.tech/assets/pokemon/sprites/25.png",
                     "stats": {
                       "attack": 55,
                       "defense": 40,
@@ -272,7 +272,7 @@
                   "abilities": [
                     "static"
                   ],
-                  "artworkUrl": "/assets/pokemon/artwork/25.png",
+                  "artworkUrl": "https://api-opgaver.mercantec.tech/assets/pokemon/artwork/25.png",
                   "baseExperience": 112,
                   "baseHappiness": 70,
                   "captureRate": 190,
@@ -298,9 +298,9 @@
                   "isMythical": false,
                   "name": "pikachu",
                   "shape": "quadruped",
-                  "shinySpriteUrl": "/assets/pokemon/shiny/25.png",
+                  "shinySpriteUrl": "https://api-opgaver.mercantec.tech/assets/pokemon/shiny/25.png",
                   "speciesId": 25,
-                  "spriteUrl": "/assets/pokemon/sprites/25.png",
+                  "spriteUrl": "https://api-opgaver.mercantec.tech/assets/pokemon/sprites/25.png",
                   "stats": {
                     "attack": 55,
                     "defense": 40,
@@ -364,7 +364,7 @@
                       "evolvesFromId": 172,
                       "id": 25,
                       "name": "pikachu",
-                      "spriteUrl": "/assets/pokemon/sprites/25.png",
+                      "spriteUrl": "https://api-opgaver.mercantec.tech/assets/pokemon/sprites/25.png",
                       "types": [
                         "electric"
                       ]
@@ -373,7 +373,7 @@
                       "evolvesFromId": 25,
                       "id": 26,
                       "name": "raichu",
-                      "spriteUrl": "/assets/pokemon/sprites/26.png",
+                      "spriteUrl": "https://api-opgaver.mercantec.tech/assets/pokemon/sprites/26.png",
                       "types": [
                         "electric"
                       ]
@@ -382,7 +382,7 @@
                       "evolvesFromId": null,
                       "id": 172,
                       "name": "pichu",
-                      "spriteUrl": "/assets/pokemon/sprites/172.png",
+                      "spriteUrl": "https://api-opgaver.mercantec.tech/assets/pokemon/sprites/172.png",
                       "types": [
                         "electric"
                       ]
@@ -508,7 +508,7 @@
                     "abilities": [
                       "blaze"
                     ],
-                    "artworkUrl": "/assets/pokemon/artwork/4.png",
+                    "artworkUrl": "https://api-opgaver.mercantec.tech/assets/pokemon/artwork/4.png",
                     "baseExperience": 62,
                     "evolutionChainId": 2,
                     "evolvesFromId": null,
@@ -519,7 +519,7 @@
                     "isLegendary": false,
                     "isMythical": false,
                     "name": "charmander",
-                    "spriteUrl": "/assets/pokemon/sprites/4.png",
+                    "spriteUrl": "https://api-opgaver.mercantec.tech/assets/pokemon/sprites/4.png",
                     "stats": {
                       "attack": 52,
                       "defense": 43,
@@ -670,7 +670,7 @@
                     "abilities": [
                       "overgrow"
                     ],
-                    "artworkUrl": "/assets/pokemon/artwork/1.png",
+                    "artworkUrl": "https://api-opgaver.mercantec.tech/assets/pokemon/artwork/1.png",
                     "baseExperience": 64,
                     "evolutionChainId": 1,
                     "evolvesFromId": null,
@@ -681,7 +681,7 @@
                     "isLegendary": false,
                     "isMythical": false,
                     "name": "bulbasaur",
-                    "spriteUrl": "/assets/pokemon/sprites/1.png",
+                    "spriteUrl": "https://api-opgaver.mercantec.tech/assets/pokemon/sprites/1.png",
                     "stats": {
                       "attack": 49,
                       "defense": 49,
@@ -769,7 +769,7 @@
                     "abilities": [
                       "pressure"
                     ],
-                    "artworkUrl": "/assets/pokemon/artwork/144.png",
+                    "artworkUrl": "https://api-opgaver.mercantec.tech/assets/pokemon/artwork/144.png",
                     "baseExperience": 261,
                     "evolutionChainId": 73,
                     "evolvesFromId": null,
@@ -780,7 +780,7 @@
                     "isLegendary": true,
                     "isMythical": false,
                     "name": "articuno",
-                    "spriteUrl": "/assets/pokemon/sprites/144.png",
+                    "spriteUrl": "https://api-opgaver.mercantec.tech/assets/pokemon/sprites/144.png",
                     "stats": {
                       "attack": 85,
                       "defense": 100,

@@ -45,11 +45,11 @@ func scanPoke(sc pokeScanner) (pokeRow, error) {
 	return p, err
 }
 
-func (p pokeRow) toMap(full bool) map[string]any {
+func (p pokeRow) toMap(full bool, imageBase string) map[string]any {
 	m := map[string]any{
 		"id": p.ID, "name": p.Name, "height": p.Height, "weight": p.Weight,
 		"baseExperience": p.BaseExp, "types": p.Types, "evolvesFromId": p.EvolvesFrom,
-		"evolutionChainId": p.Chain, "spriteUrl": pokemonImageURL(p.ID, "sprites", p.Sprite),
+		"evolutionChainId": p.Chain, "spriteUrl": pokemonImageURL(imageBase, p.ID, "sprites", p.Sprite),
 		"generation": p.Generation,
 		"stats": map[string]int{
 			"hp": p.HP, "attack": p.Attack, "defense": p.Defense,
@@ -59,7 +59,7 @@ func (p pokeRow) toMap(full bool) map[string]any {
 		"hiddenAbility": nullIfEmpty(p.HiddenAbility),
 		"isLegendary":   p.IsLegendary,
 		"isMythical":    p.IsMythical,
-		"artworkUrl":    pokemonImageURL(p.ID, "artwork", p.Artwork),
+		"artworkUrl":    pokemonImageURL(imageBase, p.ID, "artwork", p.Artwork),
 	}
 	if full {
 		m["speciesId"] = p.SpeciesID
@@ -74,7 +74,7 @@ func (p pokeRow) toMap(full bool) map[string]any {
 		m["genderRate"] = p.GenderRate
 		m["hatchCounter"] = p.HatchCounter
 		m["isBaby"] = p.IsBaby
-		m["shinySpriteUrl"] = pokemonImageURL(p.ID, "shiny", p.Shiny)
+		m["shinySpriteUrl"] = pokemonImageURL(imageBase, p.ID, "shiny", p.Shiny)
 		m["isDefault"] = p.IsDefault
 	}
 	return m

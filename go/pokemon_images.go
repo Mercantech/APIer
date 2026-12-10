@@ -21,7 +21,18 @@ var pokemonImageBase = func() string {
 
 var pokemonMissingImages atomic.Pointer[map[string]struct{}]
 
-func pokemonImageURL(id int, variant, source string) string {
+func pokemonAssetBase(r *http.Request) string {
+	if !strings.HasPrefix(pokemonImageBase, "/") {
+		return pokemonImageBase
+	}
+	scheme := "http"
+	if r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https" {
+		scheme = "https"
+	}
+	return scheme + "://" + r.Host + pokemonImageBase
+}
+
+func pokemonImageURL(base string, id int, variant, source string) string {
 	if source == "" {
 		return ""
 	}
@@ -31,7 +42,7 @@ func pokemonImageURL(id int, variant, source string) string {
 			return ""
 		}
 	}
-	return pokemonImageBase + "/" + key
+	return base + "/" + key
 }
 
 func refreshPokemonImages(ctx context.Context, manifestURL string) {

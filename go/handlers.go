@@ -102,13 +102,14 @@ func (a *api) handlePokemonList(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	list := []map[string]any{}
+	imageBase := pokemonAssetBase(r)
 	for rows.Next() {
 		p, err := scanPoke(rows)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		list = append(list, p.toMap(false))
+		list = append(list, p.toMap(false, imageBase))
 	}
 	writeJSON(w, http.StatusOK, list)
 }
@@ -127,7 +128,7 @@ func (a *api) handlePokemonOne(w http.ResponseWriter, r *http.Request, idOrName 
 		http.NotFound(w, r)
 		return
 	}
-	writeJSON(w, http.StatusOK, p.toMap(true))
+	writeJSON(w, http.StatusOK, p.toMap(true, pokemonAssetBase(r)))
 }
 
 func (a *api) handlePokemonTypes(w http.ResponseWriter, r *http.Request) {
@@ -187,13 +188,14 @@ FROM go_pokemon WHERE is_default AND generation=$1 ORDER BY id`, g)
 	}
 	defer rows.Close()
 	list := []map[string]any{}
+	imageBase := pokemonAssetBase(r)
 	for rows.Next() {
 		p, err := scanPoke(rows)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		list = append(list, p.toMap(false))
+		list = append(list, p.toMap(false, imageBase))
 	}
 	if len(list) == 0 {
 		http.NotFound(w, r)
@@ -216,13 +218,14 @@ func (a *api) handlePokemonLegendary(w http.ResponseWriter, r *http.Request) {
 	}
 	defer rows.Close()
 	list := []map[string]any{}
+	imageBase := pokemonAssetBase(r)
 	for rows.Next() {
 		p, err := scanPoke(rows)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		list = append(list, p.toMap(false))
+		list = append(list, p.toMap(false, imageBase))
 	}
 	writeJSON(w, http.StatusOK, list)
 }
@@ -239,13 +242,14 @@ ORDER BY id`, strings.ToLower(typeName))
 	}
 	defer rows.Close()
 	list := []map[string]any{}
+	imageBase := pokemonAssetBase(r)
 	for rows.Next() {
 		p, err := scanPoke(rows)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		list = append(list, p.toMap(false))
+		list = append(list, p.toMap(false, imageBase))
 	}
 	if len(list) == 0 {
 		http.NotFound(w, r)
@@ -288,6 +292,7 @@ ORDER BY id`, *chain)
 	}
 	defer rows.Close()
 	chainList := []map[string]any{}
+	imageBase := pokemonAssetBase(r)
 	for rows.Next() {
 		var pid int
 		var name, sprite string
@@ -298,7 +303,7 @@ ORDER BY id`, *chain)
 			return
 		}
 		chainList = append(chainList, map[string]any{
-			"id": pid, "name": name, "evolvesFromId": from, "spriteUrl": pokemonImageURL(pid, "sprites", sprite), "types": types,
+			"id": pid, "name": name, "evolvesFromId": from, "spriteUrl": pokemonImageURL(imageBase, pid, "sprites", sprite), "types": types,
 		})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{

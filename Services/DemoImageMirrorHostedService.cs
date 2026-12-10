@@ -270,7 +270,10 @@ public sealed class DemoImageMirrorHostedService(
     private static string ValidateImage(string key, MemoryStream content)
     {
         var bytes = content.GetBuffer().AsSpan(0, (int)content.Length);
-        if (key.EndsWith(".png", StringComparison.Ordinal) &&
+        var archiveAvatar = key.StartsWith("rickandmorty/", StringComparison.Ordinal)
+            && key.EndsWith(".jpeg", StringComparison.Ordinal);
+        // The upstream avatar archive includes original PNGs named with the .jpeg suffix.
+        if ((key.EndsWith(".png", StringComparison.Ordinal) || archiveAvatar) &&
             bytes.StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }))
             return "image/png";
         if (key.EndsWith(".jpeg", StringComparison.Ordinal) && bytes.Length > 3 &&
