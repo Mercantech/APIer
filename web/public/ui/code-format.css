@@ -1,0 +1,58 @@
+:root {
+  --code-surface: #071b2b;
+  --code-ink: #e8f4fb;
+  --code-property: #8ee6f6;
+  --code-string: #ffe095;
+  --code-number: #a7e9c5;
+  --code-keyword: #d5c4ff;
+  --code-path: #b7d8ff;
+  --code-punctuation: #acc7da;
+  --code-comment: #a0b7c8;
+}
+
+.apier-code {
+  color: var(--code-ink);
+  font-family: var(--mono, ui-monospace, monospace);
+}
+
+pre.apier-code-block {
+  max-inline-size: 100%;
+  overflow: auto;
+  background-color: var(--code-surface);
+  tab-size: 2;
+}
+
+pre.apier-code-block > code {
+  display: block;
+  min-inline-size: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.apier-code-block:focus-visible {
+  outline: 2px solid var(--accent, var(--code-property));
+  outline-offset: -2px;
+}
+
+.apier-code .apier-code-property { color: var(--code-property); }
+.apier-code .apier-code-string { color: var(--code-string); }
+.apier-code .apier-code-number { color: var(--code-number); }
+.apier-code .apier-code-keyword,
+.apier-code .apier-code-literal { color: var(--code-keyword); }
+.apier-code .apier-code-path { color: var(--code-path); }
+.apier-code .apier-code-punctuation { color: var(--code-punctuation); }
+.apier-code .apier-code-comment { color: var(--code-comment); }
+
+@media print {
+  :root {
+    --code-surface: #fff;
+    --code-ink: #101f30;
+    --code-property: #045970;
+    --code-string: #68460a;
+    --code-number: #1f6039;
+    --code-keyword: #593690;
+    --code-path: #174983;
+    --code-punctuation: #3a5265;
+    --code-comment: #40586a;
+  }
+}

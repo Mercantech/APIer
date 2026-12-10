@@ -56,17 +56,18 @@
     app.innerHTML = `
       <section class="detail-panel" style="margin-bottom:1rem">
         <h2 style="margin:0 0 0.5rem;font-size:1.25rem">Diesel</h2>
-        <div class="call-box"><code>GET /Opgaver/Diesel</code></div>
+        <div class="call-box"><code data-code-language="http">GET /Opgaver/Diesel</code></div>
         ${spark(diesel, "#3dd6c6")}
         ${table(diesel)}
       </section>
       <section class="detail-panel">
         <h2 style="margin:0 0 0.5rem;font-size:1.25rem">Miles95</h2>
-        <div class="call-box"><code>GET /Opgaver/Miles95</code></div>
+        <div class="call-box"><code data-code-language="http">GET /Opgaver/Miles95</code></div>
         ${spark(miles, "#f0b429")}
         ${table(miles)}
       </section>
       <p style="margin-top:1rem"><a class="btn primary sm" href="/demo/spil/pris">Spil Pris-gæt →</a></p>`;
+    window.ApierCode.enhance(app);
   })().catch((e) => {
     status.textContent = e.message || "Fejl";
     status.classList.add("error");

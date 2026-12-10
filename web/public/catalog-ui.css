@@ -214,7 +214,19 @@
 .cat-storage span:not(:empty)::before { content: " · "; }
 .cat-auth { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin: 10px 0; padding: 10px; background: #3a3225; color: #ffdc80; border-radius: 5px; font-size: .88rem; }
 .cat-params { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
-.cat-params label { flex: 1 1 140px; min-width: 0; }
+.cat-params label { flex: 1 1 140px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.cat-examples { min-width: 0; padding: 0; margin: 14px 0; border: 0; }
+.cat-examples legend { padding: 0 0 6px; color: var(--text); font-weight: 650; font-size: .9rem; }
+.cat-examples > div { display: flex; flex-wrap: wrap; gap: 7px; }
+.cat-examples .cat-example {
+  display: grid; gap: 3px; max-width: 100%; padding: 8px 11px; text-align: left;
+  background: var(--cat-code); border: 1px solid var(--cat-field-border); border-radius: 6px;
+  color: var(--text); font-size: .87rem; line-height: 1.4;
+}
+.cat-example code { color: var(--muted); font: .74rem/1.45 var(--mono, monospace); overflow-wrap: anywhere; }
+.cat-example:hover, .cat-example[aria-pressed=true] { border-color: var(--accent); background: var(--cat-selected); }
+.cat-example[aria-pressed=true] code { color: var(--accent); }
+.cat-examples .cat-text-button { margin-top: 6px; }
 .cat-query, .cat-code-details { margin: 12px 0; }
 .cat-code-details { border-top: 1px solid var(--line); padding-top: 13px; margin-bottom: 0; }
 .cat-query summary, .cat-code-details summary { width: fit-content; color: var(--text); font-size: .89rem; font-weight: 650; padding: 5px 0; }
@@ -240,11 +252,6 @@
 .cat-code-head button:disabled { opacity: .6; }
 .cat-code-frame pre { padding: 14px; margin: 0; max-height: 320px; overflow: auto; font: .8rem/1.55 var(--mono, monospace); white-space: pre; }
 .cat-code-frame code { font: inherit; background: transparent; color: inherit; }
-.cat-code-frame .tok-kw, .cat-code-frame .tok-flag { color: #8bdffc; }
-.cat-code-frame .tok-str { color: #a1ebcf; }
-.cat-code-frame .tok-key { color: #ffdc80; }
-.cat-code-frame .tok-num, .cat-code-frame .tok-bool { color: #dac0fc; }
-.cat-code-frame .tok-comment { color: #abc6d9; }
 .cat-empty { padding: 25px; border: 1px dashed var(--cat-field-border); border-radius: 9px; background: var(--panel); }
 @media (max-width: 760px) {
   .catalog-workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }

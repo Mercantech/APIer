@@ -31,7 +31,7 @@
   async function get(path, signal) {
     const url = base + path;
     apiCall.href = url;
-    apiCall.firstElementChild.textContent = "GET " + url;
+    window.ApierCode.render(apiCall.firstElementChild, "GET " + url, "http");
     const response = await fetch(url, { signal, headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error(`API-kaldet mislykkedes (HTTP ${response.status}).`);
     return response.json();

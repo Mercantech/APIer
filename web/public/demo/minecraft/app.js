@@ -123,7 +123,7 @@
     }
     detail.innerHTML = `
       <h2 style="margin:0 0 0.5rem;font-size:1.35rem">Recipes</h2>
-      <div class="call-box"><code>GET ${escapeHtml(url)}</code></div>
+      <div class="call-box"><code data-code-language="http">GET ${escapeHtml(url)}</code></div>
       <div class="recipe-list">
         ${list
           .map((r) => {
@@ -137,19 +137,16 @@
                 <span class="demo-meta-line"> × ${r.resultCount ?? 1}</span>
               </div>
             </div>
-            <pre>${escapeHtml(JSON.stringify(r.raw ?? r, null, 2))}</pre>
+            <pre class="demo-json"></pre>
           </article>`;
           })
           .join("")}
       </div>`;
-  }
-
-  function sanitizeDetail(it) {
-    const copy = { ...it };
-    for (const k of ["hardness", "width", "height", "temperature", "rainfall"]) {
-      if (k in copy) copy[k] = roundNum(copy[k]);
-    }
-    return copy;
+    detail.querySelectorAll(".demo-json").forEach((pre, index) => {
+      const recipe = list[index];
+      window.ApierCode.render(pre, recipe.raw ?? recipe, "json");
+    });
+    window.ApierCode.enhance(detail);
   }
 
   function showItem(it, listUrl) {
@@ -166,14 +163,16 @@
         </div>
       </div>
       <div class="call-box">
-        <code>GET ${escapeHtml(listUrl)}</code>
+        <code data-code-language="http">GET ${escapeHtml(listUrl)}</code>
         ${
           tab === "items" || tab === "blocks"
             ? `<br /><button type="button" class="btn ghost sm" id="btnRecipe" style="margin-top:0.6rem">Find recipe</button>`
             : ""
         }
       </div>
-      <pre class="demo-json" style="margin-top:1rem;max-height:40vh">${escapeHtml(JSON.stringify(sanitizeDetail(it), null, 2))}</pre>`;
+      <pre class="demo-json" style="margin-top:1rem;max-height:40vh"></pre>`;
+    window.ApierCode.render(detail.querySelector(".demo-json"), it, "json");
+    window.ApierCode.enhance(detail);
 
     document.getElementById("btnRecipe")?.addEventListener("click", () => {
       tab = "recipes";

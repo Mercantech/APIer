@@ -19,15 +19,15 @@
       data != null;
     return `<article class="recipe-block" style="border-color:${ok ? "rgba(61,214,198,0.45)" : "rgba(232,120,120,0.5)"}">
       <strong>${escapeHtml(title)}</strong>
-      <div class="demo-meta-line"><code>GET ${escapeHtml(path)}</code></div>
-      <pre class="demo-json" style="margin-top:0.5rem;max-height:220px">${escapeHtml(JSON.stringify(data, null, 2))}</pre>
+      <div class="demo-meta-line"><code data-code-language="http">GET ${escapeHtml(path)}</code></div>
+      <pre data-code-language="json" class="demo-json" style="margin-top:0.5rem;max-height:220px">${escapeHtml(JSON.stringify(data, null, 2))}</pre>
     </article>`;
   }
 
   function statsByCategory(body) {
     const cats = body?.categories || [];
     if (!cats.length) {
-      return `<pre class="demo-json">${escapeHtml(JSON.stringify(body, null, 2))}</pre>`;
+      return `<pre data-code-language="json" class="demo-json">${escapeHtml(JSON.stringify(body, null, 2))}</pre>`;
     }
     const rows = cats
       .map((c) => {
@@ -35,7 +35,7 @@
           .slice(0, 8)
           .map(
             (e) =>
-              `<li><code>${escapeHtml(e.method)} ${escapeHtml(e.path)}</code> — <strong>${Number(e.calls).toLocaleString("da-DK")}</strong></li>`
+              `<li><code data-code-language="http">${escapeHtml(e.method)} ${escapeHtml(e.path)}</code> — <strong>${Number(e.calls).toLocaleString("da-DK")}</strong></li>`
           )
           .join("");
         const more =
@@ -89,11 +89,12 @@
         ${card("Go health", results.go.path, results.go.body)}
         <article class="recipe-block" style="border-color:rgba(61,214,198,0.45)">
           <strong>Kaldestatistik — alle kategorier</strong>
-          <div class="demo-meta-line"><code>GET ${escapeHtml(results.stats.path)}</code></div>
+          <div class="demo-meta-line"><code data-code-language="http">GET ${escapeHtml(results.stats.path)}</code></div>
           <div style="margin-top:0.65rem">${statsByCategory(results.stats.body)}</div>
         </article>
         ${card("Go info", results["go-info"].path, results["go-info"].body)}
       </div>`;
+    window.ApierCode.enhance(app);
     document.getElementById("btnRefresh").addEventListener("click", () => load().catch(showErr));
   }
 

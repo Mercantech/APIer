@@ -26,6 +26,7 @@
     dialog.scrollTop = 0;
     try {
       await load(signal);
+      if (!signal.aborted) window.ApierCode.enhance(content);
     } catch {
       if (signal.aborted) return;
       const message = document.createElement("p");

@@ -122,8 +122,8 @@ body.reference-page {
   white-space: pre-wrap; tab-size: 2; font: .82rem/1.6 var(--mono); color: inherit;
 }
 .ref-example pre code { font: inherit; }
-.ref-key { color: #87ddf4; }
-.ref-value { color: #ffdc80; }
+.ref-code-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.ref-code-actions a { color: var(--accent); text-underline-offset: .17em; }
 .ref-spec-links { display: flex; align-items: center; gap: .35rem .85rem; flex-wrap: wrap; color: var(--muted); font-size: .83rem; padding: .1rem .1rem 0; }
 .ref-spec-links span { font-weight: 650; }
 .ref-group-head { margin: 0; padding: 1.4rem 1.1rem; border-left: 3px solid var(--accent); background: var(--ref-raised); }
@@ -189,7 +189,7 @@ body.reference-page {
     color-scheme: light;
   }
   .ref-intro::before { display: none; }
-  .ref-value, .ref-key { color: #174e61; }
+  .ref-code-actions { display: none; }
   .ref-method[data-method] { background: white; color: #142334; border: 1px solid #879baa; }
   .site-masthead, .ref-sidebar, .ref-footer, .ref-copy, .ref-permalink { display: none; }
   .ref-layout { display: block; }

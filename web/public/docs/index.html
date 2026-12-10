@@ -7,9 +7,11 @@
   <title>API-dokumentation · API-opgaver</title>
   <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css?v=20261210blueprint">
-  <link rel="stylesheet" href="/docs/reference.css?v=20261210blueprint">
-  <script defer src="/docs/dotnet.js?v=1"></script>
-  <script defer src="/docs/reference.js?v=1"></script>
+  <link rel="stylesheet" href="/docs/reference.css?v=2">
+  <link rel="stylesheet" href="/ui/code-format.css">
+  <script defer src="/ui/code-format.js"></script>
+  <script defer src="/docs/dotnet.js?v=2"></script>
+  <script defer src="/docs/reference.js?v=2"></script>
 </head>
 <body class="reference-page">
   <a class="skip-link" href="#introduction">Gå til dokumentationen</a>
@@ -71,19 +73,22 @@
       <section id="getting-started" class="ref-row ref-guide" aria-labelledby="first-call-title">
         <div class="ref-body">
           <h2 id="first-call-title">Dit første kald</h2>
-          <p>Hent bilmærket Volvo med et offentligt <code>GET</code>-kald. Parameteren <code>q</code> søger i mærkets navn, og <code>limit=1</code> begrænser svaret til ét resultat.</p>
+          <p>Find Volvo blandt personbiler i Motorregistret. Brug <code>kindId=1</code> til at vælge personbiler, <code>q=volvo</code> til at søge i mærkets navn og <code>limit=1</code> til at hente ét resultat.</p>
           <p>Svaret er en JSON-liste. Gem mærkets <code>id</code> som tekst, og brug det som <code>makeId</code>, når du henter modeller.</p>
-          <div class="ref-inline-links"><a href="/api/v1/motorregister/makes?q=volvo&amp;limit=1">Åbn svaret i browseren</a><a href="#get-api-v1-motorregister-makes-makeid-models">Gå til modelopslaget</a></div>
+          <div class="ref-inline-links"><a href="/api/v1/motorregister/makes?kindId=1&amp;q=volvo&amp;limit=1">Åbn svaret i browseren</a><a href="#get-api-v1-motorregister-makes-makeid-models">Gå til modelopslaget</a></div>
         </div>
         <div class="ref-examples">
           <div class="ref-example">
             <div class="ref-code-head"><span>Forespørgsel · cURL</span><button type="button" class="ref-copy" data-copy-target="first-request">Kopiér</button></div>
-            <pre><code id="first-request">curl "https://api-opgaver.mercantec.tech/api/v1/motorregister/makes?q=volvo&amp;limit=1"</code></pre>
+            <pre><code id="first-request" data-code-language="bash">curl "https://api-opgaver.mercantec.tech/api/v1/motorregister/makes?kindId=1&amp;q=volvo&amp;limit=1"</code></pre>
           </div>
           <div class="ref-example">
             <div class="ref-code-head"><span>Svar · 200 OK</span><button type="button" class="ref-copy" data-copy-target="first-response">Kopiér</button></div>
-            <pre><code id="first-response">[
-  { <span class="ref-key">"id"</span>: <span class="ref-value">"10280"</span>, <span class="ref-key">"name"</span>: <span class="ref-value">"VOLVO"</span> }
+            <pre><code id="first-response" data-code-language="json">[
+  {
+    "id": "10280",
+    "name": "VOLVO"
+  }
 ]</code></pre>
           </div>
         </div>
@@ -103,12 +108,12 @@
         <div class="ref-examples">
           <div class="ref-example">
             <div class="ref-code-head"><span>API-nøgle · Bash</span><button type="button" class="ref-copy" data-copy-target="api-key-request">Kopiér</button></div>
-            <pre><code id="api-key-request">curl -H "X-Api-Key: $API_KEY" \
+            <pre><code id="api-key-request" data-code-language="bash">curl -H "X-Api-Key: $API_KEY" \
   "https://api-opgaver.mercantec.tech/LeagueOfLegends/classes"</code></pre>
           </div>
           <div class="ref-example">
             <div class="ref-code-head"><span>Mercantec-access-token · Bash</span><button type="button" class="ref-copy" data-copy-target="token-request">Kopiér</button></div>
-            <pre><code id="token-request">curl -H "Authorization: Bearer $ACCESS_TOKEN" \
+            <pre><code id="token-request" data-code-language="bash">curl -H "Authorization: Bearer $ACCESS_TOKEN" \
   "https://api-opgaver.mercantec.tech/api/ApiKeys"</code></pre>
           </div>
         </div>
@@ -120,15 +125,16 @@
           <p>I Motorregistrets lister finder <code>q</code> navne, der indeholder søgeteksten, uanset store og små bogstaver. Brug <code>limit</code> til at vælge antal poster og <code>offset</code> til at springe poster over.</p>
           <p>Start med <code>offset=0</code>. Hent de næste 25 poster med <code>offset=25</code>. Når en side indeholder færre end 25 poster, er du nået til slutningen.</p>
           <p>Motorregistret bruger som standard 100 poster og tillader op til 1.000 pr. kald. Se parametrene under det enkelte endpoint for andre datasæt.</p>
+          <div class="ref-inline-links"><a href="#get-api-rickandmorty-characters">Kombinér navn, status og art</a><a href="#get-go-pokemon">Filtrér Pokémon efter type og generation</a></div>
         </div>
         <div class="ref-examples">
           <div class="ref-example">
             <div class="ref-code-head"><span>Første side · cURL</span><button type="button" class="ref-copy" data-copy-target="page-one">Kopiér</button></div>
-            <pre><code id="page-one">curl "https://api-opgaver.mercantec.tech/api/v1/motorregister/makes?limit=25&amp;offset=0"</code></pre>
+            <pre><code id="page-one" data-code-language="bash">curl "https://api-opgaver.mercantec.tech/api/v1/motorregister/makes?limit=25&amp;offset=0"</code></pre>
           </div>
           <div class="ref-example">
             <div class="ref-code-head"><span>Næste side · cURL</span><button type="button" class="ref-copy" data-copy-target="page-two">Kopiér</button></div>
-            <pre><code id="page-two">curl "https://api-opgaver.mercantec.tech/api/v1/motorregister/makes?limit=25&amp;offset=25"</code></pre>
+            <pre><code id="page-two" data-code-language="bash">curl "https://api-opgaver.mercantec.tech/api/v1/motorregister/makes?limit=25&amp;offset=25"</code></pre>
           </div>
         </div>
       </section>
@@ -147,11 +153,11 @@
         <div class="ref-examples">
           <div class="ref-example">
             <div class="ref-code-head"><span>Vis status og headere · cURL</span><button type="button" class="ref-copy" data-copy-target="status-request">Kopiér</button></div>
-            <pre><code id="status-request">curl -i "https://api-opgaver.mercantec.tech/LeagueOfLegends/classes"</code></pre>
+            <pre><code id="status-request" data-code-language="bash">curl -i "https://api-opgaver.mercantec.tech/LeagueOfLegends/classes"</code></pre>
           </div>
           <div class="ref-example">
             <div class="ref-code-head"><span>Uden API-nøgle · 401 Unauthorized</span></div>
-            <pre><code>"Header X-Api-Key mangler. Log ind på kataloget og opret en API-nøgle."</code></pre>
+            <pre><code data-code-language="json">"Header X-Api-Key mangler. Log ind på kataloget og opret en API-nøgle."</code></pre>
           </div>
         </div>
       </section>

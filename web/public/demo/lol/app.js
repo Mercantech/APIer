@@ -211,10 +211,12 @@
         </div>
         <div class="call-box">
           <div>API-kald</div>
-          <code>GET /LeagueOfLegends/${escapeHtml(c.id)}</code><br />
-          <code>Header: X-Api-Key: …</code>
+          <code data-code-language="http">GET /LeagueOfLegends/${encodeURIComponent(c.id)}</code><br />
+          <code data-code-language="http">X-Api-Key: DIN_API_NØGLE</code>
         </div>
-        <pre class="demo-json" style="margin-top:1rem;max-height:40vh">${escapeHtml(JSON.stringify(c, null, 2))}</pre>`;
+        <pre class="demo-json" style="margin-top:1rem;max-height:40vh"></pre>`;
+      window.ApierCode.render(detail.querySelector(".demo-json"), c, "json");
+      window.ApierCode.enhance(detail);
       detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (e) {
       detail.innerHTML = `<p class="demo-status error">${escapeHtml(e.message)}</p>`;

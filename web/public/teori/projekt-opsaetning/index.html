@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/teori/widgets.css?v=20261210ux" />
 <link rel="stylesheet" href="/teori/highlight.css?v=20261210blueprint" />
 <link rel="stylesheet" href="/teori/teori.css?v=20261210blueprint" />
+<link rel="stylesheet" href="/ui/code-format.css" />
 </head>
 <body class="theory-page">
 <a class="theory-skip" href="#indhold">Gå til indhold</a>
@@ -113,7 +114,7 @@ app.Run();</pre>
 <p>Checkliste før første API-kald: <code>OpgaverApi:BaseUrl</code> i config → <code>AddHttpClient</code> → breakpoint i service → F5 → Network viser korrekt host.</p>
 
 <h2 id="appsettings-og-secrets">appsettings og secrets</h2>
-<pre class="teori-code language-json">{
+<pre class="teori-code" data-code-language="json">{
   "OpgaverApi": {
     "BaseUrl": "https://api-opgaver.mercantec.tech"
   }
@@ -187,6 +188,7 @@ app.Run();</pre>
 <script src="/teori/vendor/prism/prism-markup.min.js"></script>
 <script src="/teori/vendor/prism/prism-csharp.min.js"></script>
 <script src="/teori/vendor/prism/prism-cshtml.min.js"></script>
-<script src="/teori/highlight.js?v=20261018stats"></script>
+<script src="/ui/code-format.js"></script>
+<script src="/teori/highlight.js?v=20261210json"></script>
 </body>
 </html>

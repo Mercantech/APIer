@@ -165,8 +165,8 @@ import { countryFlag } from "/ui/country-flags.js?v=2";
       </div>
       <div class="call-box">
         <div>API-kald</div>
-        <code>GET /api/Countries/name/${escapeHtml(commonName(c))}</code><br />
-        <code>GET /api/Countries/borders/${escapeHtml(commonName(c))}</code>
+        <code data-code-language="http">GET /api/Countries/name/${encodeURIComponent(commonName(c))}</code><br />
+        <code data-code-language="http">GET /api/Countries/borders/${encodeURIComponent(commonName(c))}</code>
       </div>
       <h3 style="margin:1.25rem 0 0.35rem;font-size:1rem">Nabolande</h3>
       <div class="border-row">

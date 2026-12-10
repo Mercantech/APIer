@@ -186,9 +186,9 @@
 
       <div class="call-box">
         <div>API-kald</div>
-        <code>GET /go/pokemon/${p.id}</code><br />
-        <code>GET /go/pokemon/${p.id}/evolutions</code><br />
-        <code>GET /go/pokemon?generation=${p.generation || 1}&amp;type=${(p.types || ["normal"])[0]}</code>
+        <code data-code-language="http">GET /go/pokemon/${p.id}</code><br />
+        <code data-code-language="http">GET /go/pokemon/${p.id}/evolutions</code><br />
+        <code data-code-language="http">GET /go/pokemon?generation=${p.generation || 1}&amp;type=${encodeURIComponent((p.types || ["normal"])[0])}</code>
       </div>
       <h3 class="detail-sub">Evolution</h3>
       <div class="evo-row">

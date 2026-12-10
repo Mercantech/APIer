@@ -93,6 +93,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/v1/motorregister/kinds",
+      examples: [
+        { label: "Arter med »motor« i navnet", query: { q: "motor", limit: 3 } },
+      ],
       title: "Køretøjsarter",
       summary: "Hent køretøjsarternes navne og id’er. Brug id som kindId i de næste opslag.",
       source: { type: "postgres", detail: "DMR-katalog" },
@@ -102,6 +105,10 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/v1/motorregister/makes",
+      examples: [
+        { label: "Citroën blandt personbiler", query: { kindId: "1", q: "citroën", limit: 3 } },
+        { label: "Fem mærker efter de første fem", query: { limit: 5, offset: 5 } },
+      ],
       title: "Mærker",
       summary: "Filtrér mærker på køretøjsart med kindId eller søg på navn med q. Brug limit og offset til sideinddeling.",
       source: { type: "postgres", detail: "DMR-katalog" },
@@ -111,6 +118,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/v1/motorregister/makes/{makeId}/models",
+      examples: [
+        { label: "Volvos V60-modeller", params: { makeId: "10280" }, query: { kindId: "1", q: "V60", limit: 3 } },
+      ],
       title: "Modeller for et mærke",
       summary: "Hent modellerne for det valgte mærke. Tilføj kindId for at afgrænse til en køretøjsart.",
       source: { type: "postgres", detail: "DMR-katalog" },
@@ -120,6 +130,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/v1/motorregister/makes/{makeId}/models/{modelId}/variants",
+      examples: [
+        { label: "D4-varianter af Volvo V60", params: { makeId: "10280", modelId: "10280392" }, query: { kindId: "1", q: "D4", limit: 3 } },
+      ],
       title: "Varianter for en model",
       summary: "Hent modelvarianterne under det valgte mærke. Filtrér eventuelt på kindId.",
       source: { type: "postgres", detail: "DMR-katalog" },
@@ -201,6 +214,19 @@ window.APIER_CATALOG = {
     },
     {
       method: "GET",
+      path: "/api/Countries/filter",
+      title: "Lande efter geografi og befolkning",
+      summary: "Kombinér region, underregion, indbyggertal og adgang til havet i samme søgning.",
+      examples: [
+        { label: "Europæiske lande uden kyst", query: { region: "Europe", landlocked: true } },
+        { label: "Mindst fem millioner indbyggere i Nordeuropa", query: { subregion: "Northern Europe", minPopulation: 5000000 } },
+      ],
+      source: { type: "mongodb", detail: "Filtrering på countries" },
+      backend: "dotnet",
+      category: "countries",
+    },
+    {
+      method: "GET",
       path: "/api/Countries/region/{region}",
       title: "Lande efter region",
       summary: "Filtrér lande på region, fx Europe.",
@@ -220,6 +246,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/StarWars/people",
+      examples: [
+        { label: "Figurer med Skywalker i navnet", query: { name: "Skywalker", limit: 3 } },
+      ],
       title: "SW people",
       summary: "Karakterer med homeworld/films/starships-URL'er. Query: name, gender, q.",
       source: { type: "postgres", detail: "StarWarsPeople" },
@@ -229,6 +258,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/StarWars/planets",
+      examples: [
+        { label: "Planeter med ørken", query: { terrain: "desert", limit: 3 } },
+      ],
       title: "SW planets",
       summary: "Planeter. Query: name, climate, terrain, q.",
       source: { type: "postgres", detail: "StarWarsPlanets" },
@@ -238,6 +270,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/StarWars/films",
+      examples: [
+        { label: "Find A New Hope", query: { title: "A New Hope" } },
+      ],
       title: "SW films",
       summary: "Film med episode_id og relationer. Se også /films/episode/{n}.",
       source: { type: "postgres", detail: "StarWarsFilms" },
@@ -247,6 +282,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/StarWars/species",
+      examples: [
+        { label: "Pattedyr", query: { classification: "mammal", limit: 3 } },
+      ],
       title: "SW species",
       summary: "Arter. Query: name, classification, q.",
       source: { type: "postgres", detail: "StarWarsSpecies" },
@@ -256,6 +294,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/StarWars/starships",
+      examples: [
+        { label: "Find Millennium Falcon", query: { name: "Millennium Falcon" } },
+      ],
       title: "SW starships",
       summary: "Rumskibe. Query: name, starshipClass, manufacturer, q.",
       source: { type: "postgres", detail: "StarWarsStarships" },
@@ -275,6 +316,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/Terraria/items",
+      examples: [
+        { label: "Våben, der kan fremstilles", query: { category: "weapon", craftable: true, limit: 3 } },
+      ],
       title: "Terraria items",
       summary: "Query: category (weapon|armor|…), damageType, craftable, q.",
       source: { type: "postgres", detail: "TerrariaItems" },
@@ -284,6 +328,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/Terraria/items/weapons",
+      examples: [
+        { label: "Nærkampsvåben", query: { damageType: "Melee", limit: 3 } },
+      ],
       title: "Terraria weapons",
       summary: "Våben (category=weapon).",
       source: { type: "postgres", detail: "TerrariaItems" },
@@ -293,6 +340,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/Terraria/recipes",
+      examples: [
+        { label: "Træopskrifter ved en Work Bench", query: { station: "Work Bench", ingredient: "Wood", limit: 3 } },
+      ],
       title: "Terraria recipes",
       summary: "Crafting. Query: result, station, ingredient, q.",
       source: { type: "postgres", detail: "TerrariaRecipes" },
@@ -302,6 +352,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/Terraria/bosses",
+      examples: [
+        { label: "Bosser før Hardmode", query: { stage: "Pre-Hardmode" } },
+      ],
       title: "Terraria bosses",
       summary: "Boss progression. Query: stage (Pre-Hardmode|Hardmode|Event).",
       source: { type: "postgres", detail: "TerrariaNpcs WHERE IsBoss" },
@@ -320,6 +373,10 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/RickAndMorty/characters",
+      examples: [
+        { label: "Levende figurer med Rick i navnet", query: { name: "Rick", status: "Alive", limit: 3 } },
+        { label: "Tre rumvæsner", query: { species: "Alien", limit: 3 } },
+      ],
       title: "RM characters",
       summary:
         "826 characters. Query: name, status, species, type, gender, q, limit, offset.",
@@ -360,6 +417,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/RickAndMorty/locations",
+      examples: [
+        { label: "Steder i dimension C-137", query: { dimension: "C-137", limit: 3 } },
+      ],
       title: "RM locations",
       summary: "126 locations. Query: name, type, dimension, q.",
       source: { type: "postgres", detail: "RickAndMortyLocations" },
@@ -369,6 +429,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/RickAndMorty/episodes",
+      examples: [
+        { label: "Første episode", query: { episode: "S01E01" } },
+      ],
       title: "RM episodes",
       summary: "51 episodes. Query: name, episode (kode), q. Se også /episodes/season/{n}.",
       source: { type: "postgres", detail: "RickAndMortyEpisodes" },
@@ -493,6 +556,10 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/go/pokemon",
+      examples: [
+        { label: "Ildtyper fra generation 1", query: { generation: 1, type: "fire", limit: 3 } },
+        { label: "Find Pikachu", query: { q: "pikachu", limit: 1 } },
+      ],
       title: "Pokémon",
       summary:
         "Liste med stats, abilities, generation m.m. Query: generation, type, legendary, mythical, q, limit, offset.",
@@ -542,6 +609,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/go/pokemon/legendary",
+      examples: [
+        { label: "Medtag mytiske Pokémon", query: { includeMythical: true } },
+      ],
       title: "Legendary Pokémon",
       summary: "Legendary (valgfrit includeMythical=true).",
       source: { type: "postgres", detail: "is_legendary / is_mythical" },
@@ -571,6 +641,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/go/minecraft/items",
+      examples: [
+        { label: "Diamantgenstande uden blokke", query: { q: "diamond", excludeBlocks: true, limit: 3 } },
+      ],
       title: "Minecraft items",
       summary: "Items fra PrismarineJS minecraft-data (PC 1.20.4).",
       source: { type: "postgres", detail: "Tabel go_mc_items" },
@@ -580,6 +653,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/go/minecraft/blocks",
+      examples: [
+        { label: "Blokke med egeplanker", query: { q: "oak planks", limit: 3 } },
+      ],
       title: "Minecraft blocks",
       summary: "Blocks med hardness, diggable m.m.",
       source: { type: "postgres", detail: "Tabel go_mc_blocks" },
@@ -589,6 +665,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/go/minecraft/mobs",
+      examples: [
+        { label: "Zombier", query: { q: "zombie", limit: 3 } },
+      ],
       title: "Minecraft mobs",
       summary: "Living entities / mobs fra entities.json.",
       source: { type: "postgres", detail: "Tabel go_mc_mobs" },
@@ -598,6 +677,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/go/minecraft/biomes",
+      examples: [
+        { label: "Skovbiomer", query: { q: "forest", limit: 3 } },
+      ],
       title: "Minecraft biomes",
       summary: "Biomes med temperatur og rainfall.",
       source: { type: "postgres", detail: "Tabel go_mc_biomes" },
@@ -607,6 +689,10 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/go/minecraft/recipes",
+      examples: [
+        { label: "De første tre opskrifter", query: { limit: 3 } },
+        { label: "De næste tre opskrifter", query: { limit: 3, offset: 3 } },
+      ],
       title: "Minecraft recipes",
       summary: "Crafting-opskrifter (begrænset via ?limit=).",
       source: { type: "postgres", detail: "Tabel go_mc_recipes" },

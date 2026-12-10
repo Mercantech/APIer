@@ -84,7 +84,8 @@
           ${rel("pilots", x.pilots)}
         </ul>
       </div></div>
-      <div class="call-box"><div>API-kald</div><code>GET /api/StarWars/${tab}/${id}</code></div>`;
+      <div class="call-box"><div>API-kald</div><code data-code-language="http">GET /api/StarWars/${tab}/${id}</code></div>`;
+    window.ApierCode.enhance(detail);
   }
 
   const err = (e) => {

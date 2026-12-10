@@ -8,8 +8,9 @@
   <title>API-opgaver · Mercantec</title>
   <link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48" type="image/x-icon">
   <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=20261210blueprint">
-  <link rel="stylesheet" href="/catalog-ui.css?v=20261210calls">
+  <link rel="stylesheet" href="/styles.css?v=20261210json">
+  <link rel="stylesheet" href="/catalog-ui.css?v=20261210json">
+  <link rel="stylesheet" href="/ui/code-format.css">
 </head>
 <body class="home">
   <a class="skip-link" href="#katalog">Gå til kataloget</a>
@@ -56,11 +57,11 @@
           </div>
           <div class="console-request">
             <span class="request-method">GET</span>
-            <code>/api/v1/motorregister/makes<wbr><span>?q=volvo&amp;limit=1</span></code>
+            <code data-code-language="url">/api/v1/motorregister/makes?kindId=1&amp;q=volvo&amp;limit=1</code>
           </div>
           <div class="console-output">
             <div class="console-labels"><span>JSON</span><span id="responseState" role="status">Eksempelsvar</span></div>
-            <pre id="sampleResult" tabindex="0" aria-label="JSON-svar"><code>[
+            <pre id="sampleResult" tabindex="0" aria-label="JSON-svar" data-code-language="json"><code>[
   {
     "id": "10280",
     "name": "VOLVO"
@@ -134,9 +135,10 @@
     </div>
   </aside>
 
-  <script src="/data.js?v=20261210calls"></script>
+  <script src="/ui/code-format.js"></script>
+  <script src="/data.js?v=20261210json"></script>
   <script src="/auth.js?v=20261014j"></script>
-  <script src="/app.js?v=20261210calls"></script>
-  <script src="/home.js?v=20261210ux"></script>
+  <script src="/app.js?v=20261210json"></script>
+  <script src="/home.js?v=20261210json"></script>
 </body>
 </html>

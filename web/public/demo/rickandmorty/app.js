@@ -169,8 +169,8 @@
         </div>
         <div class="call-box">
           <div>API-kald</div>
-          <code>GET /api/RickAndMorty/characters/${item.apiId}</code><br />
-          <code>GET /api/RickAndMorty/characters?species=${encodeURIComponent(item.species)}&amp;status=${encodeURIComponent(item.status)}</code>
+          <code data-code-language="http">GET /api/RickAndMorty/characters/${item.apiId}</code><br />
+          <code data-code-language="http">GET /api/RickAndMorty/characters?species=${encodeURIComponent(item.species)}&amp;status=${encodeURIComponent(item.status)}</code>
         </div>`;
     } else if (tab === "locations") {
       detail.innerHTML = `
@@ -183,7 +183,7 @@
         </div>
         <div class="call-box">
           <div>API-kald</div>
-          <code>GET /api/RickAndMorty/locations/${item.apiId}</code>
+          <code data-code-language="http">GET /api/RickAndMorty/locations/${item.apiId}</code>
         </div>`;
     } else {
       detail.innerHTML = `
@@ -196,9 +196,10 @@
         </div>
         <div class="call-box">
           <div>API-kald</div>
-          <code>GET /api/RickAndMorty/episodes/${item.apiId}</code>
+          <code data-code-language="http">GET /api/RickAndMorty/episodes/${item.apiId}</code>
         </div>`;
     }
+    window.ApierCode.enhance(detail);
     detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 

@@ -438,89 +438,6 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
     };
   }
 
-  function highlight(code, lang) {
-    const src = String(code);
-    const tokens = [];
-    const push = (type, value) => {
-      if (!value) return;
-      tokens.push({ type, value });
-    };
-
-    if (lang === "json") {
-      const re =
-        /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b|[{}\[\],]/g;
-      let last = 0;
-      let m;
-      while ((m = re.exec(src))) {
-        if (m.index > last) push("plain", src.slice(last, m.index));
-        if (m[1] != null && m[2]) {
-          push("key", m[1]);
-          push("plain", m[2]);
-        } else if (m[1] != null) push("str", m[1]);
-        else if (m[3]) push("bool", m[3]);
-        else if (m[0].match(/^-?\d/)) push("num", m[0]);
-        else push("punct", m[0]);
-        last = m.index + m[0].length;
-      }
-      if (last < src.length) push("plain", src.slice(last));
-    } else if (lang === "curl") {
-      const re =
-        /(\\[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(^|\s)(-[A-Za-z]+)|(\$[A-Z_][A-Z0-9_]*)|(https?:\/\/[^\s"']+)/gm;
-      let last = 0;
-      let m;
-      while ((m = re.exec(src))) {
-        if (m.index > last) push("plain", src.slice(last, m.index));
-        if (m[1]) push("comment", m[1]);
-        else if (m[2]) push("str", m[2]);
-        else if (m[4]) {
-          push("plain", m[3] || "");
-          push("flag", m[4]);
-        } else if (m[5]) push("var", m[5]);
-        else if (m[6]) push("url", m[6]);
-        last = m.index + m[0].length;
-      }
-      if (last < src.length) push("plain", src.slice(last));
-    } else {
-      const keywords =
-        lang === "csharp"
-          ? /\b(using|var|new|await|async|return|class|public|static|string|void|namespace|if|else)\b/g
-          : lang === "js"
-            ? /\b(const|let|var|await|async|function|return|import|from|export|if|else|new)\b/g
-            : lang === "python"
-              ? /\b(import|from|def|return|print|True|False|None|as|with)\b/g
-              : lang === "go"
-                ? /\b(package|import|func|return|if|else|defer|var|const|err|nil)\b/g
-                : /$a/;
-      const re = new RegExp(
-        String.raw`(\/\/[^\n]*|#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|` +
-          "`(?:\\\\.|[^\\\\`])*`" +
-          String.raw`)|(-?\b\d+(?:\.\d+)?\b)|` +
-          keywords.source,
-        "gm"
-      );
-      let last = 0;
-      let m;
-      while ((m = re.exec(src))) {
-        if (m.index > last) push("plain", src.slice(last, m.index));
-        if (m[1]) push("comment", m[1]);
-        else if (m[2]) push("str", m[2]);
-        else if (m[3]) push("num", m[3]);
-        else push("kw", m[0]);
-        last = m.index + m[0].length;
-      }
-      if (last < src.length) push("plain", src.slice(last));
-    }
-
-    return tokens
-      .map(({ type, value }) => {
-        if (type === "plain") {
-          return escapeHtml(value).replace(/\bcurl\b/g, '<span class="tok-kw">curl</span>');
-        }
-        return `<span class="tok-${type}">${escapeHtml(value)}</span>`;
-      })
-      .join("");
-  }
-
   function authBannerHtml(ep) {
     const kind = authKind(ep);
     if (!kind) return "";
@@ -543,6 +460,7 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
   }
   let requestState = null;
   let liveRequest = null;
+  const requestDrafts = new Map();
   const paramDefaults = { region: "Europe", name: "Ahri", className: "Mage", gameName: "demo", id: "1" };
 
   function updateRequestPath() {
@@ -561,7 +479,8 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
   function paintCode() {
     const { ep, path } = requestState;
     const code = buildSnippets(ep, path)[selectedLanguage];
-    demoBody.querySelector("#demoCode").innerHTML = highlight(code, selectedLanguage);
+    const language = { curl: "bash", js: "javascript" }[selectedLanguage] || selectedLanguage;
+    window.ApierCode.render(demoBody.querySelector("#demoCode"), code, language);
   }
 
   function clearLive() {
@@ -577,7 +496,7 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
   function updateRequest() {
     updateRequestPath();
     clearLive();
-    demoBody.querySelector("#demoUrl").textContent = requestState.path;
+    window.ApierCode.render(demoBody.querySelector("#demoUrl"), requestState.path, "url");
     demoBody.querySelector("#demoCopyPath").disabled = !requestState.valid;
     demoBody.querySelector("#demoCopyCode").disabled = !requestState.valid;
     const newTab = demoBody.querySelector("#demoNewTab");
@@ -628,19 +547,27 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
     demoBody.hidden = false;
     const names = [...ep.path.matchAll(/\{([^}]+)\}/g)].map(match => match[1]);
     const needsAuth = authKind(ep);
-    const queryExample = ep.category === "motorregister" ? "limit=5" : "navn=værdi";
+    const examples = ep.examples || [];
+    const draft = requestDrafts.get(ep);
     demoBody.innerHTML = `
       <p class="cat-description">${escapeHtml(ep.summary)}</p>
       <p class="cat-storage">${escapeHtml(backendById[ep.backend]?.language || ep.backend)} · ${escapeHtml(sourceLabel[ep.source.type] || ep.source.type)} · ${escapeHtml(ep.source.detail)}
         <span data-demo-calls>${statsText(ep, true)}</span></p>
       ${needsAuth ? '<div id="demoAccess"></div>' : ""}
       <form class="cat-request">
+        ${examples.length ? `<fieldset class="cat-examples">
+          <legend>Prøv et eksempel</legend>
+          <div>${examples.map((example, i) => `<button type="button" class="cat-example" data-example="${i}" aria-pressed="false">
+            <span>${escapeHtml(example.label)}</span><code data-code-language="url">?${escapeHtml(new URLSearchParams(example.query).toString())}</code>
+          </button>`).join("")}</div>
+          <button type="button" id="demoRestore" class="cat-text-button" hidden>Tilbage til eget kald</button>
+        </fieldset>` : ""}
         ${names.length ? `<div class="cat-params">${names.map(name => `
           <label><span>${escapeHtml(name)}</span>
-            <input data-path-param="${escapeHtml(name)}" required pattern="(?![.]{1,2}$).+" value="${escapeHtml(paramDefaults[name] || "")}" autocomplete="off" placeholder="Indtast ${escapeHtml(name)}" />
+            <input data-path-param="${escapeHtml(name)}" required pattern="(?![.]{1,2}$).+" value="${escapeHtml(draft?.params[name] ?? paramDefaults[name] ?? "")}" autocomplete="off" placeholder="Indtast ${escapeHtml(name)}" />
           </label>`).join("")}</div>` : ""}
-        <details class="cat-query"><summary>Query-parametre</summary>
-          <label>Parametre i URL’en <input id="demoQuery" type="text" spellcheck="false" placeholder="${queryExample}" /></label>
+        <details class="cat-query"${draft?.query ? " open" : ""}><summary>Redigér query-parametre</summary>
+          <label>Parametre i URL’en <input id="demoQuery" type="text" spellcheck="false" value="${escapeHtml(draft?.query || "")}" /></label>
         </details>
         <div class="cat-request-url"><span class="cat-method">${escapeHtml(ep.method)}</span><code id="demoUrl"></code></div>
         <div class="cat-actions">
@@ -663,7 +590,46 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
           <pre tabindex="0" aria-label="Kodeeksempel"><code id="demoCode"></code></pre>
         </div>
       </details>`;
-    demoBody.querySelector("form").addEventListener("input", updateRequest);
+    const form = demoBody.querySelector("form");
+    window.ApierCode.enhance(form);
+    const params = [...form.querySelectorAll("[data-path-param]")];
+    const query = form.querySelector("#demoQuery");
+    const exampleButtons = [...form.querySelectorAll("[data-example]")];
+    const restore = form.querySelector("#demoRestore");
+    function selectExample(selected) {
+      exampleButtons.forEach(button => button.setAttribute("aria-pressed", String(button === selected)));
+      if (restore) restore.hidden = !selected;
+    }
+    form.addEventListener("input", () => {
+      requestDrafts.set(ep, {
+        params: Object.fromEntries(params.map(input => [input.dataset.pathParam, input.value])),
+        query: query.value,
+      });
+      selectExample(null);
+      updateRequest();
+    });
+    for (const button of exampleButtons) {
+      button.onclick = () => {
+        const example = examples[Number(button.dataset.example)];
+        for (const input of params) {
+          if (Object.hasOwn(example.params || {}, input.dataset.pathParam))
+            input.value = example.params[input.dataset.pathParam];
+        }
+        query.value = new URLSearchParams(example.query).toString();
+        form.querySelector(".cat-query").open = true;
+        selectExample(button);
+        updateRequest();
+      };
+    }
+    if (restore) restore.onclick = () => {
+      const saved = requestDrafts.get(ep);
+      for (const input of params) input.value = saved?.params[input.dataset.pathParam] ?? paramDefaults[input.dataset.pathParam] ?? "";
+      query.value = saved?.query || "";
+      form.querySelector(".cat-query").open = true;
+      selectExample(null);
+      updateRequest();
+      query.focus();
+    };
     demoBody.querySelector("form").addEventListener("submit", event => {
       event.preventDefault();
       if (requestState.valid && ep.method === "GET") runLiveCall();
@@ -723,15 +689,12 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
       const contentType = (response.headers.get("content-type") || "text/plain").split(";")[0];
       let preview = raw;
       const isJson = contentType.includes("json");
-      if (isJson && raw.length <= 120000) {
-        try { preview = JSON.stringify(JSON.parse(raw), null, 2); } catch { /* Bevar det modtagne svar. */ }
-      }
+      if (isJson) preview = window.ApierCode.formatJson(raw);
       const limit = 6000;
       const truncated = preview.length > limit;
       preview = preview.slice(0, limit);
       const output = demoBody.querySelector("#demoJson");
-      if (isJson) output.innerHTML = highlight(preview, "json");
-      else output.textContent = preview;
+      window.ApierCode.render(output, preview, isJson ? (truncated ? "json-fragment" : "json") : "text");
       status.classList.toggle("cat-error", !response.ok);
       status.textContent = `HTTP ${response.status} · ${duration} ms · ${contentType}${truncated ? " · Viser et uddrag" : ""}`;
       demoBody.querySelector("#demoResult").hidden = false;

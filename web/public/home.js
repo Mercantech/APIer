@@ -6,35 +6,6 @@
   const copy = document.getElementById("copySample");
   const copyStatus = document.getElementById("copyStatus");
 
-  // This console looks up one make. Keep property names and values as text nodes.
-  function showJson(json) {
-    const code = document.createElement("code");
-    json.split("\n").forEach((line, i) => {
-      const row = document.createElement("span");
-      row.className = "json-line";
-      const number = document.createElement("span");
-      number.className = "json-line-number";
-      number.setAttribute("aria-hidden", "true");
-      number.textContent = String(i + 1);
-      row.append(number);
-      const property = /^(\s*)("[^"]+")(: )(.+?)(,?)$/.exec(line);
-      if (property) {
-        const key = document.createElement("span");
-        const value = document.createElement("span");
-        key.className = "json-key";
-        value.className = "json-value";
-        key.textContent = property[2];
-        value.textContent = property[4];
-        row.append(property[1], key, property[3], value, property[5]);
-      } else {
-        row.append(line);
-      }
-      code.append(row);
-    });
-    output.replaceChildren(code);
-  }
-
-  showJson(output.textContent);
   run.addEventListener("click", async () => {
     run.disabled = true;
     output.setAttribute("aria-busy", "true");
@@ -47,8 +18,7 @@
         headers: { Accept: "application/json" }, signal: controller.signal, cache: "no-store"
       });
       if (!response.ok) throw new Error("HTTP " + response.status);
-      const json = await response.json();
-      showJson(JSON.stringify(json, null, 2));
+      window.ApierCode.render(output, await response.text(), "json");
       status.dataset.state = "ok";
       status.textContent = "HTTP " + response.status + " · Live";
     } catch (error) {

@@ -34,7 +34,7 @@
     if (!window.Prism) return;
 
     document.querySelectorAll("pre.teori-code").forEach((pre) => {
-      if (pre.dataset.hl === "1") return;
+      if (pre.dataset.hl === "1" || pre.hasAttribute("data-code-language")) return;
 
       let code = pre.querySelector(":scope > code");
       if (!code) {

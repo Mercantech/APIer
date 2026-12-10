@@ -42,7 +42,7 @@
     const cars = parseCars(raw);
     status.textContent = `${Array.isArray(raw) ? raw.length : 1} rå objekter · ${cars.length} bil-URL’er fundet`;
     app.innerHTML = `
-      <div class="call-box"><code>GET /Opgaver/Bilbasen</code></div>
+      <div class="call-box"><code data-code-language="http">GET /Opgaver/Bilbasen</code></div>
       <p class="demo-meta-line" style="margin:0.75rem 0">Parsning: /brugt/bil/{brand}/{model}/…</p>
       <div class="recipe-list">
         ${cars
@@ -55,10 +55,12 @@
           .join("")}
       </div>
       <details style="margin-top:1.25rem">
-        <summary>Rå JSON (uddrag)</summary>
-        <pre class="demo-json" style="max-height:40vh">${escapeHtml(JSON.stringify(raw, null, 2).slice(0, 4000))}…</pre>
+        <summary>Rå JSON (første post)</summary>
+        <pre class="demo-json" style="max-height:40vh"></pre>
       </details>
       <p style="margin-top:1rem"><a class="btn primary sm" href="/demo/spil/bil">Spil Bilmærke →</a></p>`;
+    window.ApierCode.render(app.querySelector(".demo-json"), Array.isArray(raw) ? raw.slice(0, 1) : raw, "json");
+    window.ApierCode.enhance(app);
   })().catch((e) => {
     status.textContent = e.message || "Fejl";
     status.classList.add("error");

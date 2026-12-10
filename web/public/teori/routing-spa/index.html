@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/teori/widgets.css?v=20261210ux" />
 <link rel="stylesheet" href="/teori/highlight.css?v=20261210blueprint" />
 <link rel="stylesheet" href="/teori/teori.css?v=20261210blueprint" />
+<link rel="stylesheet" href="/ui/code-format.css" />
 </head>
 <body class="theory-page">
 <a class="theory-skip" href="#indhold">Gå til indhold</a>
@@ -97,10 +98,10 @@
 <section class="teori-anim" data-query-lab aria-label="Query string-lab">
   <div class="teori-anim-head">
     <h3>Skriv et søgenavn</h3>
-    <p>Se URL og Razor-kode opdatere live — samme mønster som <code>/pokemon?name=</code>.</p>
+    <p>Se, hvordan sidens parameter <code>name</code> bliver til API’ets søgefilter <code>q</code>.</p>
   </div>
   <label>name <input type="text" data-query-input placeholder="pikachu" autocomplete="off" /></label>
-  <p class="query-url" data-query-out></p>
+  <p class="query-url"><code data-query-out></code></p>
   <pre class="query-code" data-query-code></pre>
 </section>
 
@@ -181,7 +182,7 @@ _nav.NavigateTo($"/soeg?name={Uri.EscapeDataString(filter)}");</pre>
 </ul></section>
 <section class="teori-try"><h2 id="proev-med-api">Prøv med API</h2><ul>
 <li>Lav sider <code>/pokemon</code>, <code>/minecraft</code>, <code>/starwars</code> — samme mønster som <a href="/demo">demo-hubben</a>.</li>
-<li>Tilføj query-søgning <code>/pokemon?name=</code> der kalder OpgaverAPI.</li>
+<li>Læs <code>name</code> fra sidens URL, og brug værdien i API-kaldet <a href="/go/pokemon?q=pikachu&amp;limit=3"><code>/go/pokemon?q=pikachu&amp;limit=3</code></a>.</li>
 </ul></section>
 <section class="teori-tags" aria-label="Målpinde"><span class="teori-tag">16475 #12</span><span class="teori-tag">16475 #13</span><span class="teori-tag">16475 #14</span></section>
 <nav class="teori-nav-lessons" aria-label="Skift lektion"><a class="btn ghost sm" href="/teori/httpclient-api/">← HttpClient</a><a class="btn primary sm" href="/teori/layout-ui/">Layout & UI →</a></nav>
@@ -189,7 +190,8 @@ _nav.NavigateTo($"/soeg?name={Uri.EscapeDataString(filter)}");</pre>
 </article>
 </div>
 </main>
-<script src="/teori/anim.js?v=20261210ux"></script>
+<script src="/ui/code-format.js"></script>
+<script src="/teori/anim.js?v=20261210json"></script>
 <script src="/teori/progress.js?v=20261210ux"></script>
 <script src="/teori/vendor/prism/prism-core.min.js"></script>
 <script src="/teori/vendor/prism/prism-clike.min.js"></script>

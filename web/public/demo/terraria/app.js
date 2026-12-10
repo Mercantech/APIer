@@ -175,7 +175,7 @@
           <p>${esc(recipe.station || "Ingen bestemt station")} · Udbytte ×${esc(recipe.resultAmount)}</p>${recipeIngredients(recipe)}` : ""}
         ${otherRecipes.length ? `<h3 class="detail-sub">${recipe ? "Andre opskrifter" : "Opskrifter"}</h3>
           <ul class="meta-list">${otherRecipes.map(r => `<li><strong>${esc(r.station || "Ingen bestemt station")}</strong> · Udbytte ×${esc(r.resultAmount)}${recipeIngredients(r)}</li>`).join("")}</ul>` : ""}
-        <div class="call-box"><code>GET ${esc(path)}</code></div>`;
+        <div class="call-box"><code data-code-language="http">GET ${esc(path)}</code></div>`;
     });
   }
 

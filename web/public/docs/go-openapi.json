@@ -237,7 +237,7 @@
             }
           }
         },
-        "x-example-path": "/go/pokemon?q=pikachu&limit=1"
+        "x-example-path": "/go/pokemon?q=pikachu&type=electric&generation=1&limit=1"
       }
     },
     "/go/pokemon/{idOrName}": {
@@ -909,7 +909,7 @@
             }
           }
         },
-        "x-example-path": "/go/minecraft/items?q=diamond_pickaxe&limit=1"
+        "x-example-path": "/go/minecraft/items?q=diamond_pickaxe&excludeBlocks=true&limit=1"
       }
     },
     "/go/minecraft/blocks": {

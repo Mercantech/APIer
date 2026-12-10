@@ -17,7 +17,7 @@
     "/dataset": {
       title: "Aktivt udtræk",
       description: "Se hvornår data er hentet, og om kataloget bygger på en stikprøve (sample) eller et fuldt udtræk (full). Før første publicerede import er ready false.",
-      example: { ready: true, scope: "sample", sourceName: "ESStatistikListeModtag-20261206-193857.xml", sourceTime: "2026-12-06T18:38:57Z", importedAt: "2026-12-10T10:10:10.348644Z", recordCount: 5000, sampleLimit: 5000 }
+      example: { ready: true, scope: "full", sourceName: "ESStatistikListeModtag-20261206-193857.zip", sourceTime: "2026-12-06T18:38:57Z", importedAt: "2026-12-10T19:27:25.712942Z", recordCount: 14204872, sampleLimit: null }
     },
     "/kinds": {
       title: "Køretøjsarter", examplePath: "/kinds?q=Personbil&limit=1",
@@ -35,7 +35,7 @@
       example: [{ id: "70019859", name: "C40" }]
     },
     "/makes/{makeId}/models/{modelId}/variants": {
-      title: "Varianter for en model", examplePath: "/makes/10280/models/70019859/variants?kindId=1&limit=1",
+      title: "Varianter for en model", examplePath: "/makes/10280/models/70019859/variants?kindId=1&q=Recharge+Extended+RWD+Aut.&limit=1",
       description: "Hent varianterne under det valgte mærke og den valgte model.",
       example: [{ id: "7000076591", name: "Recharge Extended RWD Aut." }]
     }
@@ -47,6 +47,24 @@
     kindId: ["kindId", "Køretøjsartens id fra /kinds, f.eks. 1 for personbil."],
     makeId: ["makeId", "Mærkets id fra /makes, f.eks. 10280 for VOLVO."],
     modelId: ["modelId", "Modellens id under det valgte mærke, f.eks. 70019859 for C40."]
+  };
+  // Selected fields from successful public GETs. The link opens the complete response.
+  const filteredExamples = {
+    "/api/StarWars/starships": {
+      query: "name=Millennium+Falcon",
+      description: "Søg på navnet Millennium Falcon for at finde skibets model og producent.",
+      example: [{ apiId: 10, name: "Millennium Falcon", model: "YT-1300 light freighter", manufacturer: "Corellian Engineering Corporation" }]
+    },
+    "/api/RickAndMorty/characters": {
+      query: "name=Morty+Smith&status=Alive&species=Human&limit=1",
+      description: "Kombinér navn, status og art for at finde en levende, menneskelig Morty Smith.",
+      example: [{ apiId: 2, name: "Morty Smith", status: "Alive", species: "Human", location: { name: "Citadel of Ricks", url: "https://rickandmortyapi.com/api/location/3" } }]
+    },
+    "/api/Terraria/items": {
+      query: "category=weapon&damageType=melee&limit=1",
+      description: "Vælg våben med nærkampsskade, og hent det første resultat.",
+      example: [{ itemId: 4, name: "Iron Broadsword", category: "weapon", damage: 12, damageType: "Melee", defense: null, hasRecipe: true }]
+    }
   };
   const parameterExamples = {
     name: "Ahri", className: "Mage", commonName: "Denmark", topic: "geografi", keyword: "geografi",
@@ -168,6 +186,14 @@
       if (schema) result.content = { "application/json": { schema, ...(example !== undefined && { example }) } };
     }
     if (path.startsWith(registry + "/")) registryOperation(path.slice(registry.length), operation);
+    if (method === "get" && Object.hasOwn(filteredExamples, path)) {
+      const filter = filteredExamples[path];
+      operation["x-example-path"] = path + "?" + filter.query;
+      operation.description = [operation.description, filter.description].filter(Boolean).join(" ");
+      const response = operation.responses["200"].content["application/json"];
+      response.example = filter.example;
+      response["x-example-excerpt"] = true;
+    }
     if (operation.requestBody || operation.parameters?.some(p => p.in === "query" && (p.required || ["integer", "number", "boolean"].includes(p.schema?.type))))
       operation.responses["400"] ??= { description: "Anmodningen indeholder ugyldige eller manglende værdier." };
     if (path.startsWith("/api/Status/"))

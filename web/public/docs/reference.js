@@ -102,29 +102,31 @@
     return typeof value === "string" ? value : JSON.stringify(value, null, 2);
   }
 
-  function codeBox(title, text, id, json = false) {
+  function codeBox(title, text, id, language = "text", exampleUrl) {
     const box = el("div", "ref-example");
     const header = el("div", "ref-code-head");
     const copy = el("button", "ref-copy", "Kopiér");
     copy.type = "button";
     copy.dataset.copyTarget = id;
     copy.setAttribute("aria-label", "Kopiér " + title.toLowerCase());
-    header.append(el("span", "", title), copy);
+    const actions = el("div", "ref-code-actions");
+    if (exampleUrl) {
+      const link = el("a", "", "Åbn JSON");
+      link.href = exampleUrl;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.setAttribute("aria-label", "Åbn eksemplets fulde JSON-svar i en ny fane");
+      actions.append(link);
+    }
+    actions.append(copy);
+    header.append(el("span", "", title), actions);
     const pre = el("pre");
     pre.tabIndex = 0;
     const code = el("code");
-    if (json) {
-      let end = 0;
-      for (const match of text.matchAll(/"(?:\\.|[^"\\])*"(\s*:)?/g)) {
-        code.append(text.slice(end, match.index), el("span", match[1] ? "ref-key" : "ref-value", match[0]));
-        end = match.index + match[0].length;
-      }
-      code.append(text.slice(end));
-    } else {
-      code.textContent = text;
-    }
     code.id = id;
     pre.append(code);
+    if (window.ApierCode) window.ApierCode.render(code, text, language);
+    else code.textContent = text;
     box.append(header, pre);
     return box;
   }
@@ -272,7 +274,11 @@
       addSchema(body, spec, "Vis felter i request body", requestMedia.schema);
     }
     const curlTitle = requestMedia && providedExample(spec, requestMedia) === undefined ? "cURL · skabelon" : "cURL";
-    examples.append(codeBox(curlTitle, curlFor(spec, verb, path, op, params, requestMedia, security), id + "-request"));
+    const filteredPath = op["x-example-path"];
+    const publicExample = verb === "GET" && !security.length && filteredPath?.includes("?")
+      && filteredPath.startsWith("/") && new URL(filteredPath, location.origin).origin === location.origin;
+    examples.append(codeBox(curlTitle, curlFor(spec, verb, path, op, params, requestMedia, security),
+      id + "-request", "bash", publicExample && filteredPath));
 
     const responses = Object.entries(op.responses || {}).map(([status, value]) => [status, resolve(spec, value)]);
     if (responses.length) {
@@ -299,11 +305,12 @@
       const example = providedExample(spec, media);
       if (example !== undefined) {
         const text = media.name.includes("json") ? JSON.stringify(example, null, 2) : textValue(example);
-        examples.append(codeBox("Eksempelsvar · " + status, text, id + "-response", media.name.includes("json")));
+        const title = media["x-example-excerpt"] ? "Svarudsnit · " : "Eksempelsvar · ";
+        examples.append(codeBox(title + status, text, id + "-response", media.name.includes("json") ? "json" : "text"));
       } else if (media?.schema) {
         const schema = resolve(spec, media.schema);
         const compact = { ...(schema.type ? { type: schema.type } : {}), ...(schema.items ? { items: schema.items } : {}), ...(schema.properties ? { properties: schema.properties } : {}) };
-        examples.append(codeBox("Svarskema · " + status, JSON.stringify(Object.keys(compact).length ? compact : schema, null, 2), id + "-response"));
+        examples.append(codeBox("Svarskema · " + status, JSON.stringify(Object.keys(compact).length ? compact : schema, null, 2), id + "-response", "json"));
       }
     }
     article.append(body, examples);

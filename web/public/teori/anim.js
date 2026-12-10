@@ -764,14 +764,16 @@
     function sync() {
       const q = (input?.value || "").trim() || "pikachu";
       const url = `/pokemon?name=${encodeURIComponent(q)}`;
-      if (out) out.textContent = url;
+      const request = `/go/pokemon?q=${encodeURIComponent(q)}&limit=3`;
+      if (out) window.ApierCode.render(out, url, "url");
       if (code) {
-        code.textContent =
+        window.ApierCode.render(code,
           `@page "/pokemon"\n` +
           `@inject NavigationManager Nav\n\n` +
           `// Nav.Uri → …${url}\n` +
-          `// QueryHelpers.ParseQuery(uri.Query)["name"] → "${q}"\n` +
-          `// OnParametersSetAsync: hent /go/pokemon?name=${q}`;
+          `// QueryHelpers.ParseQuery(uri.Query)["name"] → ${JSON.stringify(q)}\n` +
+          `// OnParametersSetAsync: hent ${request}`,
+          "csharp");
       }
     }
 
