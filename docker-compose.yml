@@ -136,7 +136,7 @@ services:
       - opgaver_dmr_reader:/run/dmr-reader
       - opgaver_dmr_import_login:/run/dmr-import
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "dmr", "-d", "motorregister"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "dmr", "-d", "motorregister"]
       interval: 10s
       timeout: 5s
       retries: 10
