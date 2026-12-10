@@ -3,143 +3,308 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Spil — APIer</title>
-    <meta name="description" content="70+ mini-spil oven på elev-API’erne." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Roboto+Mono:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/styles.css?v=20261020bp" />
-    <link rel="stylesheet" href="/demo.css?v=20261020bp" />
-    <link rel="stylesheet" href="/demo/spil/spil.css?v=20261014rm" />
+    <title>Minispil · API-opgaver</title>
+    <meta name="description" content="Quiz med data fra Pokémon, Minecraft, lande og flere af API-katalogets datasæt." />
+    <link rel="stylesheet" href="/styles.css?v=20261210ux" />
+    <link rel="stylesheet" href="/demo.css?v=20261210ux" />
+    <script defer src="/demo/library.js?v=20261210ux"></script>
   </head>
   <body>
-    <div class="atmosphere" aria-hidden="true"></div>
-    <main class="demo-shell">
-      <nav class="demo-nav">
-        <a class="back" href="/demo">← Demo</a>
-        <div class="demo-links">
-          <a class="btn ghost sm" href="/demo/spil/tilfaeldig">Tilfældigt</a>
-          <a class="btn primary sm" href="/demo/spil">Spil</a>
-        </div>
+    <a href="#demo-content" class="demo-skip">Gå til indhold</a>
+    <header class="site-masthead">
+      <div class="site-masthead-inner">
+        <a class="site-wordmark" href="/">API-opgaver</a>
+        <nav class="site-nav" aria-label="Hovednavigation">
+          <a href="/#katalog">Katalog</a>
+          <a href="/demo/" aria-current="location">Demoer</a>
+          <a href="/teori/">Teori</a>
+        </nav>
+      </div>
+    </header>
+    <main id="demo-content" class="demo-shell games-library">
+      <nav class="demo-trail" aria-label="Brødkrummesti">
+        <a href="/demo/">Demoer</a>
+        <span aria-current="page">Minispil</span>
       </nav>
-
-      <header class="demo-hero">
-        <p class="eyebrow">74 quizzer · alle API-kategorier</p>
-        <h1 class="brand">Spil</h1>
-        <p class="lede">
-          Alle spil henter live API-data.
-          <a href="/demo/spil/tilfaeldig">Prøv et tilfældigt →</a>
-        </p>
-      </header>
-
-      <h2 class="spil-section-title">Pokémon</h2>
-      <div class="demo-pick">
-        <a class="demo-pick-card" href="/demo/spil/hvem"><span class="eyebrow">Silhuet</span><h2>Hvem er den?</h2><p>Gæt Pokémonen.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/type"><span class="eyebrow">Types</span><h2>Type-quiz</h2><p>Hvilken type?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/dobbelttype"><span class="eyebrow">Types</span><h2>Én eller to typer?</h2><p>Single eller dual.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/evo"><span class="eyebrow">Evo</span><h2>Evolution</h2><p>Hvad udvikler den sig til?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/omvendtevo"><span class="eyebrow">Evo</span><h2>Evolverer fra?</h2><p>Hvem kom før?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/vaegt"><span class="eyebrow">Weight</span><h2>Vægt-kamp</h2><p>Hvem vejer mest?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/hoejde"><span class="eyebrow">Height</span><h2>Højde-kamp</h2><p>Hvem er højest?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/dex"><span class="eyebrow">Dex</span><h2>Dex-nummer</h2><p>#25 = …?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/xp"><span class="eyebrow">XP</span><h2>Mest XP</h2><p>Base experience.</p><span class="demo-pick-cta">Spil →</span></a>
+      <div class="library-intro game-intro">
+        <header class="demo-hero">
+          <h1 class="brand">Minispil</h1>
+          <p class="lede">Spil en runde med spørgsmål fra et af API-katalogets datasæt. Vælg et emne, eller lad os finde et spil til dig.</p>
+        </header>
+        <a class="library-random" href="/demo/spil/tilfaeldig/"><span class="ui-icon" style="--icon:url('/ui/icons/gamepad-2.svg')" aria-hidden="true"></span> Spil et tilfældigt spil <span class="ui-icon" style="--icon:url('/ui/icons/arrow-right.svg')" aria-hidden="true"></span></a>
       </div>
-
-      <h2 class="spil-section-title">Minecraft</h2>
-      <div class="demo-pick">
-        <a class="demo-pick-card" href="/demo/spil/craft"><span class="eyebrow">Recipes</span><h2>Craft-hukommelse</h2><p>Ingredienser.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/mob"><span class="eyebrow">Mobs</span><h2>Mob-quiz</h2><p>Silhuet.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/kategori"><span class="eyebrow">Mobs</span><h2>Mob-kategori</h2><p>Passive/hostile.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/bred"><span class="eyebrow">Mobs</span><h2>Bredeste mob</h2><p>Width-kamp.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/hoejmob"><span class="eyebrow">Mobs</span><h2>Højeste mob</h2><p>Height-kamp.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/biome"><span class="eyebrow">Biomes</span><h2>Varmest</h2><p>Temperatur.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/kold"><span class="eyebrow">Biomes</span><h2>Koldest</h2><p>Temperatur.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/hardness"><span class="eyebrow">Blocks</span><h2>Hardness</h2><p>Hårdeste.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/graver"><span class="eyebrow">Blocks</span><h2>Kan man grave den?</h2><p>Diggable.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/stack"><span class="eyebrow">Items</span><h2>Stack-size</h2><p>1 / 16 / 64.</p><span class="demo-pick-cta">Spil →</span></a>
+      <div class="library-tools" hidden>
+        <label class="library-search"><span class="ui-icon" style="--icon:url('/ui/icons/search.svg')" aria-hidden="true"></span><span class="demo-sr">Søg efter spil</span>
+          <input id="library-query" type="search" placeholder="Søg efter spil, emne eller titel …" autocomplete="off" />
+        </label>
+        <label class="library-select"><span class="demo-sr">Vælg spillets emne</span>
+          <select id="library-subject"><option value="">Alle emner</option></select>
+        </label>
+        <button id="library-clear" class="library-clear" type="button" hidden>Ryd filtre</button>
       </div>
-
-      <h2 class="spil-section-title">League of Legends</h2>
-      <div class="demo-pick">
-        <a class="demo-pick-card" href="/demo/spil/champ"><span class="eyebrow">Silhuet</span><h2>Gæt champen</h2><p>Hvem er det?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/titel"><span class="eyebrow">Title</span><h2>Champ-titel</h2><p>“the Dark Child”…?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/klasse"><span class="eyebrow">Tags</span><h2>Champ-klasse</h2><p>Mage, Fighter…</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/resource"><span class="eyebrow">Partype</span><h2>Resource</h2><p>Mana, Energy…</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/range"><span class="eyebrow">Range</span><h2>Melee / ranged</h2><p>Angrebsafstand.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/svaer"><span class="eyebrow">Difficulty</span><h2>Sværhedsgrad</h2><p>Højest difficulty.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/magi"><span class="eyebrow">Magic</span><h2>Mest magi</h2><p>Magic-rating.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/angreb"><span class="eyebrow">Attack</span><h2>Højest attack</h2><p>ATK-rating.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/rat"><span class="eyebrow">Info</span><h2>Attack vs Defense</h2><p>Hvad scorer højest?</p><span class="demo-pick-cta">Spil →</span></a>
-      </div>
-
-      <h2 class="spil-section-title">Countries</h2>
-      <div class="demo-pick">
-        <a class="demo-pick-card" href="/demo/spil/flag"><span class="eyebrow">Flags</span><h2>Kend flaget</h2><p>Flag → land.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/streak"><span class="eyebrow">Flags</span><h2>Flag-streak</h2><p>Hold streaken!</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/coat"><span class="eyebrow">Arms</span><h2>Våbenskjold</h2><p>Hvilket land?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/hovedstad"><span class="eyebrow">Capital</span><h2>Hovedstad</h2><p>Land → hovedstad.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/omvendt"><span class="eyebrow">Capital</span><h2>Omvendt</h2><p>Hovedstad → land.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/nabo"><span class="eyebrow">Borders</span><h2>Nabolande</h2><p>Hvem grænser op?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/nabotal"><span class="eyebrow">Borders</span><h2>Flest naboer</h2><p>Tæl grænser.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/befolkning"><span class="eyebrow">Pop</span><h2>Befolkning</h2><p>Flest folk.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/areal"><span class="eyebrow">Area</span><h2>Areal</h2><p>Størst land.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/nord"><span class="eyebrow">latlng</span><h2>Længst nord</h2><p>Latitude.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/syd"><span class="eyebrow">latlng</span><h2>Længst syd</h2><p>Latitude.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/oest"><span class="eyebrow">latlng</span><h2>Længst øst</h2><p>Longitude.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/region"><span class="eyebrow">Region</span><h2>Verdensdel</h2><p>Europe, Asia…</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/kontinent"><span class="eyebrow">Continent</span><h2>Kontinent</h2><p>Hvilket?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/subregion"><span class="eyebrow">Subregion</span><h2>Subregion</h2><p>Northern Europe…</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/landlocked"><span class="eyebrow">Coast</span><h2>Landlocked</h2><p>Har landet kyst?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/valuta"><span class="eyebrow">Currency</span><h2>Valuta</h2><p>DKK, EUR…</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/fifa"><span class="eyebrow">FIFA</span><h2>FIFA-kode</h2><p>DEN, BRA…</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/trafik"><span class="eyebrow">Car</span><h2>Køreside</h2><p>Venstre/højre.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/uge"><span class="eyebrow">Week</span><h2>Ugens start</h2><p>Mandag/søndag.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/ringekode"><span class="eyebrow">idd</span><h2>Landekode</h2><p>+45…</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/sprog"><span class="eyebrow">Lang</span><h2>Officielt sprog</h2><p>Hvilket sprog?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/tld"><span class="eyebrow">DNS</span><h2>Internet-TLD</h2><p>.dk, .se…</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/demonym"><span class="eyebrow">People</span><h2>Demonym</h2><p>Danish, French…</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/timezone"><span class="eyebrow">TZ</span><h2>Flest timezones</h2><p>Hvem har flest?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/fn"><span class="eyebrow">UN</span><h2>FN-medlem?</h2><p>Ja eller nej.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/uafhaengig"><span class="eyebrow">Status</span><h2>Uafhængig?</h2><p>Independent.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/alfabet"><span class="eyebrow">A–Z</span><h2>Alfabet-lande</h2><p>Ét land pr. bogstav.</p><span class="demo-pick-cta">Spil →</span></a>
-      </div>
-
-      <h2 class="spil-section-title">Rick and Morty</h2>
-      <div class="demo-pick">
-        <a class="demo-pick-card" href="/demo/spil/rmstatus"><span class="eyebrow">Status</span><h2>Status-quiz</h2><p>Alive, Dead…</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/rmspecies"><span class="eyebrow">Species</span><h2>Species-quiz</h2><p>Human, Alien…</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/rmgender"><span class="eyebrow">Gender</span><h2>Gender-quiz</h2><p>Male, Female…</p><span class="demo-pick-cta">Spil →</span></a>
-      </div>
-
-      <h2 class="spil-section-title">Star Wars</h2>
-      <div class="demo-pick">
-        <a class="demo-pick-card" href="/demo/spil/swfilm"><span class="eyebrow">Films</span><h2>Episode-quiz</h2><p>Episode → titel.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/swplanet"><span class="eyebrow">Planets</span><h2>Klima-quiz</h2><p>Planetens klima.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/swship"><span class="eyebrow">Starships</span><h2>Skibsklasse</h2><p>Starfighter…</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/swfolk"><span class="eyebrow">People</span><h2>Hvem er det?</h2><p>Birth year.</p><span class="demo-pick-cta">Spil →</span></a>
-      </div>
-
-      <h2 class="spil-section-title">Terraria</h2>
-      <div class="demo-pick">
-        <a class="demo-pick-card" href="/demo/spil/terrboss"><span class="eyebrow">Bosses</span><h2>Boss-stage</h2><p>Pre-Hardmode…</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/terrweapon"><span class="eyebrow">Weapons</span><h2>Damage-type</h2><p>Melee, Magic…</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/terrcraft"><span class="eyebrow">Recipes</span><h2>Craft-station</h2><p>Hvor craftes det?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/terrcat"><span class="eyebrow">Items</span><h2>Item-kategori</h2><p>Weapon, armor…</p><span class="demo-pick-cta">Spil →</span></a>
-      </div>
-
-      <h2 class="spil-section-title">Opgaver JSON</h2>
-      <div class="demo-pick">
-        <a class="demo-pick-card" href="/demo/spil/wordle"><span class="eyebrow">Wordle</span><h2>Wordle</h2><p>5 bogstaver.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/anagram"><span class="eyebrow">Wordle</span><h2>Anagram</h2><p>Ret ordet.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/pris"><span class="eyebrow">Fuel</span><h2>Pris-gæt</h2><p>Gæt prisen.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/higher"><span class="eyebrow">Fuel</span><h2>Higher or lower</h2><p>Steg/fald.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/dyrest"><span class="eyebrow">Fuel</span><h2>Diesel eller Miles95?</h2><p>Hvad var dyrest?</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/bil"><span class="eyebrow">Bilbasen</span><h2>Bilmærke</h2><p>Parse URL.</p><span class="demo-pick-cta">Spil →</span></a>
-        <a class="demo-pick-card" href="/demo/spil/model"><span class="eyebrow">Bilbasen</span><h2>Bilmodel</h2><p>Gæt modellen.</p><span class="demo-pick-cta">Spil →</span></a>
-      </div>
+      <p class="library-result" id="library-result" role="status"></p>
+      <section class="library-group" data-topic="pokemon" aria-labelledby="topic-pokemon">
+        <h2 id="topic-pokemon">Pokémon</h2>
+        <div class="library-grid">
+          <a class="library-card game-card" href="/demo/spil/hvem/" data-keywords="Silhuet">
+            <h3>Hvem er den?</h3><p>Gæt Pokémonen.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/type/" data-keywords="Types">
+            <h3>Type-quiz</h3><p>Hvilken type?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/dobbelttype/" data-keywords="Types">
+            <h3>Én eller to typer?</h3><p>Single eller dual.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/evo/" data-keywords="Evo">
+            <h3>Evolution</h3><p>Hvad udvikler den sig til?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/omvendtevo/" data-keywords="Evo">
+            <h3>Evolverer fra?</h3><p>Hvem kom før?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/vaegt/" data-keywords="Weight">
+            <h3>Vægt-kamp</h3><p>Hvem vejer mest?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/hoejde/" data-keywords="Height">
+            <h3>Højde-kamp</h3><p>Hvem er højest?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/dex/" data-keywords="Dex">
+            <h3>Dex-nummer</h3><p>#25 = …?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/xp/" data-keywords="XP">
+            <h3>Mest XP</h3><p>Base experience.</p>
+          </a>
+        </div>
+      </section>
+      <section class="library-group" data-topic="minecraft" aria-labelledby="topic-minecraft">
+        <h2 id="topic-minecraft">Minecraft</h2>
+        <div class="library-grid">
+          <a class="library-card game-card" href="/demo/spil/craft/" data-keywords="Recipes">
+            <h3>Craft-hukommelse</h3><p>Ingredienser.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/mob/" data-keywords="Mobs">
+            <h3>Mob-quiz</h3><p>Silhuet.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/kategori/" data-keywords="Mobs">
+            <h3>Mob-kategori</h3><p>Passive/hostile.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/bred/" data-keywords="Mobs">
+            <h3>Bredeste mob</h3><p>Width-kamp.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/hoejmob/" data-keywords="Mobs">
+            <h3>Højeste mob</h3><p>Height-kamp.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/biome/" data-keywords="Biomes">
+            <h3>Varmest</h3><p>Temperatur.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/kold/" data-keywords="Biomes">
+            <h3>Koldest</h3><p>Temperatur.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/hardness/" data-keywords="Blocks">
+            <h3>Hardness</h3><p>Hårdeste.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/graver/" data-keywords="Blocks">
+            <h3>Kan man grave den?</h3><p>Diggable.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/stack/" data-keywords="Items">
+            <h3>Stack-size</h3><p>1 / 16 / 64.</p>
+          </a>
+        </div>
+      </section>
+      <section class="library-group" data-topic="lol" aria-labelledby="topic-lol">
+        <h2 id="topic-lol">League of Legends</h2>
+        <div class="library-grid">
+          <a class="library-card game-card" href="/demo/spil/champ/" data-keywords="Silhuet">
+            <h3>Gæt champen</h3><p>Hvem er det?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/titel/" data-keywords="Title">
+            <h3>Champ-titel</h3><p>“the Dark Child”…?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/klasse/" data-keywords="Tags">
+            <h3>Champ-klasse</h3><p>Mage, Fighter…</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/resource/" data-keywords="Partype">
+            <h3>Resource</h3><p>Mana, Energy…</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/range/" data-keywords="Range">
+            <h3>Melee / ranged</h3><p>Angrebsafstand.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/svaer/" data-keywords="Difficulty">
+            <h3>Sværhedsgrad</h3><p>Højest difficulty.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/magi/" data-keywords="Magic">
+            <h3>Mest magi</h3><p>Magic-rating.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/angreb/" data-keywords="Attack">
+            <h3>Højest attack</h3><p>ATK-rating.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/rat/" data-keywords="Info">
+            <h3>Attack vs Defense</h3><p>Hvad scorer højest?</p>
+          </a>
+        </div>
+      </section>
+      <section class="library-group" data-topic="countries" aria-labelledby="topic-countries">
+        <h2 id="topic-countries">Countries</h2>
+        <div class="library-grid">
+          <a class="library-card game-card" href="/demo/spil/flag/" data-keywords="Flags">
+            <h3>Kend flaget</h3><p>Flag → land.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/streak/" data-keywords="Flags">
+            <h3>Flag-streak</h3><p>Hold streaken!</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/coat/" data-keywords="Arms">
+            <h3>Våbenskjold</h3><p>Hvilket land?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/hovedstad/" data-keywords="Capital">
+            <h3>Hovedstad</h3><p>Land → hovedstad.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/omvendt/" data-keywords="Capital">
+            <h3>Omvendt</h3><p>Hovedstad → land.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/nabo/" data-keywords="Borders">
+            <h3>Nabolande</h3><p>Hvem grænser op?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/nabotal/" data-keywords="Borders">
+            <h3>Flest naboer</h3><p>Tæl grænser.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/befolkning/" data-keywords="Pop">
+            <h3>Befolkning</h3><p>Flest folk.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/areal/" data-keywords="Area">
+            <h3>Areal</h3><p>Størst land.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/nord/" data-keywords="latlng">
+            <h3>Længst nord</h3><p>Latitude.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/syd/" data-keywords="latlng">
+            <h3>Længst syd</h3><p>Latitude.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/oest/" data-keywords="latlng">
+            <h3>Længst øst</h3><p>Longitude.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/region/" data-keywords="Region">
+            <h3>Verdensdel</h3><p>Europe, Asia…</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/kontinent/" data-keywords="Continent">
+            <h3>Kontinent</h3><p>Hvilket?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/subregion/" data-keywords="Subregion">
+            <h3>Subregion</h3><p>Northern Europe…</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/landlocked/" data-keywords="Coast">
+            <h3>Landlocked</h3><p>Har landet kyst?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/valuta/" data-keywords="Currency">
+            <h3>Valuta</h3><p>DKK, EUR…</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/fifa/" data-keywords="FIFA">
+            <h3>FIFA-kode</h3><p>DEN, BRA…</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/trafik/" data-keywords="Car">
+            <h3>Køreside</h3><p>Venstre/højre.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/uge/" data-keywords="Week">
+            <h3>Ugens start</h3><p>Mandag/søndag.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/ringekode/" data-keywords="idd">
+            <h3>Landekode</h3><p>+45…</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/sprog/" data-keywords="Lang">
+            <h3>Officielt sprog</h3><p>Hvilket sprog?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/tld/" data-keywords="DNS">
+            <h3>Internet-TLD</h3><p>.dk, .se…</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/demonym/" data-keywords="People">
+            <h3>Demonym</h3><p>Danish, French…</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/timezone/" data-keywords="TZ">
+            <h3>Flest timezones</h3><p>Hvem har flest?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/fn/" data-keywords="UN">
+            <h3>FN-medlem?</h3><p>Ja eller nej.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/uafhaengig/" data-keywords="Status">
+            <h3>Uafhængig?</h3><p>Independent.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/alfabet/" data-keywords="A–Z">
+            <h3>Alfabet-lande</h3><p>Ét land pr. bogstav.</p>
+          </a>
+        </div>
+      </section>
+      <section class="library-group" data-topic="rickandmorty" aria-labelledby="topic-rickandmorty">
+        <h2 id="topic-rickandmorty">Rick and Morty</h2>
+        <div class="library-grid">
+          <a class="library-card game-card" href="/demo/spil/rmstatus/" data-keywords="Status">
+            <h3>Status-quiz</h3><p>Alive, Dead…</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/rmspecies/" data-keywords="Species">
+            <h3>Species-quiz</h3><p>Human, Alien…</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/rmgender/" data-keywords="Gender">
+            <h3>Gender-quiz</h3><p>Male, Female…</p>
+          </a>
+        </div>
+      </section>
+      <section class="library-group" data-topic="starwars" aria-labelledby="topic-starwars">
+        <h2 id="topic-starwars">Star Wars</h2>
+        <div class="library-grid">
+          <a class="library-card game-card" href="/demo/spil/swfilm/" data-keywords="Films">
+            <h3>Episode-quiz</h3><p>Episode → titel.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/swplanet/" data-keywords="Planets">
+            <h3>Klima-quiz</h3><p>Planetens klima.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/swship/" data-keywords="Starships">
+            <h3>Skibsklasse</h3><p>Starfighter…</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/swfolk/" data-keywords="People">
+            <h3>Hvem er det?</h3><p>Birth year.</p>
+          </a>
+        </div>
+      </section>
+      <section class="library-group" data-topic="terraria" aria-labelledby="topic-terraria">
+        <h2 id="topic-terraria">Terraria</h2>
+        <div class="library-grid">
+          <a class="library-card game-card" href="/demo/spil/terrboss/" data-keywords="Bosses">
+            <h3>Boss-stage</h3><p>Pre-Hardmode…</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/terrweapon/" data-keywords="Weapons">
+            <h3>Damage-type</h3><p>Melee, Magic…</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/terrcraft/" data-keywords="Recipes">
+            <h3>Craft-station</h3><p>Hvor craftes det?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/terrcat/" data-keywords="Items">
+            <h3>Item-kategori</h3><p>Weapon, armor…</p>
+          </a>
+        </div>
+      </section>
+      <section class="library-group" data-topic="opgaver" aria-labelledby="topic-opgaver">
+        <h2 id="topic-opgaver">Opgaver JSON</h2>
+        <div class="library-grid">
+          <a class="library-card game-card" href="/demo/spil/wordle/" data-keywords="Wordle">
+            <h3>Wordle</h3><p>5 bogstaver.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/anagram/" data-keywords="Wordle">
+            <h3>Anagram</h3><p>Ret ordet.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/pris/" data-keywords="Fuel">
+            <h3>Pris-gæt</h3><p>Gæt prisen.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/higher/" data-keywords="Fuel">
+            <h3>Higher or lower</h3><p>Steg/fald.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/dyrest/" data-keywords="Fuel">
+            <h3>Diesel eller Miles95?</h3><p>Hvad var dyrest?</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/bil/" data-keywords="Bilbasen">
+            <h3>Bilmærke</h3><p>Parse URL.</p>
+          </a>
+          <a class="library-card game-card" href="/demo/spil/model/" data-keywords="Bilbasen">
+            <h3>Bilmodel</h3><p>Gæt modellen.</p>
+          </a>
+        </div>
+      </section>
     </main>
   </body>
 </html>

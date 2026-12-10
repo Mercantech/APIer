@@ -1,116 +1,140 @@
 <!DOCTYPE html>
 <html lang="da">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>APIer — endpoint-katalog</title>
-    <meta
-      name="description"
-      content="Overblik over Mercantec elev-API’er: datakilde, server og programmeringssprog."
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Roboto+Mono:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/styles.css?v=20261020bp" />
-  </head>
-  <body>
-    <div class="atmosphere" aria-hidden="true"></div>
-
-    <nav class="topbar" aria-label="Konto">
-      <div class="topbar-inner">
-        <a class="topbar-brand" href="/">APIer</a>
-        <div class="topbar-actions" id="authBar">
-          <a class="btn ghost sm" href="/teori">Teori</a>
-          <a class="btn ghost sm" href="/demo">Demo</a>
-          <button type="button" class="btn primary sm" id="btnLogin">Log ind</button>
-          <div class="account-menu" id="accountMenu" hidden>
-            <button
-              type="button"
-              class="btn ghost sm account-toggle"
-              id="btnAccount"
-              aria-expanded="false"
-              aria-haspopup="true"
-              aria-controls="accountDropdown"
-            >
-              <span id="accountName">Bruger</span>
-              <span class="account-caret" aria-hidden="true">▾</span>
-            </button>
-            <div class="account-dropdown" id="accountDropdown" hidden role="menu">
-              <button type="button" class="account-item" id="btnKeys" role="menuitem">API-nøgler</button>
-              <button type="button" class="account-item danger" id="btnLogout" role="menuitem">Log ud</button>
-            </div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find API’er til undervisningen på Mercantec. Prøv et kald, udforsk datasæt, og brug kodeeksemplerne i dit eget projekt.">
+  <meta name="theme-color" content="#f6f8f7">
+  <title>API-opgaver · Mercantec</title>
+  <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=20261210ux">
+  <link rel="stylesheet" href="/catalog-ui.css?v=20261210ux">
+</head>
+<body class="home">
+  <a class="skip-link" href="#katalog">Gå til kataloget</a>
+  <header class="site-masthead">
+    <div class="site-masthead-inner">
+      <a class="site-wordmark" href="/">API-opgaver</a>
+      <nav class="site-nav" aria-label="Hovednavigation">
+        <a href="/#katalog" aria-current="location">Katalog</a>
+        <a href="/demo/">Demoer</a>
+        <a href="/teori/">Teori</a>
+      </nav>
+      <div class="account-tools" id="authBar">
+        <button type="button" class="btn ghost sm" id="btnLogin">
+          <span class="ui-icon" style="--icon:url('/ui/icons/log-in.svg')" aria-hidden="true"></span>Log ind
+        </button>
+        <div class="account-menu" id="accountMenu" hidden>
+          <button type="button" class="btn ghost sm account-toggle" id="btnAccount" aria-expanded="false" aria-controls="accountDropdown">
+            <span id="accountName">Bruger</span><span aria-hidden="true">▾</span>
+          </button>
+          <div class="account-dropdown" id="accountDropdown" hidden>
+            <button type="button" class="account-item" id="btnKeys">API-nøgler</button>
+            <button type="button" class="account-item danger" id="btnLogout">Log ud</button>
           </div>
         </div>
       </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro-band">
+      <div class="page-width intro-layout">
+        <section class="intro-text" aria-labelledby="intro-title">
+          <p class="intro-source">Mercantec <span aria-hidden="true">/</span> Programmering</p>
+          <h1 id="intro-title">API’er til dit<br><em>næste projekt.</em></h1>
+          <p class="intro-lede">Byg med data fra Motorregistret, Pokémon og meget mere. Find et endpoint, prøv et kald, og tag koden med ind i dit projekt.</p>
+          <a class="btn primary intro-cta" href="#katalog">Udforsk kataloget <span class="ui-icon" style="--icon:url('/ui/icons/arrow-right.svg')" aria-hidden="true"></span></a>
+        </section>
+
+        <section class="request-console" aria-labelledby="console-title">
+          <div class="console-heading">
+            <h2 id="console-title"><span class="ui-icon" style="--icon:url('/ui/icons/terminal.svg')" aria-hidden="true"></span> API-konsol</h2>
+            <a href="/demo/motorregister/">Motorregistret <span class="ui-icon" style="--icon:url('/ui/icons/arrow-up-right.svg')" aria-hidden="true"></span></a>
+          </div>
+          <div class="console-request">
+            <span class="request-method">GET</span>
+            <code>/api/v1/motorregister/makes<wbr><span>?q=volvo&amp;limit=1</span></code>
+          </div>
+          <div class="console-output">
+            <div class="console-labels"><span>JSON</span><span id="responseState" role="status">Eksempelsvar</span></div>
+            <pre id="sampleResult" tabindex="0" aria-label="JSON-svar"><code>[
+  {
+    "id": "10280",
+    "name": "VOLVO"
+  }
+]</code></pre>
+          </div>
+          <div class="console-actions">
+            <button class="run-request" type="button" id="runSample"><span class="ui-icon" style="--icon:url('/ui/icons/play.svg')" aria-hidden="true"></span><span>Kør kald</span></button>
+            <button class="copy-request" type="button" id="copySample"><span class="ui-icon" style="--icon:url('/ui/icons/copy.svg')" aria-hidden="true"></span><span>Kopiér URL</span></button>
+            <span class="sr-only" role="status" id="copyStatus"></span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <nav class="resource-band" aria-label="Lær med API’erne">
+      <div class="page-width resource-list">
+        <a href="/demo/" class="resource-link">
+          <span class="resource-icon demos-icon"><span class="ui-icon" style="--icon:url('/ui/icons/panels-top-left.svg')" aria-hidden="true"></span></span>
+          <span><strong>Demoer</strong><small>Udforsk data i browseren</small></span><span class="resource-arrow" aria-hidden="true"></span>
+        </a>
+        <a href="/demo/spil/" class="resource-link">
+          <span class="resource-icon games-icon"><span class="ui-icon" style="--icon:url('/ui/icons/gamepad-2.svg')" aria-hidden="true"></span></span>
+          <span><strong>Spil</strong><small>Spil med data fra API’erne</small></span><span class="resource-arrow" aria-hidden="true"></span>
+        </a>
+        <a href="/teori/" class="resource-link">
+          <span class="resource-icon theory-icon"><span class="ui-icon" style="--icon:url('/ui/icons/book-open.svg')" aria-hidden="true"></span></span>
+          <span><strong>Teori</strong><small>Lær at bruge API’er i Blazor</small></span><span class="resource-arrow" aria-hidden="true"></span>
+        </a>
+      </div>
     </nav>
 
-    <header class="hero">
-      <p class="eyebrow">Mercantec · elevdata</p>
-      <h1 class="brand">APIer</h1>
-      <p class="lede">
-        Ét host, flere backends. Se hvilken server og hvilket sprog der leverer
-        hvert endpoint — og om data kommer fra JSON, Mongo, Postgres eller runtime.
-        Prøv live demoer og mini-spil for Pokémon, Minecraft, LoL og Countries.
-      </p>
-      <div class="hero-actions">
-        <a class="btn primary" href="/demo">Live demos</a>
-        <a class="btn ghost" href="/teori">Teori (Blazor)</a>
-        <a class="btn ghost" href="/demo/spil">Spil</a>
-        <a class="btn ghost" href="#katalog">Katalog</a>
+    <section class="catalog page-width" id="katalog" aria-labelledby="catalog-title" tabindex="-1">
+      <header class="catalog-intro">
+        <div><h2 id="catalog-title">Endpoint-katalog</h2><p>Vælg et emne, eller søg efter det kald, du vil prøve.</p></div>
+        <a class="docs-link" href="/swagger"><span class="ui-icon" style="--icon:url('/ui/icons/braces.svg')" aria-hidden="true"></span> Swagger <span class="ui-icon" style="--icon:url('/ui/icons/arrow-up-right.svg')" aria-hidden="true"></span></a>
+      </header>
+      <noscript>Aktivér JavaScript for at søge og afprøve endpoints. Du kan også åbne demoerne via navigationen.</noscript>
+      <div class="catalog-workspace">
+        <div id="filters"></div>
+        <div id="endpoints"></div>
       </div>
-    </header>
-
-    <section class="backends" id="backends" aria-label="Backends"></section>
-
-    <section class="catalog" id="katalog">
-      <div class="catalog-head">
-        <h2>Endpoint-katalog</h2>
-        <p>
-          Filtrér via emne, backend eller datakilde.
-          Klik et endpoint for at åbne demo og live-svar direkte under kortet.
-        </p>
-        <div class="filters" id="filters"></div>
-      </div>
-      <div class="endpoint-list" id="endpoints"></div>
+      <details class="backend-info">
+        <summary>Om serverne bag API’erne</summary>
+        <div class="backends" id="backends"></div>
+      </details>
     </section>
+  </main>
 
-    <footer class="site-footer">
-      <p>
-        Gateway: nginx · Host:
-        <a href="https://api-opgaver.mercantec.tech">api-opgaver.mercantec.tech</a>
-      </p>
-    </footer>
+  <footer class="site-footer"><div class="page-width"><span>Mercantec · API-opgaver</span><a href="#katalog">Til kataloget ↑</a></div></footer>
 
-    <!-- API-nøgler panel -->
-    <div class="drawer-backdrop" id="keysBackdrop" hidden></div>
-    <aside class="drawer" id="keysDrawer" aria-hidden="true" aria-label="API-nøgler">
-      <div class="drawer-head">
-        <h2>API-nøgler</h2>
-        <button type="button" class="icon-btn" id="keysClose" aria-label="Luk">×</button>
+  <div class="drawer-backdrop" id="keysBackdrop" hidden></div>
+  <aside class="drawer" role="dialog" aria-modal="true" id="keysDrawer" aria-hidden="true" aria-labelledby="keysTitle">
+    <div class="drawer-head">
+      <h2 id="keysTitle">API-nøgler</h2>
+      <button type="button" class="icon-btn" id="keysClose" aria-label="Luk API-nøgler">×</button>
+    </div>
+    <div class="drawer-body">
+      <p class="drawer-note">Brug din personlige nøgle i headeren <code>X-Api-Key</code> til f.eks. League of Legends. Hold nøglen privat.</p>
+      <label for="keyName">Navn på nøgle <span class="muted">(valgfrit)</span></label>
+      <div class="key-create">
+        <input type="text" id="keyName" placeholder="F.eks. Mit skoleprojekt" maxlength="60">
+        <button type="button" class="btn primary sm" id="btnCreateKey">Opret nøgle</button>
       </div>
-      <div class="drawer-body">
-        <p class="drawer-note">
-          Nøglen er personlig — del den ikke. Brug header
-          <code>X-Api-Key</code> mod beskyttede endpoints (fx League of Legends).
-        </p>
-        <div class="key-create">
-          <input type="text" id="keyName" placeholder="Navn (valgfrit)" maxlength="60" />
-          <button type="button" class="btn primary sm" id="btnCreateKey">Opret nøgle</button>
-        </div>
-        <div id="keyOnce" class="key-once" hidden>
-          <p><strong>Gem denne nøgle nu</strong> — den vises ikke igen:</p>
-          <pre id="keyOnceValue"></pre>
-          <button type="button" class="btn ghost sm" id="btnCopyKey">Kopiér &amp; brug i browseren</button>
-        </div>
-        <ul class="key-list" id="keyList"></ul>
+      <div id="keyOnce" class="key-once" hidden>
+        <p><strong>Gem din nøgle nu.</strong> Den vises kun én gang.</p>
+        <pre id="keyOnceValue"></pre>
+        <button type="button" class="btn ghost sm" id="btnCopyKey">Kopiér og brug i browseren</button>
       </div>
-    </aside>
+      <ul class="key-list" id="keyList"></ul>
+    </div>
+  </aside>
 
-    <script src="/data.js?v=20261210"></script>
-    <script src="/auth.js?v=20261014j"></script>
-    <script src="/app.js?v=20261210"></script>
-  </body>
+  <script src="/data.js?v=20261210ux"></script>
+  <script src="/auth.js?v=20261014j"></script>
+  <script src="/app.js?v=20261210ux"></script>
+  <script src="/home.js?v=20261210ux"></script>
+</body>
 </html>

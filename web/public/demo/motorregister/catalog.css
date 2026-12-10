@@ -1,5 +1,3 @@
-.demo-hero .brand { font-size: clamp(1.65rem, 8vw, 4.2rem); }
-
 .catalog-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
@@ -16,10 +14,12 @@
 .catalog-fields select {
   width: 100%;
   min-width: 0;
-  padding: .6rem;
+  min-height: 2.85rem;
+  padding: .6rem .75rem;
+  border-radius: .5rem;
   font: inherit;
   color: var(--text);
-  background: var(--bp-bg-deep);
+  background: var(--panel);
   border: 1px solid var(--line);
 }
 

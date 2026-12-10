@@ -3,18 +3,31 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Motorregistret · Mærker og modeller · APIer</title>
-  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261020bp" />
-  <link rel="stylesheet" href="/demo.css?v=20261020bp" />
-  <link rel="stylesheet" href="/demo/motorregister/catalog.css" />
+  <title>Motorregistret · Mærker og modeller · API-opgaver</title>
+  <link rel="stylesheet" href="/styles.css?v=20261210ux" />
+  <link rel="stylesheet" href="/demo.css?v=20261210ux" />
+  <link rel="stylesheet" href="/demo/motorregister/catalog.css?v=20261210ux" />
 </head>
 <body>
-  <main class="demo-shell">
-    <nav class="demo-nav" aria-label="Navigation">
-      <a class="back" href="/demo">← Demoer</a>
-      <a class="btn ghost sm" href="/#cat-motorregister">API-endpoints</a>
-    </nav>
+    <a href="#demo-content" class="demo-skip">Gå til indhold</a>
+    <header class="site-masthead">
+      <div class="site-masthead-inner">
+        <a class="site-wordmark" href="/">API-opgaver</a>
+        <nav class="site-nav" aria-label="Hovednavigation">
+          <a href="/#katalog">Katalog</a>
+          <a href="/demo/" aria-current="location">Demoer</a>
+          <a href="/teori/">Teori</a>
+        </nav>
+      </div>
+    </header>
+  <main id="demo-content" class="demo-shell">
+    <div class="demo-context">
+      <nav class="demo-trail" aria-label="Brødkrummesti">
+        <a href="/demo/">Demoer</a>
+        <span aria-current="page">Motorregistret</span>
+      </nav>
+      <a class="demo-context-link" href="/#cat-motorregister">Se endpoints <span class="ui-icon" style="--icon:url('/ui/icons/arrow-up-right.svg')" aria-hidden="true"></span></a>
+    </div>
     <header class="demo-hero">
       <h1 class="brand">Motorregistret</h1>
       <p class="lede">Find mærker, modeller og varianter i Motorstyrelsens køretøjsdata.</p>

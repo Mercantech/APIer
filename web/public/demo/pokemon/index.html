@@ -3,33 +3,34 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pokémon-demo — APIer</title>
+    <title>Pokémon-demo — API-opgaver</title>
     <meta
       name="description"
       content="Live demo af /go/pokemon — stats, abilities, generationer og evolutioner."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Roboto+Mono:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/styles.css?v=20261020bp" />
-    <link rel="stylesheet" href="/demo.css?v=20261020bp" />
+    <link rel="stylesheet" href="/styles.css?v=20261210ux" />
+    <link rel="stylesheet" href="/demo.css?v=20261210ux" />
   </head>
   <body>
-    <div class="atmosphere" aria-hidden="true"></div>
-    <main class="demo-shell">
-      <nav class="demo-nav">
-        <a class="back" href="/demo">← Demo</a>
-        <div class="demo-links">
-          <a class="btn primary sm" href="/demo/pokemon">Pokémon</a>
-          <a class="btn ghost sm" href="/demo/minecraft">Minecraft</a>
-          <a class="btn ghost sm" href="/demo/lol">LoL</a>
-          <a class="btn ghost sm" href="/demo/countries">Countries</a>
-          <a class="btn ghost sm" href="/demo/spil">Spil</a>
-        </div>
+    <a href="#demo-content" class="demo-skip">Gå til indhold</a>
+    <header class="site-masthead">
+      <div class="site-masthead-inner">
+        <a class="site-wordmark" href="/">API-opgaver</a>
+        <nav class="site-nav" aria-label="Hovednavigation">
+          <a href="/#katalog">Katalog</a>
+          <a href="/demo/" aria-current="location">Demoer</a>
+          <a href="/teori/">Teori</a>
+        </nav>
+      </div>
+    </header>
+    <main id="demo-content" class="demo-shell">
+      <div class="demo-context">
+      <nav class="demo-trail" aria-label="Brødkrummesti">
+        <a href="/demo/">Demoer</a>
+        <span aria-current="page">Pokémon</span>
       </nav>
+      <a class="demo-context-link" href="/#cat-pokemon">Se endpoints <span class="ui-icon" style="--icon:url('/ui/icons/arrow-up-right.svg')" aria-hidden="true"></span></a>
+    </div>
 
       <header class="demo-hero">
         <p class="eyebrow">Go · Postgres · PokeAPI CSV</p>
@@ -43,7 +44,7 @@
 
       <div class="demo-toolbar">
         <input
-          type="search"
+          type="search" aria-label="Søg i datasættet"
           id="search"
           placeholder="Søg navn, genus eller id (fx pikachu / Mouse / 25)"
           autocomplete="off"
@@ -59,11 +60,15 @@
       </div>
 
       <div class="type-row" id="types" aria-label="Typer"></div>
-      <p class="demo-status" id="status">Indlæser…</p>
+      <p class="demo-status" id="status" role="status">Indlæser…</p>
       <div class="poke-grid" id="grid"></div>
 
-      <section class="detail-panel hidden" id="detail" aria-live="polite"></section>
+      <dialog id="detail-dialog" class="detail-dialog" aria-label="Pokémon-detaljer">
+        <form method="dialog" class="detail-tools"><button class="btn ghost sm" autofocus>Luk</button></form>
+        <section id="detail" aria-live="polite"></section>
+      </dialog>
     </main>
-    <script src="/demo/pokemon/app.js?v=20261014p"></script>
+    <script src="/demo/detail.js?v=20261210ux"></script>
+    <script src="/demo/pokemon/app.js?v=20261210ux"></script>
   </body>
 </html>

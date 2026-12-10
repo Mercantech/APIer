@@ -5,34 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>HttpClient og API-kald — Teori</title>
 <meta name="description" content="HttpClient, async/await, fejlhåndtering, DTO og typed clients mod OpgaverAPI." />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/styles.css?v=20261020bp" />
-<link rel="stylesheet" href="/demo.css?v=20261020bp" />
-<link rel="stylesheet" href="/teori/teori.css?v=20261018stats" />
+<link rel="stylesheet" href="/styles.css?v=20261210ux" />
 <link rel="stylesheet" href="/teori/anim.css?v=20261018stats" />
-<link rel="stylesheet" href="/teori/widgets.css?v=20261018stats" />
+<link rel="stylesheet" href="/teori/widgets.css?v=20261210ux" />
 <link rel="stylesheet" href="/teori/highlight.css?v=20261018stats" />
+<link rel="stylesheet" href="/teori/teori.css?v=20261210ux" />
 </head>
-<body>
-<div class="atmosphere" aria-hidden="true"></div>
-<main class="demo-shell">
-<nav class="demo-nav">
-<a class="back" href="/teori">← Teori</a>
-<div class="demo-links">
-<a class="btn ghost sm" href="/">Katalog</a>
-<a class="btn ghost sm" href="/demo">Demo</a>
-</div>
-</nav>
-<header class="demo-hero">
-<p class="eyebrow">GET · POST · X-Api-Key · async</p>
-<div class="teori-brand-row"><img src="/teori/assets/blazor-icon.svg" alt="" width="36" height="36" /><h1 class="brand">HttpClient og API-kald</h1></div>
+<body class="theory-page">
+<a class="theory-skip" href="#indhold">Gå til indhold</a>
+<header class="site-masthead">
+  <div class="site-masthead-inner">
+    <a class="site-wordmark" href="/">API-opgaver</a>
+    <nav class="site-nav" aria-label="Hovednavigation">
+      <a href="/#katalog">Katalog</a>
+      <a href="/demo/">Demoer</a>
+      <a href="/teori/" aria-current="location">Teori</a>
+    </nav>
+  </div>
+</header>
+<main class="theory-shell" id="indhold">
+<header class="theory-hero">
+<nav class="theory-breadcrumb" aria-label="Brødkrumme"><a href="/teori/">Alle lektioner</a><span aria-hidden="true">/</span><span>Lektion 8 af 13</span></nav>
+<h1>HttpClient og API-kald</h1>
 <p class="lede">Kald OpgaverAPI asynkront med HttpClient — CRUD over HTTP, DTO’er, typed clients og robust fejlhåndtering.</p>
+<p class="theory-topics">GET · POST · X-Api-Key · async</p>
 </header>
 <div class="teori-lesson-progress" data-lesson-progress aria-hidden="true"><div class="teori-progress-fill" data-progress-bar></div></div>
+<div class="theory-reader">
+<details class="theory-contents" open>
+  <summary>Indhold i lektionen</summary>
+  <nav class="teori-toc" aria-label="Indhold på siden"><a href="#laeringsmaal">Læringsmål</a><a href="#tjek-dig-selv">Tjek dig selv før du går videre</a><a href="#dto-og-json-shape">DTO og JSON-shape</a><a href="#x-api-key-og-headers">X-Api-Key og headers</a><a href="#typed-client">Typed client</a><a href="#problemdetails">ProblemDetails og statuskoder</a><a href="#timeout">Timeout og CancellationToken</a><a href="#mini-opgave">Mini-opgave</a><a href="#laes-hos-microsoft">Læs hos Microsoft</a><a href="#proev-med-api">Prøv med API</a></nav>
+</details>
 <article class="teori-lesson">
-<nav class="teori-toc" aria-label="Indhold på siden"><a href="#laeringsmaal">Læringsmål</a><a href="#tjek-dig-selv">Tjek dig selv før du går videre</a><a href="#dto-og-json-shape">DTO og JSON-shape</a><a href="#x-api-key-og-headers">X-Api-Key og headers</a><a href="#typed-client">Typed client</a><a href="#problemdetails">ProblemDetails og statuskoder</a><a href="#timeout">Timeout og CancellationToken</a><a href="#mini-opgave">Mini-opgave</a><a href="#laes-hos-microsoft">Læs hos Microsoft</a><a href="#proev-med-api">Prøv med API</a></nav>
 <h2 id="laeringsmaal">Læringsmål</h2>
 <ul>
 <li>Mappe CRUD til HTTP-metoder mod REST API.</li>
@@ -257,12 +261,13 @@ catch (OperationCanceledException)
 <li>Implementér loading + fejltekst på alle API-sider — ingen «stille» fejl.</li>
 </ul></section>
 <section class="teori-tags" aria-label="Målpinde"><span class="teori-tag">16476 #1</span><span class="teori-tag">16476 #16</span><span class="teori-tag">16475 #15</span></section>
-<nav class="teori-nav-lessons"><a class="btn ghost sm" href="/teori/livscyklus-state/">← Livscyklus</a><a class="btn primary sm" href="/teori/routing-spa/">Routing →</a></nav>
+<nav class="teori-nav-lessons" aria-label="Skift lektion"><a class="btn ghost sm" href="/teori/livscyklus-state/">← Livscyklus</a><a class="btn primary sm" href="/teori/routing-spa/">Routing →</a></nav>
 <p class="teori-attr">Baseret på <a href="https://app.notion.com/p/mercantec/Blazor-db3407ecc592435984c8868c23d7152a" rel="noreferrer">MAGS Blazor-wiki</a> og <a href="https://learn.microsoft.com/en-us/aspnet/core/blazor/" rel="noreferrer">Microsoft Learn — Blazor</a>.</p>
 </article>
+</div>
 </main>
-<script src="/teori/anim.js?v=20261018stats"></script>
-<script src="/teori/progress.js?v=20261018stats"></script>
+<script src="/teori/anim.js?v=20261210ux"></script>
+<script src="/teori/progress.js?v=20261210ux"></script>
 <script src="/teori/vendor/prism/prism-core.min.js"></script>
 <script src="/teori/vendor/prism/prism-clike.min.js"></script>
 <script src="/teori/vendor/prism/prism-markup.min.js"></script>

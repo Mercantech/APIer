@@ -8,6 +8,7 @@
   const search = document.getElementById("search");
 
   let all = [];
+  let listRequest = 0;
   let activeRegion = "all";
 
   function escapeHtml(v) {
@@ -45,35 +46,36 @@
 
   function renderRegionChips() {
     regionsEl.innerHTML = [
-      `<button type="button" class="type-chip active" data-region="all">Alle</button>`,
+      `<button type="button" class="type-chip active" aria-pressed="true" data-region="all">Alle</button>`,
       ...REGIONS.map(
         (r) =>
-          `<button type="button" class="type-chip" data-region="${escapeHtml(r)}">${escapeHtml(r)}</button>`
+          `<button type="button" class="type-chip" aria-pressed="false" data-region="${escapeHtml(r)}">${escapeHtml(r)}</button>`
       ),
     ].join("");
     regionsEl.querySelectorAll(".type-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeRegion = btn.dataset.region;
-        regionsEl.querySelectorAll(".type-chip").forEach((b) => b.classList.toggle("active", b === btn));
+        regionsEl.querySelectorAll(".type-chip").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
         loadList().catch(showError);
       });
     });
   }
 
   async function loadList() {
+    const request = ++listRequest;
     status.classList.remove("error");
-    if (activeRegion === "all") {
-      status.textContent = "Henter /api/Countries/simplified …";
-      const res = await fetch("/api/Countries/simplified");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      all = normalizeList(await res.json());
-    } else {
-      status.textContent = `Henter /api/Countries/region/${activeRegion} …`;
-      const res = await fetch(`/api/Countries/region/${encodeURIComponent(activeRegion)}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      all = normalizeList(await res.json());
-    }
-    status.textContent = `${all.length} lande · klik for detaljer`;
+    const url = activeRegion === "all"
+      ? "/api/Countries/simplified"
+      : `/api/Countries/region/${encodeURIComponent(activeRegion)}`;
+    status.textContent = `Henter ${url} …`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const items = await res.json();
+    if (request !== listRequest) return;
+    all = normalizeList(items);
     renderGrid();
   }
 
@@ -94,7 +96,7 @@
     grid.innerHTML = items
       .map(
         (c, i) => `
-      <article class="country-card" tabindex="0" role="button" data-name="${escapeHtml(c.name)}" style="animation-delay:${Math.min(i, 24) * 18}ms">
+      <article class="country-card" aria-haspopup="dialog" tabindex="0" role="button" data-name="${escapeHtml(c.name)}" style="animation-delay:${Math.min(i, 24) * 18}ms">
         ${
           c.flag
             ? `<img src="${escapeHtml(c.flag)}" alt="" loading="lazy" width="72" height="48" onerror="this.style.visibility='hidden'" />`
@@ -123,72 +125,70 @@
     return Number(n).toLocaleString("da-DK");
   }
 
-  async function showDetail(name) {
-    detail.classList.remove("hidden");
+  function showDetail(name) {
+    return window.openDemoDetail(signal => loadDetail(name, signal));
+  }
+
+  async function loadDetail(name, signal) {
     detail.innerHTML = `<p class="demo-status">Henter ${escapeHtml(name)} …</p>`;
-    try {
-      const [countryRes, bordersRes] = await Promise.all([
-        fetch(`/api/Countries/name/${encodeURIComponent(name)}`),
-        fetch(`/api/Countries/borders/${encodeURIComponent(name)}`),
-      ]);
-      if (!countryRes.ok) {
-        detail.innerHTML = `<p class="demo-status error">Land ikke fundet</p>`;
-        return;
-      }
-      const c = await countryRes.json();
-      const borders = bordersRes.ok ? await bordersRes.json() : [];
-      const langs = c.languages ? Object.values(c.languages).join(", ") : "—";
-      const capital = (c.capital || []).join(", ") || "—";
-
-      detail.innerHTML = `
-        <div class="detail-head">
-          ${
-            flagUrl(c)
-              ? `<img class="country" src="${escapeHtml(flagUrl(c))}" alt="" width="120" height="80" />`
-              : ""
-          }
-          <div>
-            <h2>${escapeHtml(commonName(c))}</h2>
-            <p class="demo-meta-line">${escapeHtml(c.name?.official || "")}</p>
-            <p class="demo-meta-line" style="margin-top:0.65rem">
-              ${escapeHtml(c.region || "—")}${c.subregion ? ` · ${escapeHtml(c.subregion)}` : ""}
-              · ${escapeHtml(cca3(c) || "—")}
-            </p>
-            <p class="demo-meta-line">
-              Hovedstad ${escapeHtml(capital)} · Pop. ${formatPop(c.population)} · Areal ${formatPop(c.area)} km²
-            </p>
-            <p class="demo-meta-line">Sprog: ${escapeHtml(langs)}</p>
-          </div>
-        </div>
-        <div class="call-box">
-          <div>API-kald</div>
-          <code>GET /api/Countries/name/${escapeHtml(commonName(c))}</code><br />
-          <code>GET /api/Countries/borders/${escapeHtml(commonName(c))}</code>
-        </div>
-        <h3 style="margin:1.25rem 0 0.35rem;font-size:1rem">Nabolande</h3>
-        <div class="border-row">
-          ${(borders || [])
-            .map(
-              (b) => `
-            <button type="button" class="border-chip" data-name="${escapeHtml(commonName(b))}">
-              ${
-                flagUrl(b)
-                  ? `<img src="${escapeHtml(flagUrl(b))}" alt="" width="28" height="18" />`
-                  : ""
-              }
-              <span>${escapeHtml(commonName(b))}</span>
-            </button>`
-            )
-            .join("") || "<p class='demo-meta-line'>Ingen naboer i datasættet</p>"}
-        </div>`;
-
-      detail.querySelectorAll(".border-chip").forEach((btn) => {
-        btn.addEventListener("click", () => showDetail(btn.dataset.name));
-      });
-      detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    } catch (e) {
-      detail.innerHTML = `<p class="demo-status error">${escapeHtml(e.message)}</p>`;
+    const [countryRes, bordersRes] = await Promise.all([
+      fetch(`/api/Countries/name/${encodeURIComponent(name)}`, { signal }),
+      fetch(`/api/Countries/borders/${encodeURIComponent(name)}`, { signal }),
+    ]);
+    if (!countryRes.ok) {
+      detail.innerHTML = `<p class="demo-status error">Land ikke fundet</p>`;
+      return;
     }
+    const c = await countryRes.json();
+    const borders = bordersRes.ok ? await bordersRes.json() : [];
+    const langs = c.languages ? Object.values(c.languages).join(", ") : "—";
+    const capital = (c.capital || []).join(", ") || "—";
+
+    detail.innerHTML = `
+      <div class="detail-head">
+        ${
+          flagUrl(c)
+            ? `<img class="country" src="${escapeHtml(flagUrl(c))}" alt="" width="120" height="80" />`
+            : ""
+        }
+        <div>
+          <h2>${escapeHtml(commonName(c))}</h2>
+          <p class="demo-meta-line">${escapeHtml(c.name?.official || "")}</p>
+          <p class="demo-meta-line" style="margin-top:0.65rem">
+            ${escapeHtml(c.region || "—")}${c.subregion ? ` · ${escapeHtml(c.subregion)}` : ""}
+            · ${escapeHtml(cca3(c) || "—")}
+          </p>
+          <p class="demo-meta-line">
+            Hovedstad ${escapeHtml(capital)} · Pop. ${formatPop(c.population)} · Areal ${formatPop(c.area)} km²
+          </p>
+          <p class="demo-meta-line">Sprog: ${escapeHtml(langs)}</p>
+        </div>
+      </div>
+      <div class="call-box">
+        <div>API-kald</div>
+        <code>GET /api/Countries/name/${escapeHtml(commonName(c))}</code><br />
+        <code>GET /api/Countries/borders/${escapeHtml(commonName(c))}</code>
+      </div>
+      <h3 style="margin:1.25rem 0 0.35rem;font-size:1rem">Nabolande</h3>
+      <div class="border-row">
+        ${(borders || [])
+          .map(
+            (b) => `
+          <button type="button" class="border-chip" data-name="${escapeHtml(commonName(b))}">
+            ${
+              flagUrl(b)
+                ? `<img src="${escapeHtml(flagUrl(b))}" alt="" width="28" height="18" />`
+                : ""
+            }
+            <span>${escapeHtml(commonName(b))}</span>
+          </button>`
+          )
+          .join("") || "<p class='demo-meta-line'>Ingen naboer i datasættet</p>"}
+      </div>`;
+
+    detail.querySelectorAll(".border-chip").forEach((btn) => {
+      btn.addEventListener("click", () => showDetail(btn.dataset.name));
+    });
   }
 
   function showError(e) {

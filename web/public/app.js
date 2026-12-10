@@ -12,20 +12,16 @@
   const sourceLabel = {
     json: "JSON-fil",
     mongodb: "MongoDB",
-    postgres: "Postgres",
+    postgres: "PostgreSQL",
     memory: "Memory",
     runtime: "Runtime",
     docs: "Docs",
   };
 
-  let activeFilter = "all";
-  let endpointsBound = [];
   /** @type {Map<string, {calls:number, lastCalledAt?:string, path:string}>} */
   let callStatsByKey = new Map();
   /** @type {Map<string, {calls:number, lastCalledAt?:string, path:string}>} */
   let callStatsBySignature = new Map();
-  /** @type {Map<string, number>} */
-  let callStatsByCategory = new Map();
 
   function statsKey(method, path) {
     return `${String(method || "GET").toUpperCase()} ${normalizePath(path)}`;
@@ -86,7 +82,6 @@
       const data = await res.json();
       callStatsByKey = new Map();
       callStatsBySignature = new Map();
-      callStatsByCategory = new Map();
       for (const row of data.endpoints || []) {
         const method = String(row.method || "GET").toUpperCase();
         const path = normalizePath(row.path);
@@ -102,16 +97,6 @@
           callStatsBySignature.set(sigKey, entry);
         }
       }
-      for (const cat of data.categories || []) {
-        callStatsByCategory.set(cat.id, Number(cat.totalCalls) || 0);
-      }
-      // Kategori-sum også ud fra katalog-match (så UI matcher kortene)
-      const byCat = new Map();
-      for (const ep of catalog.endpoints || []) {
-        const cat = ep.category || "platform";
-        byCat.set(cat, (byCat.get(cat) || 0) + lookupStat(ep).calls);
-      }
-      for (const [id, n] of byCat) callStatsByCategory.set(id, n);
     } catch {
       /* stats er nice-to-have */
     }
@@ -123,16 +108,6 @@
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;");
-  }
-
-  function resolvePath(path) {
-    return path
-      .replace(/\{region\}/g, "Europe")
-      .replace(/\{name\}/g, "Ahri")
-      .replace(/\{className\}/g, "Mage")
-      .replace(/\{gameName\}/g, "demo")
-      .replace(/\{id\}/gi, "1")
-      .replace(/\{[^}]+\}/g, "demo");
   }
 
   function apiBase() {
@@ -180,8 +155,12 @@
   });
   document.getElementById("btnLogout").addEventListener("click", () => {
     auth.logoutLocal();
-    closeAccountMenu();
+    auth.setStoredApiKey(null);
+    document.getElementById("keyOnce").hidden = true;
+    document.getElementById("keyOnceValue").textContent = "";
+    refreshEndpointAuth(true);
     renderAuthBar();
+    btnLogin.focus();
   });
   document.addEventListener("click", (e) => {
     if (!accountMenu.contains(e.target)) closeAccountMenu();
@@ -198,6 +177,8 @@
     keysDrawer.classList.add("open");
     keysDrawer.setAttribute("aria-hidden", "false");
     keysBackdrop.hidden = false;
+    keysDrawer.inert = false;
+    document.getElementById("keysClose").focus();
     loadKeys();
   }
 
@@ -205,7 +186,27 @@
     keysDrawer.classList.remove("open");
     keysDrawer.setAttribute("aria-hidden", "true");
     keysBackdrop.hidden = true;
+    keysDrawer.inert = true;
+    refreshEndpointAuth();
+    btnAccount.focus();
   }
+
+  keysDrawer.inert = true;
+  keysDrawer.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeKeys();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const controls = [...keysDrawer.querySelectorAll("button:not(:disabled), input:not(:disabled), a[href]")].filter(el => el.getClientRects().length);
+    const first = controls[0];
+    const last = controls.at(-1);
+    if (event.shiftKey && document.activeElement === first || !event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  });
 
   document.getElementById("btnKeys").addEventListener("click", () => {
     closeAccountMenu();
@@ -240,8 +241,22 @@
         .join("");
       list.querySelectorAll("[data-revoke]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          await auth.apiFetch(`/api/ApiKeys/${btn.dataset.revoke}`, { method: "DELETE" });
-          loadKeys();
+          const entry = keys.find(key => String(key.id) === btn.dataset.revoke);
+          btn.disabled = true;
+          try {
+            const response = await auth.apiFetch(`/api/ApiKeys/${btn.dataset.revoke}`, { method: "DELETE" });
+            if (!response.ok) throw new Error(`Kunne ikke tilbagekalde nøglen (HTTP ${response.status}).`);
+            if (entry?.keyPrefix && auth.getStoredApiKey()?.startsWith(entry.keyPrefix)) {
+              auth.setStoredApiKey(null);
+              document.getElementById("keyOnce").hidden = true;
+              document.getElementById("keyOnceValue").textContent = "";
+              refreshEndpointAuth(true);
+            }
+            loadKeys();
+          } catch (error) {
+            btn.disabled = false;
+            btn.closest("li").append(document.createTextNode(error.message));
+          }
         });
       });
     } catch (e) {
@@ -249,8 +264,11 @@
     }
   }
 
-  document.getElementById("btnCreateKey").addEventListener("click", async () => {
+  document.getElementById("btnCreateKey").addEventListener("click", async event => {
+    const button = event.currentTarget;
+    const owner = auth.getProfile()?.sub;
     const name = document.getElementById("keyName").value.trim();
+    button.disabled = true;
     try {
       const res = await auth.apiFetch("/api/ApiKeys", {
         method: "POST",
@@ -258,14 +276,18 @@
       });
       if (!res.ok) throw new Error(await res.text());
       const data = await res.json();
+      if (!auth.isLoggedIn() || auth.getProfile()?.sub !== owner) return;
       const once = document.getElementById("keyOnce");
       const onceVal = document.getElementById("keyOnceValue");
       once.hidden = false;
       onceVal.textContent = data.key;
       auth.setStoredApiKey(data.key);
+      refreshEndpointAuth(true);
       loadKeys();
     } catch (e) {
-      alert(e.message || "Kunne ikke oprette nøgle");
+      if (auth.isLoggedIn()) alert(e.message || "Kunne ikke oprette nøgle");
+    } finally {
+      button.disabled = false;
     }
   });
 
@@ -506,363 +528,221 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
 
   function authBannerHtml(ep) {
     const kind = authKind(ep);
-    if (!kind) {
-      return `<div class="call-auth open"><span class="call-auth-dot"></span> Offentligt endpoint — ingen auth nødvendig</div>`;
-    }
-    if (kind === "apiKey") {
-      const hasKey = !!auth.getStoredApiKey();
-      if (hasKey) {
-        return `<div class="call-auth ready"><span class="call-auth-dot"></span>
-          <div><strong>X-Api-Key</strong> — nøgle klar i denne session
-          <p>Eksemplerne bruger <code>$API_KEY</code> / <code>YOUR_API_KEY</code>. Live-kald bruger din gemte nøgle.</p></div>
-        </div>`;
-      }
-      if (auth.isLoggedIn()) {
-        return `<div class="call-auth warn"><span class="call-auth-dot"></span>
-          <div><strong>Kræver X-Api-Key</strong>
-          <p>Opret en nøgle for at køre live-kald. Kode-eksempler viser headeren.</p>
-          <button type="button" class="btn primary sm" id="demoOpenKeys">Opret API-nøgle</button></div>
-        </div>`;
-      }
-      return `<div class="call-auth warn"><span class="call-auth-dot"></span>
-        <div><strong>Kræver X-Api-Key</strong>
-        <p>Log ind og opret en elev-nøgle. Se cURL/C# med auth under Kode.</p>
-        <button type="button" class="btn primary sm" id="demoLogin">Log ind</button></div>
-      </div>`;
-    }
-    return `<div class="call-auth warn"><span class="call-auth-dot"></span>
-      <div><strong>${escapeHtml(ep.auth)}</strong>
-      <p>Eksemplerne viser <code>Authorization: Bearer</code>.</p></div>
-    </div>`;
+    if (!kind) return "";
+    if (kind === "apiKey" && auth.getStoredApiKey()) return '<p class="catalog-auth">Din API-nøgle er klar til dette kald.</p>';
+    if (kind === "jwt" && auth.isLoggedIn()) return '<p class="catalog-auth">Din konto bruges til dette kald. Kræver rollen Mags.</p>';
+    const needsKey = kind === "apiKey" && auth.isLoggedIn();
+    const message = needsKey ? "Opret en API-nøgle til dit kald." : kind === "apiKey" ? "Log ind og opret en API-nøgle for at prøve dette endpoint." : "Log ind med rollen Mags for at prøve dette endpoint.";
+    return `<div class="catalog-auth"><span>${message}</span>
+      <button type="button" class="cat-text-button" id="demoAuth">${needsKey ? "Åbn API-nøgler" : "Log ind"}</button></div>`;
   }
 
-  let demoState = { ep: null, path: "", lang: "curl", snippets: null, live: null };
+  let selectedLanguage = "curl";
 
-  function renderCodePanel() {
-    const { lang, snippets } = demoState;
-    const code = snippets?.[lang] || "";
-    const highlightLang = lang === "curl" ? "curl" : lang === "js" ? "js" : lang;
-    return `
-      <section class="demo-section" aria-labelledby="demoCodeHeading">
-        <h3 class="demo-section-title" id="demoCodeHeading">Kode</h3>
-        <div class="lang-tabs" role="tablist" aria-label="Sprog">
-          ${CODE_LANGS.map(
-            (l) =>
-              `<button type="button" class="lang-tab${l.id === lang ? " active" : ""}" data-lang="${l.id}" role="tab" aria-selected="${l.id === lang}">${l.label}</button>`
-          ).join("")}
-        </div>
-        <div class="code-frame">
-          <div class="code-toolbar">
-            <span class="code-lang-label">${escapeHtml(CODE_LANGS.find((l) => l.id === lang)?.label || lang)}</span>
-            <button type="button" class="btn ghost sm" id="demoCopyCode">Kopiér</button>
-          </div>
-          <pre class="code-block" id="demoCode"><code>${highlight(code, highlightLang)}</code></pre>
-        </div>
-      </section>`;
+  function refreshEndpointAuth(clearResponse = false) {
+    const banner = demoBody?.querySelector("#demoAccess");
+    if (!banner) return;
+    if (clearResponse) clearLive();
+    banner.innerHTML = authBannerHtml(requestState.ep);
+    banner.querySelector("#demoAuth")?.addEventListener("click", () => auth.isLoggedIn() ? openKeys() : auth.beginLogin());
   }
+  let requestState = null;
+  let liveRequest = null;
+  const paramDefaults = { region: "Europe", name: "Ahri", className: "Mage", gameName: "demo", id: "1" };
 
-  function curlCommandFor(ep, path) {
-    return demoState.snippets?.curl || buildSnippets(ep, path).curl;
-  }
-
-  function formatCurlLiveHtml(ep, path, outputHtml) {
-    const curl = curlCommandFor(ep, path);
-    const cmd = `<span class="tok-prompt">$</span> ${highlight(curl, "curl")}`;
-    return `${cmd}\n\n${outputHtml}`;
-  }
-
-  function renderLivePanel(ep, path) {
-    const canCall = ep.method === "GET" && !ep.path.includes("{");
-    const live = demoState.live;
-    const idleHtml = formatCurlLiveHtml(
-      ep,
-      path,
-      `<span class="tok-comment"># Tryk «Kør cURL» for at hente svaret</span>`
-    );
-    return `
-      <section class="demo-section" aria-labelledby="demoLiveHeading">
-        <h3 class="demo-section-title" id="demoLiveHeading">Live svar</h3>
-        <div class="live-toolbar">
-          <button type="button" class="btn primary" id="demoFetch" ${canCall ? "" : "disabled"}>Kør cURL</button>
-          <a class="btn ghost" href="${escapeHtml(path)}" target="_blank" rel="noreferrer">Åbn i ny fane</a>
-        </div>
-        ${canCall ? "" : `<p class="drawer-note">Live-kald er kun til GET uden uopløste path-parametre. Brug kode-eksemplerne med de viste værdier.</p>`}
-        <div class="live-status${live ? ` ${escapeHtml(live.tone)}` : ""}" id="demoStatus">${live ? escapeHtml(live.status) : "Klar — tryk «Kør cURL» for svar"}</div>
-        <div class="code-frame">
-          <div class="code-toolbar">
-            <span class="code-lang-label">cURL</span>
-            <button type="button" class="btn ghost sm" id="demoCopyJson" ${live?.raw ? "" : "hidden"}>Kopiér svar</button>
-          </div>
-          <pre class="code-block response" id="demoJson"><code>${live?.html || idleHtml}</code></pre>
-        </div>
-      </section>`;
-  }
-
-  function wireDemoPanel(ep, path) {
-    document.getElementById("demoLogin")?.addEventListener("click", () => auth.beginLogin());
-    document.getElementById("demoOpenKeys")?.addEventListener("click", openKeys);
-
-    demoBody.querySelectorAll("[data-lang]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        demoState.lang = btn.dataset.lang;
-        paintDemoBody(ep, path);
-      });
+  function updateRequestPath() {
+    const { ep } = requestState;
+    const values = new Map([...demoBody.querySelectorAll("[data-path-param]")].map(input => [input.dataset.pathParam, input.value.trim()]));
+    const path = ep.path.replace(/\{([^}]+)\}/g, (template, name) => {
+      const value = values.get(name);
+      return value ? encodeURIComponent(value) : template;
     });
-
-    document.getElementById("demoCopyCode")?.addEventListener("click", async () => {
-      const text = demoState.snippets?.[demoState.lang] || "";
-      try {
-        await navigator.clipboard.writeText(text);
-        const b = document.getElementById("demoCopyCode");
-        if (b) {
-          b.textContent = "Kopieret";
-          setTimeout(() => (b.textContent = "Kopiér"), 1200);
-        }
-      } catch {
-        /* ignore */
-      }
-    });
-
-    document.getElementById("demoFetch")?.addEventListener("click", () => runLiveCall(ep, path));
-    document.getElementById("demoCopyPath")?.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(fullUrl(path));
-        const b = document.getElementById("demoCopyPath");
-        if (b) {
-          b.textContent = "Kopieret";
-          setTimeout(() => (b.textContent = "Kopiér URL"), 1200);
-        }
-      } catch {
-        /* ignore */
-      }
-    });
-
-    const copyJson = document.getElementById("demoCopyJson");
-    if (copyJson && demoState.live?.raw) {
-      copyJson.onclick = async () => {
-        await navigator.clipboard.writeText(demoState.live.raw);
-        copyJson.textContent = "Kopieret";
-        setTimeout(() => (copyJson.textContent = "Kopiér svar"), 1200);
-      };
-    }
+    const query = demoBody.querySelector("#demoQuery").value.trim().replace(/^\?/, "");
+    const encoded = new URLSearchParams(query).toString();
+    requestState.path = encoded ? `${path}?${encoded}` : path;
+    requestState.valid = [...values.values()].every(value => value && value !== "." && value !== "..");
   }
 
-  function paintDemoBody(ep, path) {
-    if (!demoBody) return;
-    const stat = lookupStat(ep);
-    const last = formatLastCalled(stat.lastCalledAt);
+  function paintCode() {
+    const { ep, path } = requestState;
+    const code = buildSnippets(ep, path)[selectedLanguage];
+    demoBody.querySelector("#demoCode").innerHTML = highlight(code, selectedLanguage);
+  }
+
+  function clearLive() {
+    liveRequest?.abort();
+    liveRequest = null;
+    requestState.response = "";
+    demoBody.querySelector("#demoResult").hidden = true;
+    demoBody.querySelector("#demoJson").textContent = "";
+    demoBody.querySelector("#demoStatus").textContent = "";
+    demoBody.querySelector("#demoFetch").disabled = false;
+  }
+
+  function updateRequest() {
+    updateRequestPath();
+    clearLive();
+    demoBody.querySelector("#demoUrl").textContent = requestState.path;
+    demoBody.querySelector("#demoCopyPath").disabled = !requestState.valid;
+    demoBody.querySelector("#demoCopyCode").disabled = !requestState.valid;
+    const newTab = demoBody.querySelector("#demoNewTab");
+    if (newTab && requestState.valid) newTab.href = requestState.path;
+    if (newTab) newTab.hidden = !requestState.valid;
+    paintCode();
+  }
+
+  async function copyFromButton(button, value) {
+    const original = button.dataset.label || button.textContent;
+    button.dataset.label = original;
+    try {
+      await navigator.clipboard.writeText(value);
+      button.textContent = "Kopieret";
+    } catch {
+      button.textContent = "Kunne ikke kopiere";
+    }
+    setTimeout(() => { button.textContent = original; }, 1600);
+  }
+
+  function statsText(ep) {
+    const entry = lookupStat(ep);
+    const last = formatLastCalled(entry.lastCalledAt);
+    return `${entry.calls.toLocaleString("da-DK")} kald${last ? ` · senest ${last}` : ""}`;
+  }
+
+  function refreshStatsView() {
+    if (demoBody) demoBody.querySelector("[data-demo-calls]").textContent = statsText(requestState.ep);
+  }
+
+  function openDemo(ep, card) {
+    const same = openEndpointEl === card;
+    closeDemo();
+    if (same) return;
+    openEndpointEl = card;
+    demoBody = card.querySelector(".endpoint-detail");
+    requestState = { ep, path: "", valid: false, response: "" };
+    card.classList.add("open");
+    card.querySelector(".endpoint-summary").setAttribute("aria-expanded", "true");
+    demoBody.hidden = false;
+    const names = [...ep.path.matchAll(/\{([^}]+)\}/g)].map(match => match[1]);
+    const needsAuth = authKind(ep);
+    const queryExample = ep.category === "motorregister" ? "limit=5" : "navn=værdi";
     demoBody.innerHTML = `
-      <div class="call-hero">
-        <div class="demo-meta">
-          <span class="method method-${escapeHtml(ep.method.toLowerCase())}">${escapeHtml(ep.method)}</span>
-          <code class="path call-path">${escapeHtml(path)}</code>
-          <span class="call-count has-calls" data-demo-calls title="Mapped fra /Opgaver/Stats">${stat.calls.toLocaleString("da-DK")} kald${last ? ` · ${escapeHtml(last)}` : ""}</span>
+      <p class="cat-description">${escapeHtml(ep.summary)}</p>
+      <p class="cat-storage">${escapeHtml(backendById[ep.backend]?.language || ep.backend)} · ${escapeHtml(sourceLabel[ep.source.type] || ep.source.type)} · ${escapeHtml(ep.source.detail)}
+        <span data-demo-calls></span></p>
+      ${needsAuth ? '<div id="demoAccess"></div>' : ""}
+      <form class="cat-request">
+        ${names.length ? `<div class="cat-params">${names.map(name => `
+          <label><span>${escapeHtml(name)}</span>
+            <input data-path-param="${escapeHtml(name)}" required pattern="(?![.]{1,2}$).+" value="${escapeHtml(paramDefaults[name] || "")}" autocomplete="off" placeholder="Indtast ${escapeHtml(name)}" />
+          </label>`).join("")}</div>` : ""}
+        <details class="cat-query"><summary>Query-parametre</summary>
+          <label>Parametre i URL’en <input id="demoQuery" type="text" spellcheck="false" placeholder="${queryExample}" /></label>
+        </details>
+        <div class="cat-request-url"><span class="cat-method">${escapeHtml(ep.method)}</span><code id="demoUrl"></code></div>
+        <div class="cat-actions">
+          <button type="submit" class="cat-run" id="demoFetch">Send kald <span aria-hidden="true">→</span></button>
+          <button type="button" class="cat-secondary" id="demoCopyPath">Kopiér URL</button>
+          ${!needsAuth ? '<a class="cat-text-link" id="demoNewTab" target="_blank" rel="noopener noreferrer">Åbn i ny fane ↗</a>' : ""}
         </div>
-        <button type="button" class="btn ghost sm" id="demoCopyPath">Kopiér URL</button>
+      </form>
+      <p role="status" class="cat-live-status" id="demoStatus"></p>
+      <div class="cat-code-frame" id="demoResult" hidden>
+        <div class="cat-code-head"><span>Svar</span><button type="button" id="demoCopyJson">Kopiér hele svaret</button></div>
+        <pre tabindex="0" aria-label="Svar fra API"><code id="demoJson"></code></pre>
       </div>
-      ${authBannerHtml(ep)}
-      <div class="panel-stack">
-        ${renderLivePanel(ep, path)}
-        ${renderCodePanel()}
-      </div>
-    `;
-    wireDemoPanel(ep, path);
-  }
-
-  function setCardExpanded(cardEl, expanded) {
-    if (!cardEl) return;
-    cardEl.classList.toggle("open", expanded);
-    cardEl.querySelector(".endpoint-summary")?.setAttribute("aria-expanded", expanded ? "true" : "false");
+      <details class="cat-code-details">
+        <summary>Kodeeksempler</summary>
+        <div class="cat-language-list" role="group" aria-label="Kodesprog">${CODE_LANGS.map(lang =>
+          `<button type="button" data-lang="${lang.id}" aria-pressed="${selectedLanguage === lang.id}">${lang.label}</button>`).join("")}</div>
+        <div class="cat-code-frame">
+          <div class="cat-code-head"><span id="demoLanguage">${CODE_LANGS.find(lang => lang.id === selectedLanguage).label}</span><button type="button" id="demoCopyCode">Kopiér kode</button></div>
+          <pre tabindex="0" aria-label="Kodeeksempel"><code id="demoCode"></code></pre>
+        </div>
+      </details>`;
+    demoBody.querySelector("form").addEventListener("input", updateRequest);
+    demoBody.querySelector("form").addEventListener("submit", event => {
+      event.preventDefault();
+      if (requestState.valid && ep.method === "GET") runLiveCall();
+    });
+    demoBody.querySelector("#demoCopyPath").onclick = event => copyFromButton(event.currentTarget, fullUrl(requestState.path));
+    demoBody.querySelector("#demoCopyJson").onclick = event => copyFromButton(event.currentTarget, requestState.response);
+    demoBody.querySelector("#demoCopyCode").onclick = event => copyFromButton(event.currentTarget, buildSnippets(ep, requestState.path)[selectedLanguage]);
+    refreshEndpointAuth();
+    demoBody.querySelectorAll("[data-lang]").forEach(button => button.addEventListener("click", () => {
+      selectedLanguage = button.dataset.lang;
+      demoBody.querySelectorAll("[data-lang]").forEach(choice => choice.setAttribute("aria-pressed", String(choice === button)));
+      demoBody.querySelector("#demoLanguage").textContent = button.textContent;
+      paintCode();
+    }));
+    updateRequest();
+    refreshStatsView();
   }
 
   function closeDemo() {
-    if (openEndpointEl) {
-      setCardExpanded(openEndpointEl, false);
-      const detail = openEndpointEl.querySelector(".endpoint-detail");
-      if (detail) {
-        detail.hidden = true;
-        detail.innerHTML = "";
-      }
-    }
-    openEndpointEl = null;
+    liveRequest?.abort();
+    liveRequest = null;
+    if (!openEndpointEl) return;
+    openEndpointEl.classList.remove("open");
+    openEndpointEl.querySelector(".endpoint-summary").setAttribute("aria-expanded", "false");
+    demoBody.hidden = true;
+    demoBody.replaceChildren();
     demoBody = null;
-    demoState = { ep: null, path: "", lang: "curl", snippets: null, live: null };
+    openEndpointEl = null;
+    requestState = null;
   }
 
-  function openDemo(ep, cardEl) {
-    if (!cardEl) return;
-    if (openEndpointEl === cardEl) {
-      closeDemo();
+  async function runLiveCall() {
+    const { ep, path } = requestState;
+    const status = demoBody.querySelector("#demoStatus");
+    const submit = demoBody.querySelector("#demoFetch");
+    clearLive();
+    const kind = authKind(ep);
+    const key = kind === "apiKey" ? auth.getStoredApiKey() : null;
+    if ((kind === "apiKey" && !key) || (kind === "jwt" && !auth.isLoggedIn())) {
+      status.textContent = kind === "jwt" ? "Log ind med rollen Mags for at sende kaldet." : "Du skal bruge en API-nøgle til dette kald.";
+      demoBody.querySelector("#demoAuth")?.focus();
       return;
     }
-
-    closeDemo();
-
-    const path = resolvePath(ep.path);
-    const detail = cardEl.querySelector(".endpoint-detail");
-    if (!detail) return;
-
-    demoState = {
-      ep,
-      path,
-      lang: "curl",
-      snippets: buildSnippets(ep, path),
-      live: null,
-    };
-    demoBody = detail;
-    openEndpointEl = cardEl;
-    setCardExpanded(cardEl, true);
-    detail.hidden = false;
-    paintDemoBody(ep, path);
-    cardEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && openEndpointEl) closeDemo();
-  });
-
-  function trimDemo(data) {
-    if (Array.isArray(data)) {
-      const slice = data.slice(0, 3);
-      return {
-        _demo: `Viser ${slice.length} af ${data.length} elementer`,
-        items: slice,
-      };
-    }
-    if (data && typeof data === "object") {
-      const keys = Object.keys(data);
-      if (keys.length > 12) {
-        const slim = {};
-        keys.slice(0, 12).forEach((k) => (slim[k] = data[k]));
-        slim._truncated = true;
-        return slim;
-      }
-    }
-    return data;
-  }
-
-  function applyLiveView() {
-    const status = document.getElementById("demoStatus");
-    const pre = document.getElementById("demoJson");
-    const copyBtn = document.getElementById("demoCopyJson");
-    const live = demoState.live;
-    if (!status || !pre || !live) return;
-    status.textContent = live.status;
-    status.className = `live-status ${live.tone}`;
-    pre.innerHTML = `<code>${live.html}</code>`;
-    if (copyBtn) {
-      copyBtn.hidden = !live.raw;
-      copyBtn.onclick = async () => {
-        await navigator.clipboard.writeText(live.raw);
-        copyBtn.textContent = "Kopieret";
-        setTimeout(() => (copyBtn.textContent = "Kopiér svar"), 1200);
-      };
-    }
-  }
-
-  async function runLiveCall(ep, path) {
-    demoState.live = {
-      status: "Kører cURL…",
-      tone: "pending",
-      html: formatCurlLiveHtml(ep, path, `<span class="tok-comment"># Henter…</span>`),
-      raw: "",
-    };
-    applyLiveView();
-
-    const headers = {};
-    if (ep.auth === "apiKey") {
-      const key = auth.getStoredApiKey();
-      if (!key) {
-        demoState.live = {
-          status: "Mangler API-nøgle — opret under din konto",
-          tone: "error",
-          html: formatCurlLiveHtml(
-            ep,
-            path,
-            `<span class="tok-comment">curl: (22) HTTP 401 — autentificér først</span>`
-          ),
-          raw: "",
-        };
-        applyLiveView();
-        return;
-      }
-      headers["X-Api-Key"] = key;
-    }
-
+    const controller = new AbortController();
+    liveRequest = controller;
+    const signal = controller.signal;
+    submit.disabled = true;
+    status.textContent = "Henter svar …";
+    status.classList.remove("cat-error");
+    const start = performance.now();
     try {
-      const res = await fetch(path, { headers });
-      const text = await res.text();
-      let parsed;
-      try {
-        parsed = JSON.parse(text);
-      } catch {
-        parsed = text;
+      const options = { signal, headers: key ? { "X-Api-Key": key } : {} };
+      const response = kind === "jwt" ? await auth.apiFetch(path, options) : await fetch(path, options);
+      const raw = await response.text();
+      if (signal.aborted) return;
+      requestState.response = raw;
+      const duration = Math.round(performance.now() - start).toLocaleString("da-DK");
+      const contentType = (response.headers.get("content-type") || "text/plain").split(";")[0];
+      let preview = raw;
+      const isJson = contentType.includes("json");
+      if (isJson && raw.length <= 120000) {
+        try { preview = JSON.stringify(JSON.parse(raw), null, 2); } catch { /* Bevar det modtagne svar. */ }
       }
-
-      const ct = res.headers.get("content-type") || "text/plain";
-      const demo = typeof parsed === "string" ? parsed.slice(0, 2000) : trimDemo(parsed);
-      const body = typeof demo === "string" ? demo : JSON.stringify(demo, null, 2);
-      const asJson =
-        typeof demo !== "string" || body.trim().startsWith("{") || body.trim().startsWith("[");
-      const httpLine = `HTTP/1.1 ${res.status} ${res.statusText || ""}`.trim();
-      const headerBlock = `${httpLine}\ncontent-type: ${ct}\n`;
-      const bodyHtml = asJson ? highlight(body, "json") : escapeHtml(body);
-      const outputHtml = `<span class="tok-comment">${escapeHtml(headerBlock)}</span>\n${bodyHtml}`;
-      const raw = `${headerBlock}\n${body}`;
-
-      demoState.live = {
-        status: `${res.status} · ${ct}`,
-        tone: res.ok ? "ok" : "error",
-        html: formatCurlLiveHtml(ep, path, outputHtml),
-        raw,
-      };
-      applyLiveView();
-      // Opdatér mapped stats på kortet efter live-kald
-      loadCallStats().then(() => {
-        const openPath = demoState.ep?.path;
-        const openMethod = demoState.ep?.method;
-        if (openPath && demoBody) {
-          const s = lookupStat(demoState.ep);
-          const last = formatLastCalled(s.lastCalledAt);
-          const badge = demoBody.querySelector("[data-demo-calls]");
-          if (badge) {
-            badge.textContent = `${s.calls.toLocaleString("da-DK")} kald${last ? ` · ${last}` : ""}`;
-          }
-        }
-        document.querySelectorAll(".endpoint[data-ep-path]").forEach((card) => {
-          const cep = {
-            method: card.getAttribute("data-ep-method"),
-            path: card.getAttribute("data-ep-path"),
-          };
-          if (openMethod && openPath && cep.path === openPath && cep.method === openMethod) {
-            const s = lookupStat(cep);
-            const el = card.querySelector("[data-call-badge]");
-            if (el) {
-              el.textContent = `${s.calls.toLocaleString("da-DK")} kald`;
-              el.classList.toggle("has-calls", s.calls > 0);
-              el.title = s.lastCalledAt
-                ? `${s.calls} kald · sidst ${formatLastCalled(s.lastCalledAt)}`
-                : `${s.calls} kald (fra /Opgaver/Stats)`;
-            }
-          }
-        });
-      });
-    } catch (e) {
-      demoState.live = {
-        status: "Netværksfejl",
-        tone: "error",
-        html: formatCurlLiveHtml(
-          ep,
-          path,
-          `<span class="tok-comment">curl: (7) ${escapeHtml(e.message || String(e))}</span>`
-        ),
-        raw: "",
-      };
-      applyLiveView();
+      const limit = 6000;
+      const truncated = preview.length > limit;
+      preview = preview.slice(0, limit);
+      const output = demoBody.querySelector("#demoJson");
+      if (isJson) output.innerHTML = highlight(preview, "json");
+      else output.textContent = preview;
+      status.classList.toggle("cat-error", !response.ok);
+      status.textContent = `HTTP ${response.status} · ${duration} ms · ${contentType}${truncated ? " · Viser et uddrag" : ""}`;
+      demoBody.querySelector("#demoResult").hidden = false;
+      loadCallStats().then(refreshStatsView);
+    } catch (error) {
+      if (signal.aborted) return;
+      status.classList.add("cat-error");
+      status.textContent = `Kaldet mislykkedes. ${error.message || "Prøv igen."}`;
+    } finally {
+      if (!signal.aborted) submit.disabled = false;
     }
   }
 
-  /* ——— Catalog ——— */
   function renderBackends() {
     backendsEl.innerHTML = catalog.backends
       .map(
@@ -879,233 +759,140 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
       .join("");
   }
 
-  const categoryById = Object.fromEntries((catalog.categories || []).map((c) => [c.id, c]));
 
-  function matchesFilter(ep, filterId) {
-    const id = typeof filterId === "string" ? filterId : activeFilter;
-    if (id === "all") return true;
-    if (id.startsWith("category:")) {
-      return (ep.category || "platform") === id.slice("category:".length);
-    }
-    if (id.startsWith("backend:")) {
-      return ep.backend === id.slice("backend:".length);
-    }
-    if (id.startsWith("source:")) {
-      return ep.source.type === id.slice("source:".length);
-    }
-    return true;
-  }
+  const categories = catalog.categories || [];
+  const categoryById = Object.fromEntries(categories.map(category => [category.id, category]));
+  const sources = [...new Set(catalog.endpoints.map(ep => ep.source.type))];
+  const count = endpoints => `${endpoints} endpoint${endpoints === 1 ? "" : "s"}`;
+  const categoryFromHash = () => {
+    const id = location.hash.startsWith("#cat-") ? location.hash.slice(5) : "";
+    return categoryById[id] ? id : "";
+  };
+  const filter = { category: categoryFromHash(), backend: "", source: "", search: "" };
+  const normalize = value => String(value).toLocaleLowerCase("da").normalize("NFD").replace(/\p{M}/gu, "");
+  const searchText = catalog.endpoints.map(ep => normalize([
+    ep.method, ep.path, ep.title, ep.summary, categoryById[ep.category]?.title, backendById[ep.backend]?.language, ep.source.detail, sourceLabel[ep.source.type], ep.auth === "apiKey" ? "API-nøgle" : ep.auth,
+  ].join(" ")));
 
-  function filterCount(filterId) {
-    return catalog.endpoints.filter((ep) => matchesFilter(ep, filterId)).length;
-  }
-
-  function filterLabel(filterId) {
-    if (filterId === "all") return "Alle";
-    if (filterId.startsWith("category:")) {
-      const id = filterId.slice("category:".length);
-      return categoryById[id]?.title || id;
-    }
-    if (filterId.startsWith("backend:")) {
-      const id = filterId.slice("backend:".length);
-      return backendById[id]?.language || id;
-    }
-    if (filterId.startsWith("source:")) {
-      const id = filterId.slice("source:".length);
-      return sourceLabel[id] || id;
-    }
-    return filterId;
-  }
-
-  function dropdownHtml(groupId, groupLabel, options) {
-    const selected = options.find((o) => o.id === activeFilter);
-    const openClass = selected ? " has-value" : "";
-    const triggerLabel = selected ? selected.label : "Alle";
-    const opts = options
-      .map((o) => {
-        const n = filterCount(o.id);
-        const sel = o.id === activeFilter ? " aria-selected=\"true\"" : "";
-        return `<button type="button" class="filter-option${o.id === activeFilter ? " selected" : ""}" role="option"${sel} data-filter="${escapeHtml(o.id)}">
-          <span>${escapeHtml(o.label)}</span>
-          <span class="filter-option-count">${n}</span>
-        </button>`;
-      })
-      .join("");
-    return `
-      <div class="filter-dropdown${openClass}" data-group="${escapeHtml(groupId)}">
-        <button type="button" class="filter-trigger" aria-haspopup="listbox" aria-expanded="false" data-trigger="${escapeHtml(groupId)}">
-          <span class="filter-trigger-kicker">${escapeHtml(groupLabel)}</span>
-          <span class="filter-trigger-value">${escapeHtml(triggerLabel)}</span>
-          <span class="filter-chevron" aria-hidden="true"></span>
-        </button>
-        <div class="filter-menu" role="listbox" aria-label="${escapeHtml(groupLabel)}" hidden>
-          ${opts}
-        </div>
-      </div>`;
-  }
-
-  function closeFilterMenus(except) {
-    filtersEl.querySelectorAll(".filter-dropdown").forEach((dd) => {
-      if (except && dd === except) return;
-      dd.classList.remove("open");
-      const menu = dd.querySelector(".filter-menu");
-      const trigger = dd.querySelector(".filter-trigger");
-      if (menu) menu.hidden = true;
-      if (trigger) trigger.setAttribute("aria-expanded", "false");
+  function renderCatalogShell() {
+    const topics = [{ id: "", title: "Alle emner" }, ...categories];
+    const topicCount = id => id ? catalog.endpoints.filter(ep => ep.category === id).length : catalog.endpoints.length;
+    filtersEl.innerHTML = `<nav class="cat-topics" aria-label="Katalogets emner">
+      <h3>Emner</h3>
+      <div class="cat-topic-list">${topics.map(topic => `<a href="#${topic.id ? "cat-" + topic.id : "katalog"}" data-topic="${topic.id}"><span>${escapeHtml(topic.title)}</span><span class="cat-topic-count">${topicCount(topic.id)}</span></a>`).join("")}</div>
+      <label class="cat-mobile-topic">Vælg emne<select id="catTopicSelect">${topics.map(topic => `<option value="${topic.id}">${escapeHtml(topic.title)} (${topicCount(topic.id)})</option>`).join("")}</select></label>
+    </nav>`;
+    listEl.innerHTML = `<div class="cat-search-bar" role="search" aria-label="Søg i API-katalog">
+      <label class="cat-search-box"><span class="cat-search-icon" aria-hidden="true"></span>
+        <input type="search" id="catalogSearch" placeholder="Søg efter navn, emne eller sti …" aria-label="Søg efter navn, emne eller sti" autocomplete="off" />
+      </label>
+      <button type="button" class="cat-filter-button" id="catalogFilters" aria-controls="catalogFilterFields" aria-expanded="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 7h8m4 0h6M3 17h3m4 0h11"/><circle cx="13" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Filtre<span id="catFilterCount"></span>
+      </button>
+    </div>
+    <div class="cat-filter-fields" id="catalogFilterFields" hidden>
+      <label>Backend<select id="catBackend"><option value="">Alle backends</option>${catalog.backends.map(b => `<option value="${b.id}">${escapeHtml(b.language)}</option>`).join("")}</select></label>
+      <label>Datakilde<select id="catSource"><option value="">Alle datakilder</option>${sources.map(s => `<option value="${s}">${escapeHtml(sourceLabel[s] || s)}</option>`).join("")}</select></label>
+    </div>
+    <div class="cat-result-meta"><p id="catalogCount" role="status"></p><button id="catReset" type="button" class="cat-text-button" hidden>Nulstil</button></div>
+    <div id="catalogGroups"></div>`;
+    listEl.querySelector("#catalogSearch").addEventListener("input", event => {
+      filter.search = event.target.value;
+      renderGroups();
     });
-  }
-
-  function setFilter(filterId) {
-    activeFilter = filterId;
-    closeFilterMenus();
-    renderFilters();
-    renderEndpoints();
-  }
-
-  function renderFilters() {
-    const sources = [...new Set(catalog.endpoints.map((e) => e.source.type))];
-    const catOpts = (catalog.categories || []).map((c) => ({
-      id: `category:${c.id}`,
-      label: c.title,
-    }));
-    const backendOpts = catalog.backends.map((b) => ({
-      id: `backend:${b.id}`,
-      label: b.language,
-    }));
-    const sourceOpts = sources.map((s) => ({
-      id: `source:${s}`,
-      label: sourceLabel[s] || s,
-    }));
-
-    const showing =
-      activeFilter === "all"
-        ? `${catalog.endpoints.length} endpoints`
-        : `${filterCount(activeFilter)} · ${filterLabel(activeFilter)}`;
-
-    filtersEl.innerHTML = `
-      <div class="filter-bar" role="toolbar" aria-label="Filtrer katalog">
-        <button type="button" class="filter-all${activeFilter === "all" ? " active" : ""}" data-filter="all">Alle</button>
-        ${dropdownHtml("emne", "Emne", catOpts)}
-        ${dropdownHtml("backend", "Backend", backendOpts)}
-        ${dropdownHtml("kilde", "Datakilde", sourceOpts)}
-        <p class="filter-status" aria-live="polite">${escapeHtml(showing)}</p>
-      </div>`;
-
-    filtersEl.querySelector('[data-filter="all"]')?.addEventListener("click", () => setFilter("all"));
-
-    filtersEl.querySelectorAll(".filter-trigger").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const dd = btn.closest(".filter-dropdown");
-        const willOpen = !dd.classList.contains("open");
-        closeFilterMenus();
-        if (willOpen) {
-          dd.classList.add("open");
-          btn.setAttribute("aria-expanded", "true");
-          dd.querySelector(".filter-menu").hidden = false;
-        }
+    for (const [id, key] of [["catBackend", "backend"], ["catSource", "source"]]) {
+      listEl.querySelector("#" + id).addEventListener("change", event => {
+        filter[key] = event.target.value;
+        renderGroups();
       });
+    }
+    const fields = listEl.querySelector("#catalogFilterFields");
+    const toggle = listEl.querySelector("#catalogFilters");
+    toggle.onclick = () => {
+      fields.hidden = !fields.hidden;
+      toggle.setAttribute("aria-expanded", String(!fields.hidden));
+    };
+    filtersEl.querySelector(".cat-topic-list").addEventListener("click", event => {
+      const link = event.target.closest("[data-topic]");
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      selectCategory(link.dataset.topic);
     });
-
-    filtersEl.querySelectorAll(".filter-menu").forEach((menu) => {
-      menu.addEventListener("click", (e) => e.stopPropagation());
-    });
-
-    filtersEl.querySelectorAll(".filter-option").forEach((btn) => {
-      btn.addEventListener("click", () => setFilter(btn.dataset.filter));
+    filtersEl.querySelector("#catTopicSelect").onchange = event => selectCategory(event.target.value);
+    listEl.querySelector("#catReset").onclick = () => {
+      filter.search = filter.backend = filter.source = "";
+      listEl.querySelector("#catalogSearch").value = "";
+      listEl.querySelector("#catBackend").value = "";
+      listEl.querySelector("#catSource").value = "";
+      selectCategory("");
+      listEl.querySelector("#catalogSearch").focus();
+    };
+    listEl.querySelector("#catalogGroups").addEventListener("click", event => {
+      const button = event.target.closest(".endpoint-summary");
+      if (button) openDemo(catalog.endpoints[Number(button.dataset.index)], button.closest(".endpoint"));
     });
   }
 
-  document.addEventListener("click", () => closeFilterMenus());
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeFilterMenus();
+  function selectCategory(id) {
+    const hash = id ? `#cat-${id}` : "#katalog";
+    if (location.hash !== hash) history.pushState(null, "", hash);
+    filter.category = id;
+    renderGroups();
+    const workspace = filtersEl.parentElement;
+    if (workspace.getBoundingClientRect().top < 0) workspace.scrollIntoView({ block: "start" });
+  }
+
+  window.addEventListener("hashchange", () => {
+    const category = categoryFromHash();
+    if (filter.category === category) return;
+    filter.category = category;
+    renderGroups();
+    if (category) filtersEl.parentElement.scrollIntoView({ block: "start" });
   });
 
-  function endpointCardHtml(ep, i) {
-    const backend = backendById[ep.backend];
-    const stat = lookupStat(ep);
-    const last = formatLastCalled(stat.lastCalledAt);
-    const title = last
-      ? `${stat.calls} kald · sidst ${last}`
-      : `${stat.calls} kald (fra /Opgaver/Stats)`;
-    return `
-        <article class="endpoint" data-idx="${i}" data-ep-path="${escapeHtml(ep.path)}" data-ep-method="${escapeHtml(ep.method)}" style="animation-delay:${Math.min(i, 12) * 40}ms">
-          <button type="button" class="endpoint-summary" aria-expanded="false" data-idx="${i}">
-            <div class="endpoint-top">
-              <span class="method">${escapeHtml(ep.method)}</span>
-              <span class="path">${escapeHtml(ep.path)}</span>
-              <span class="call-count${stat.calls > 0 ? " has-calls" : ""}" title="${escapeHtml(title)}" data-call-badge>${stat.calls.toLocaleString("da-DK")} kald</span>
-              <span class="endpoint-chevron" aria-hidden="true"></span>
-            </div>
-            <h3>${escapeHtml(ep.title)}</h3>
-            <p class="summary">${escapeHtml(ep.summary)}</p>
-            <div class="tags">
-              <span class="tag source-${escapeHtml(ep.source.type)}">${escapeHtml(sourceLabel[ep.source.type] || ep.source.type)}</span>
-              <span class="tag backend-${escapeHtml(ep.backend)}">${escapeHtml(backend?.language || ep.backend)} · ${escapeHtml(backend?.service || "")}</span>
-              ${ep.auth === "apiKey" ? `<span class="tag auth">API-nøgle</span>` : ep.auth ? `<span class="tag auth">${escapeHtml(ep.auth)}</span>` : ""}
-              ${last ? `<span class="tag calls-meta">Sidst ${escapeHtml(last)}</span>` : ""}
-            </div>
-            <p class="source-detail">${escapeHtml(ep.source.detail)}</p>
-          </button>
-          <div class="endpoint-detail" hidden></div>
-        </article>`;
+  function endpointRow(ep, index) {
+    return `<article class="endpoint" data-ep-path="${escapeHtml(ep.path)}" data-ep-method="${escapeHtml(ep.method)}">
+      <button type="button" class="endpoint-summary" data-index="${index}" aria-controls="endpoint-detail-${index}" aria-expanded="false">
+        <span class="cat-method">${escapeHtml(ep.method)}</span>
+        <span class="cat-endpoint-name"><strong>${escapeHtml(ep.title)}</strong><code>${escapeHtml(ep.path)}</code></span>
+        ${ep.auth ? `<span class="cat-access">${ep.auth === "apiKey" ? "API-nøgle" : "Login"}</span>` : ""}
+        <span class="cat-expand" aria-hidden="true"></span>
+      </button>
+      <div class="endpoint-detail" id="endpoint-detail-${index}" hidden></div></article>`;
   }
 
-  function renderEndpoints() {
+  function renderGroups() {
     closeDemo();
-    endpointsBound = catalog.endpoints.filter(matchesFilter);
-
-    const categoryOrder = (catalog.categories || []).map((c) => c.id);
+    const terms = normalize(filter.search).trim().split(/\s+/).filter(Boolean);
     const groups = new Map();
-    for (const ep of endpointsBound) {
-      const id = ep.category || "platform";
-      if (!groups.has(id)) groups.set(id, []);
-      groups.get(id).push(ep);
-    }
-
-    const orderedIds = [
-      ...categoryOrder.filter((id) => groups.has(id)),
-      ...[...groups.keys()].filter((id) => !categoryOrder.includes(id)),
-    ];
-
-    // Flat index map for openDemo (data-idx → endpointsBound)
-    const indexByEp = new Map(endpointsBound.map((ep, i) => [ep, i]));
-
-    listEl.innerHTML = orderedIds
-      .map((catId) => {
-        const meta = categoryById[catId] || {
-          title: catId,
-          description: "",
-        };
-        const eps = groups.get(catId) || [];
-        return `
-        <section class="endpoint-category" id="cat-${escapeHtml(catId)}" aria-labelledby="cat-title-${escapeHtml(catId)}">
-          <header class="category-head">
-            <h3 id="cat-title-${escapeHtml(catId)}">${escapeHtml(meta.title)}</h3>
-            ${meta.description ? `<p>${escapeHtml(meta.description)}</p>` : ""}
-            ${meta.demo ? `<a href="${escapeHtml(meta.demo)}">Åbn katalogdemo →</a>` : ""}
-            <span class="category-count">${eps.length} endpoint${eps.length === 1 ? "" : "s"}${typeof callStatsByCategory.get(catId) === "number" ? ` · ${(callStatsByCategory.get(catId) || 0).toLocaleString("da-DK")} kald` : ""}</span>
-          </header>
-          <div class="category-endpoints">
-            ${eps.map((ep) => endpointCardHtml(ep, indexByEp.get(ep))).join("")}
-          </div>
-        </section>`;
-      })
-      .join("");
-
-    listEl.querySelectorAll(".endpoint-summary").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const card = btn.closest(".endpoint");
-        const ep = endpointsBound[Number(btn.dataset.idx)];
-        if (!card || !ep) return;
-        openDemo(ep, card);
-      });
+    let resultCount = 0;
+    catalog.endpoints.forEach((ep, index) => {
+      if (filter.backend && ep.backend !== filter.backend || filter.source && ep.source.type !== filter.source
+        || filter.category && ep.category !== filter.category || !terms.every(term => searchText[index].includes(term))) return;
+      if (!groups.has(ep.category)) groups.set(ep.category, []);
+      groups.get(ep.category).push(endpointRow(ep, index));
+      resultCount++;
     });
+    filtersEl.querySelectorAll("[data-topic]").forEach(link => {
+      if (link.dataset.topic === filter.category) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+    filtersEl.querySelector("#catTopicSelect").value = filter.category;
+    const activeAdvanced = Number(!!filter.backend) + Number(!!filter.source);
+    listEl.querySelector("#catFilterCount").textContent = activeAdvanced ? ` (${activeAdvanced})` : "";
+    listEl.querySelector("#catReset").hidden = !activeAdvanced && !terms.length && !filter.category;
+    listEl.querySelector("#catalogCount").textContent = `${count(resultCount)}${filter.category ? " i " + categoryById[filter.category].title : ` fordelt på ${groups.size} ${groups.size === 1 ? "emne" : "emner"}`}`;
+    listEl.querySelector("#catalogGroups").innerHTML = categories.filter(cat => groups.has(cat.id)).map(cat =>
+      `<section class="cat-group" id="cat-${cat.id}" aria-labelledby="heading-${cat.id}">
+        <header><div class="cat-group-title"><h3 id="heading-${cat.id}">${escapeHtml(cat.title)}</h3>${cat.demo ? `<a href="${escapeHtml(cat.demo)}">Åbn demo <span aria-hidden="true">↗</span></a>` : ""}</div>
+        <p>${escapeHtml(cat.description)}</p></header>
+        <div class="cat-rows">${groups.get(cat.id).join("")}</div></section>`
+    ).join("") || '<div class="cat-empty"><h3>Ingen endpoints fundet</h3><p>Prøv et andet søgeord, eller nulstil dine filtre.</p></div>';
   }
 
   renderAuthBar();
-  renderBackends();
-  renderFilters();
-  renderEndpoints();
-  loadCallStats().then(() => renderEndpoints());
+  if (backendsEl) renderBackends();
+  renderCatalogShell();
+  renderGroups();
+  loadCallStats().then(refreshStatsView);
 })();

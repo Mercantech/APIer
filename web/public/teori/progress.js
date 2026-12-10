@@ -18,14 +18,19 @@
 
   function load() {
     try {
-      return JSON.parse(sessionStorage.getItem(KEY) || "{}");
+      const data = JSON.parse(sessionStorage.getItem(KEY) || "{}");
+      return data && typeof data === "object" ? data : {};
     } catch {
       return {};
     }
   }
 
   function save(data) {
-    sessionStorage.setItem(KEY, JSON.stringify(data));
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify(data));
+    } catch {
+      // The course also works when session storage is disabled.
+    }
   }
 
   function norm(path) {
@@ -53,17 +58,25 @@
     const bar = root.querySelector("[data-progress-bar]");
     const label = root.querySelector("[data-progress-label]");
     if (bar) bar.style.width = `${pct}%`;
-    if (label) label.textContent = `${done} / ${lessons.length} lektioner besøgt`;
+    if (label) label.textContent = `${done} af ${lessons.length} lektioner besøgt`;
 
-    document.querySelectorAll(".teori-path-list a").forEach((a) => {
-      try {
-        const href = new URL(a.getAttribute("href"), location.origin).pathname;
-        const p = norm(href);
-        if (data[p]) a.classList.add("is-done");
-      } catch {
-        /* ignore */
-      }
+    const rows = [...document.querySelectorAll(".teori-path-list a")];
+    rows.forEach((row) => {
+      const visited = Boolean(data[norm(row.pathname)]);
+      row.classList.toggle("is-done", visited);
+      const arrow = row.querySelector(".arrow");
+      arrow.textContent = visited ? "Besøgt" : "→";
+      if (visited) arrow.removeAttribute("aria-hidden");
+      else arrow.setAttribute("aria-hidden", "true");
     });
+
+    const action = root.querySelector("[data-next-lesson]");
+    if (!action || done === 0) return;
+    const next = rows.find((row) => !row.classList.contains("is-done"));
+    action.setAttribute("href", next ? next.getAttribute("href") : "#path-title");
+    action.firstChild.textContent = next
+      ? `Fortsæt med ${next.querySelector("strong").textContent} `
+      : "Gå til lektionerne ";
   }
 
   function paintLessonBar() {
@@ -84,6 +97,7 @@
     onScroll();
   }
 
+  window.addEventListener("pageshow", paintHub);
   markCurrent();
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {

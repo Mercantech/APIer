@@ -2,16 +2,29 @@
 <html lang="da"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Tilfældigt spil</title>
-<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/styles.css?v=20261020bp"/><link rel="stylesheet" href="/demo.css?v=20261020bp"/><link rel="stylesheet" href="/demo/spil/spil.css?v=20261014q"/>
+<link rel="stylesheet" href="/styles.css?v=20261210ux"/><link rel="stylesheet" href="/demo.css?v=20261210ux"/><link rel="stylesheet" href="/demo/spil/spil.css?v=20261210ux"/>
 </head><body>
-<div class="atmosphere" aria-hidden="true"></div>
-<main class="demo-shell">
-<nav class="demo-nav"><a class="back" href="/demo/spil">← Spil</a></nav>
+    <a href="#demo-content" class="demo-skip">Gå til indhold</a>
+    <header class="site-masthead">
+      <div class="site-masthead-inner">
+        <a class="site-wordmark" href="/">API-opgaver</a>
+        <nav class="site-nav" aria-label="Hovednavigation">
+          <a href="/#katalog">Katalog</a>
+          <a href="/demo/" aria-current="location">Demoer</a>
+          <a href="/teori/">Teori</a>
+        </nav>
+      </div>
+    </header>
+<main id="demo-content" class="demo-shell">
+<nav class="demo-trail" aria-label="Brødkrummesti">
+        <a href="/demo/">Demoer</a>
+        <a href="/demo/spil/">Minispil</a>
+        <span aria-current="page">Tilfældigt spil</span>
+      </nav>
 <header class="demo-hero"><p class="eyebrow">Føler du dig heldig?</p><h1 class="brand">Tilfældigt spil</h1>
 <p class="lede">Vi sender dig videre til et tilfældigt mini-spil.</p></header>
-<p class="demo-status" id="status">Finder spil…</p>
+<p class="demo-status" id="status" role="status">Finder spil…</p>
 <div class="spil-actions"><button type="button" class="btn primary" id="btnGo">Spin igen</button></div>
 </main>
-<script src="/demo/spil/tilfaeldig/app.js?v=20261014q"></script>
+<script src="/demo/spil/tilfaeldig/app.js?v=20261210ux"></script>
 </body></html>

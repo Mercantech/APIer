@@ -259,6 +259,12 @@
           b.classList.toggle("is-correct", j === correct);
           b.classList.toggle("is-wrong", j === i && !ok);
           b.disabled = true;
+          if (j === correct || j === i) {
+            const result = document.createElement("span");
+            result.className = "quiz-answer-result";
+            result.textContent = j === correct ? "Rigtigt svar" : "Dit svar";
+            b.append(result);
+          }
         });
         root.classList.add(ok ? "quiz-passed" : "quiz-failed");
         if (feedback) {
@@ -773,48 +779,17 @@
     sync();
   }
 
-  /* ——— Side TOC layout + scroll-spy ——— */
-  function ensureLessonSidebar() {
-    document.querySelectorAll(".teori-lesson").forEach((lesson) => {
-      const shell = lesson.closest(".demo-shell");
-      if (!shell) return;
-
-      // unwrap ældre lesson-wrap
-      const oldMain = lesson.querySelector(":scope > .teori-lesson-main");
-      if (oldMain) {
-        while (oldMain.firstChild) lesson.appendChild(oldMain.firstChild);
-        oldMain.remove();
-      }
-
-      let toc =
-        lesson.querySelector(".teori-toc") ||
-        shell.querySelector(":scope > .teori-toc") ||
-        shell.querySelector(".teori-toc");
-      if (!toc) return;
-
-      // Én indholdskolonne (nav+hero+pensum) så TOC ikke blæser første række op
-      let shellMain = shell.querySelector(":scope > .demo-shell-main");
-      if (!shellMain) {
-        shellMain = document.createElement("div");
-        shellMain.className = "demo-shell-main";
-        [...shell.children].forEach((child) => {
-          if (child !== toc && child !== shellMain) shellMain.appendChild(child);
-        });
-        shell.appendChild(shellMain);
-      } else if (toc.parentElement === shellMain) {
-        shell.insertBefore(toc, shellMain);
-      }
-
-      if (shell.firstElementChild !== toc) {
-        shell.insertBefore(toc, shell.firstElementChild);
-      }
-    });
-  }
-
   function initTocSpy() {
-    ensureLessonSidebar();
     const toc = document.querySelector(".teori-toc");
     if (!toc) return;
+    const contents = toc.closest("details");
+    const compact = window.matchMedia("(max-width: 860px)");
+    const setLayout = () => { contents.open = !compact.matches; };
+    setLayout();
+    compact.addEventListener("change", setLayout);
+    toc.addEventListener("click", (event) => {
+      if (compact.matches && event.target.closest("a")) contents.open = false;
+    });
     const links = [...toc.querySelectorAll('a[href^="#"]')];
     if (!links.length) return;
 
@@ -827,7 +802,11 @@
       .filter(Boolean);
 
     function setActive(active) {
-      links.forEach((a) => a.classList.toggle("is-active", a === active));
+      links.forEach((link) => {
+        link.classList.toggle("is-active", link === active);
+        if (link === active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
     }
 
     const obs = new IntersectionObserver(

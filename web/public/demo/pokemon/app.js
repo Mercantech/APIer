@@ -8,6 +8,7 @@
   const legendaryOnly = document.getElementById("legendaryOnly");
 
   let all = [];
+  let listRequest = 0;
   let activeType = "all";
 
   function escapeHtml(v) {
@@ -32,16 +33,19 @@
     if (!res.ok) throw new Error("Kunne ikke hente typer");
     const types = await res.json();
     typesEl.innerHTML = [
-      `<button type="button" class="type-chip active" data-type="all">Alle</button>`,
+      `<button type="button" class="type-chip active" aria-pressed="true" data-type="all">Alle</button>`,
       ...types.map(
         (t) =>
-          `<button type="button" class="type-chip" data-type="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+          `<button type="button" class="type-chip" aria-pressed="false" data-type="${escapeHtml(t)}">${escapeHtml(t)}</button>`
       ),
     ].join("");
     typesEl.querySelectorAll(".type-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeType = btn.dataset.type;
-        typesEl.querySelectorAll(".type-chip").forEach((b) => b.classList.toggle("active", b === btn));
+        typesEl.querySelectorAll(".type-chip").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
         loadList().catch(showErr);
       });
     });
@@ -73,12 +77,15 @@
   }
 
   async function loadList() {
+    const request = ++listRequest;
     const url = listUrl();
     status.textContent = `Henter ${url} …`;
     status.classList.remove("error");
     const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    all = await res.json();
+    const items = await res.json();
+    if (request !== listRequest) return;
+    all = items;
     const q = search.value.trim().toLowerCase();
     const shown = q && /^\d+$/.test(q) ? all.filter((p) => String(p.id) === q) : all;
     status.textContent = `${shown.length} Pokémon · klik for stats, abilities og mere`;
@@ -89,7 +96,7 @@
     grid.innerHTML = items
       .map(
         (p, i) => `
-      <article class="poke-card" tabindex="0" role="button" data-id="${p.id}" style="animation-delay:${Math.min(i, 20) * 25}ms">
+      <article class="poke-card" aria-haspopup="dialog" tabindex="0" role="button" data-id="${p.id}" style="animation-delay:${Math.min(i, 20) * 25}ms">
         <img src="${escapeHtml(p.artworkUrl || p.spriteUrl)}" alt="" loading="lazy" width="96" height="96" />
         <h3>${escapeHtml(p.name)}</h3>
         <p class="id">#${p.id}${p.generation ? ` · Gen ${p.generation}` : ""}</p>
@@ -111,12 +118,15 @@
     });
   }
 
-  async function showDetail(id) {
-    detail.classList.remove("hidden");
+  function showDetail(id) {
+    return window.openDemoDetail(signal => loadDetail(id, signal));
+  }
+
+  async function loadDetail(id, signal) {
     detail.innerHTML = `<p class="demo-status">Henter #${id} …</p>`;
     const [pokeRes, evoRes] = await Promise.all([
-      fetch(`/go/pokemon/${id}`),
-      fetch(`/go/pokemon/${id}/evolutions`),
+      fetch(`/go/pokemon/${id}`, { signal }),
+      fetch(`/go/pokemon/${id}/evolutions`, { signal }),
     ]);
     if (!pokeRes.ok) {
       detail.innerHTML = `<p class="demo-status error">Pokémon ikke fundet</p>`;
@@ -197,7 +207,6 @@
     detail.querySelectorAll(".evo-step").forEach((btn) => {
       btn.addEventListener("click", () => showDetail(Number(btn.dataset.id)));
     });
-    detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function showErr(e) {

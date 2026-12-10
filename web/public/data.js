@@ -23,6 +23,7 @@ window.APIER_CATALOG = {
       id: "opgaver",
       title: "Opgaver (JSON)",
       description: "Statiske datasæt til parsing, visualisering og første fetch-øvelser.",
+      demo: "/demo/?emne=samfund",
     },
     {
       id: "motorregister",
@@ -34,41 +35,49 @@ window.APIER_CATALOG = {
       id: "countries",
       title: "Countries",
       description: "Lande i MongoDB — flag, regioner og nabolande.",
+      demo: "/demo/countries/",
     },
     {
       id: "pokemon",
       title: "Pokémon",
       description: "Stats, typer, generationer og evolutioner (Go + Postgres).",
+      demo: "/demo/pokemon/",
     },
     {
       id: "minecraft",
       title: "Minecraft",
       description: "Items, blocks, mobs, biomes og crafting (Go + Postgres).",
+      demo: "/demo/minecraft/",
     },
     {
       id: "lol",
       title: "League of Legends",
       description: "Champions og klasser — kræver elev API-nøgle.",
+      demo: "/demo/lol/",
     },
     {
       id: "rickandmorty",
       title: "Rick and Morty",
       description: "Characters, locations og episodes i Postgres.",
+      demo: "/demo/rickandmorty/",
     },
     {
       id: "starwars",
       title: "Star Wars",
       description: "People, planets, films, species og starships (SWAPI).",
+      demo: "/demo/starwars/",
     },
     {
       id: "terraria",
       title: "Terraria",
       description: "Items, crafting og bosses — wiki-tekst (CC BY-NC-SA).",
+      demo: "/demo/terraria/",
     },
     {
       id: "platform",
       title: "Platform & status",
       description: "Health, Swagger, brugere, quizzes og highscores.",
+      demo: "/demo/status/",
     },
   ],
   endpoints: [

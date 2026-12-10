@@ -17,7 +17,7 @@
   function go() {
     const id = GAMES[Math.floor(Math.random() * GAMES.length)];
     status.textContent = `Sender dig til /demo/spil/${id} …`;
-    window.location.href = `/demo/spil/${id}/`;
+    window.location.replace(`/demo/spil/${id}/`);
   }
 
   document.getElementById("btnGo").addEventListener("click", go);

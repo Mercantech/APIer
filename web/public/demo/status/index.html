@@ -3,17 +3,32 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>status-demo — APIer</title>
-<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/styles.css?v=20261020bp" />
-<link rel="stylesheet" href="/demo.css?v=20261020bp" />
+<title>status-demo — API-opgaver</title>
+<link rel="stylesheet" href="/styles.css?v=20261210ux" />
+<link rel="stylesheet" href="/demo.css?v=20261210ux" />
 </head>
 <body>
-<div class="atmosphere" aria-hidden="true"></div>
-<main class="demo-shell">
-<nav class="demo-nav"><a class="back" href="/demo">← Demo</a><div class="demo-links"><a class="btn ghost sm" href="/demo/spil">Spil</a></div></nav>
+    <a href="#demo-content" class="demo-skip">Gå til indhold</a>
+    <header class="site-masthead">
+      <div class="site-masthead-inner">
+        <a class="site-wordmark" href="/">API-opgaver</a>
+        <nav class="site-nav" aria-label="Hovednavigation">
+          <a href="/#katalog">Katalog</a>
+          <a href="/demo/" aria-current="location">Demoer</a>
+          <a href="/teori/">Teori</a>
+        </nav>
+      </div>
+    </header>
+<main id="demo-content" class="demo-shell">
+<div class="demo-context">
+      <nav class="demo-trail" aria-label="Brødkrummesti">
+        <a href="/demo/">Demoer</a>
+        <span aria-current="page">Status</span>
+      </nav>
+      <a class="demo-context-link" href="/#cat-platform">Se endpoints <span class="ui-icon" style="--icon:url('/ui/icons/arrow-up-right.svg')" aria-hidden="true"></span></a>
+    </div>
 <header class="demo-hero"><p class="eyebrow">OpgaverAPI</p><h1 class="brand" id="title">status</h1><p class="lede" id="lede"></p></header>
-<p class="demo-status" id="status">Henter…</p>
+<p class="demo-status" id="status" role="status">Henter…</p>
 <div id="app"></div>
 </main>
 <script src="/demo/status/app.js?v=20261014n"></script>
