@@ -7,7 +7,7 @@ Its scaled measurements are for fault recovery, not a national storage forecast.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import json
 import os
 from pathlib import Path
@@ -259,6 +259,39 @@ def main():
                 raise TimeoutError(label)
             time.sleep(.25)
 
+    @contextmanager
+    def hold_maintenance_on_active_leaves():
+        dataset_id = int(sql("SELECT dataset_id FROM dmr.active_dataset"))
+        raw, vehicle = (f"dmr.{table}_s{dataset_id}" for table in ("raw_record", "vehicle"))
+        holder = subprocess.Popen(
+            ["docker", "exec", "-i", "-e", "PGPASSWORD", "-e", "PGAPPNAME=qa_active_leaf_maintenance",
+             db, "psql", "-XAtq", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1",
+             "-U", "postgres", "-d", "motorregister"],
+            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+            env={**os.environ, "PGPASSWORD": password},
+        )
+        def both_granted():
+            if holder.poll() is not None:
+                raise RuntimeError("Maintenance connection exited: " + holder.stderr.read())
+            return sql(f"""SELECT count(*)=2 FROM pg_locks l
+                    JOIN pg_stat_activity a ON a.pid=l.pid
+                    WHERE a.application_name='qa_active_leaf_maintenance' AND l.granted
+                    AND l.mode='ShareUpdateExclusiveLock'
+                    AND l.relation IN (to_regclass('{raw}'), to_regclass('{vehicle}'))""") == "t"
+        try:
+            holder.stdin.write(f"BEGIN;\nLOCK TABLE ONLY {raw}, ONLY {vehicle} IN SHARE UPDATE EXCLUSIVE MODE;\n")
+            holder.stdin.flush()
+            wait_for(both_granted, "active leaf maintenance locks were not granted", timeout=12)
+            yield both_granted
+        finally:
+            if holder.poll() is None:
+                try:
+                    holder.communicate("ROLLBACK;\n", timeout=12)
+                except subprocess.TimeoutExpired:
+                    holder.kill()
+                    holder.communicate()
+                    raise
+
     with tempfile.TemporaryDirectory() as temp_dir, ExitStack() as stack:
         command("docker", "network", "create", "--internal", network)
         stack.callback(cleanup, "network", "rm", network)
@@ -329,6 +362,10 @@ def main():
                 wait_for(lambda: sql("""SELECT EXISTS (SELECT FROM pg_stat_activity
                     WHERE wait_event='PgSleep' AND query LIKE '%overlap_partition_creation%')""") == "t",
                     "the test reader did not obtain its first lock")
+            else:
+                # Autovacuum takes this mode on the active leaves. Keep the
+                # transaction open across failed B cleanup and final publication.
+                active_leaves_locked = stack.enter_context(hold_maintenance_on_active_leaves())
             process = launch(WEEK_B, soft)
             if attempt == 0 and delayed.result() != EXPECTED_A:
                 raise AssertionError("Reader overlapping partition creation lost access to A")
@@ -339,6 +376,12 @@ def main():
                     AND query LIKE '%INSERT INTO dmr.active_dataset%')""") == "t"
 
             wait_for(candidate_waiting, "candidate did not reach publication barrier")
+            if attempt == 1:
+                candidate_id = int(sql("SELECT id FROM dmr.dataset WHERE record_count=0"))
+                candidate_leaves = f"""SELECT num_nonnulls(to_regclass('dmr.raw_record_s{candidate_id}'),
+                                                          to_regclass('dmr.vehicle_s{candidate_id}'))"""
+                if sql(candidate_leaves) != "2" or not active_leaves_locked():
+                    raise AssertionError("B did not create its leaves alongside maintenance on A")
             before = len(samples)
             wait_for(lambda: len(samples) >= before + 2, "fresh readers blocked by unfinished candidate")
             # Allocate real pages in OUR quota volume only, keeping rollback headroom.
@@ -351,6 +394,8 @@ with open('/capacity/archives/probe.pressure','wb') as f:
             worker_python("import os; os.unlink('/capacity/archives/probe.pressure')")
             if sql("SELECT count(*) FROM dmr.dataset WHERE record_count=0") != "0":
                 raise AssertionError("Interrupted candidate left unfinished dataset metadata")
+            if attempt == 1 and (sql(candidate_leaves) != "0" or not active_leaves_locked()):
+                raise AssertionError("B did not prune its aborted leaves alongside maintenance on A")
             if peak >= BUDGET or peak < soft:
                 raise AssertionError("The injected pressure did not cross only the soft limit")
             stats["aborted_attempts"].append({"pressure_peak_bytes":peak,
@@ -361,6 +406,9 @@ with open('/capacity/archives/probe.pressure','wb') as f:
         sql("DROP TRIGGER qa_hold ON dmr.active_dataset; DROP FUNCTION public.qa_hold_publish();")
         stats["second_import_peak_bytes"] = finish(launch(WEEK_B, BUDGET - 16*MIB), 0)
         wait_for(lambda: any(reply == EXPECTED_B for _, reply in samples), "B not visible to fresh client")
+        if not active_leaves_locked():
+            raise AssertionError("Active A leaf maintenance locks ended before B became visible")
+        stats["previous_active_leaves_locked_during_switch"] = 2
         if sql(FUELS, reader=True).splitlines() != EXPECTED_FUELS:
             raise AssertionError("Fuel list lost its order or parent engine in B")
         if sql(TECHNICAL_TIES, reader=True) != "1|1|3|2":

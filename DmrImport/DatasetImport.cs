@@ -9,6 +9,9 @@ internal static class DatasetImport
 {
     private const int ProjectionVersion = 3;
     private const int SchemaRevision = 5;
+    private const string LockPartitionParents = """
+        LOCK TABLE ONLY dmr.vehicle, ONLY dmr.raw_record IN ACCESS EXCLUSIVE MODE NOWAIT;
+        """;
     private sealed record Active(long Id, string Scope, DateTime SourceTime, long Count, long? Registered, long SampleLimit, int Version);
 
     internal static async Task Run(NpgsqlConnection db, Stream file, string fileName, DateTime sourceTime,
@@ -81,7 +84,21 @@ internal static class DatasetImport
             }
         }
 
-        await using var tx = await BeginMetadataChange(db, ct);
+        // A schema upgrade can alter existing partitions and replace views.
+        // Acquire the schema-wide locks only when the revision changes.
+        const string lockSchema = """
+            DO $ddl$ DECLARE relations text;
+            BEGIN
+                SELECT string_agg(format('%I.%I', n.nspname, c.relname), ', ' ORDER BY c.relname)
+                  INTO relations
+                  FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                  WHERE n.nspname='dmr' AND c.relkind IN ('p','r','v') AND NOT c.relispartition;
+                IF relations IS NOT NULL THEN
+                    EXECUTE 'LOCK TABLE ' || relations || ' IN ACCESS EXCLUSIVE MODE NOWAIT';
+                END IF;
+            END $ddl$
+            """;
+        await using var tx = await BeginMetadataChange(db, lockSchema, ct);
         await Execute(db, ReadSql("schema.sql"), ct);
         await Execute(db, ReadSql("technical.sql"), ct);
         await Execute(db, $"INSERT INTO dmr.import_schema(revision) VALUES ({SchemaRevision})", ct);
@@ -172,7 +189,14 @@ internal static class DatasetImport
     private static async Task<long> CreateCandidate(NpgsqlConnection db, string fileName, DateTime sourceTime,
         string hash, string scope, int sampleLimit, CancellationToken ct)
     {
-        await using var tx = await BeginMetadataChange(db, ct);
+        // PostgreSQL creates FK triggers on these five referenced tables.
+        // Neither the FK targets nor existing partition leaves need exclusive read locks.
+        const string lockCreate = LockPartitionParents + """
+
+            LOCK TABLE ONLY dmr.dataset, ONLY dmr.kind, ONLY dmr.make, ONLY dmr.model, ONLY dmr.variant
+                IN SHARE ROW EXCLUSIVE MODE NOWAIT;
+            """;
+        await using var tx = await BeginMetadataChange(db, lockCreate, ct);
         await using var add = new NpgsqlCommand("""
             INSERT INTO dmr.dataset(source_name,source_time,sha256,scope,sample_limit,projection_version)
             VALUES (@name,@time,@hash,@scope,@limit,@version) RETURNING id
@@ -318,7 +342,21 @@ internal static class DatasetImport
         {
             // Release parent-table locks before cascading through the inactive
             // catalog. A failed cleanup resumes against the same candidate.
-            await using (var tx = await BeginMetadataChange(db, ct))
+            // DROP needs the parents and only these retired leaves. An interrupted
+            // cleanup may already have dropped both leaves before deleting metadata.
+            var lockDrop = LockPartitionParents + $"""
+
+                DO $ddl$
+                BEGIN
+                    IF to_regclass('dmr.vehicle_s{old}') IS NOT NULL THEN
+                        LOCK TABLE ONLY dmr.vehicle_s{old} IN ACCESS EXCLUSIVE MODE NOWAIT;
+                    END IF;
+                    IF to_regclass('dmr.raw_record_s{old}') IS NOT NULL THEN
+                        LOCK TABLE ONLY dmr.raw_record_s{old} IN ACCESS EXCLUSIVE MODE NOWAIT;
+                    END IF;
+                END $ddl$;
+                """;
+            await using (var tx = await BeginMetadataChange(db, lockDrop, ct))
             {
                 await Execute(db, $"DROP TABLE IF EXISTS dmr.vehicle_s{old}, dmr.raw_record_s{old}", ct);
                 await tx.CommitAsync(ct);
@@ -327,24 +365,13 @@ internal static class DatasetImport
         }
     }
 
-    private static async Task<NpgsqlTransaction> BeginMetadataChange(NpgsqlConnection db, CancellationToken ct)
+    private static async Task<NpgsqlTransaction> BeginMetadataChange(NpgsqlConnection db, string lockTables,
+        CancellationToken ct)
     {
         // Partition DDL otherwise locks multiple parents/FK targets in an order
         // that can deadlock a concurrent vehicle + XML lookup. Acquire all of
         // these short DDL locks without waiting, or roll back and let readers
         // finish. Never hold them while loading records or pruning catalog rows.
-        const string lockTables = """
-            DO $ddl$ DECLARE relations text;
-            BEGIN
-                SELECT string_agg(format('%I.%I', n.nspname, c.relname), ', ' ORDER BY c.relname)
-                  INTO relations
-                  FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-                  WHERE n.nspname='dmr' AND c.relkind IN ('p','r','v') AND NOT c.relispartition;
-                IF relations IS NOT NULL THEN
-                    EXECUTE 'LOCK TABLE ' || relations || ' IN ACCESS EXCLUSIVE MODE NOWAIT';
-                END IF;
-            END $ddl$
-            """;
         var started = System.Diagnostics.Stopwatch.StartNew();
         while (true)
         {
