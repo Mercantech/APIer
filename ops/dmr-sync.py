@@ -134,13 +134,21 @@ def fetch_archive(name, size, directory, budget):
         logging.info("Henter %s fra byte %d af %d", name, offset, size)
         with source() as ftp, partial.open("ab") as out:
             checkpoint = offset
-            def save(block):
-                nonlocal checkpoint
-                out.write(block)
-                if out.tell() - checkpoint >= 32 * 1024**2:
-                    checkpoint = out.tell()
-                    budget.check("download", planned_bytes=max(0, size - checkpoint), destination=directory)
-            ftp.retrbinary("RETR " + name, save, blocksize=262144, rest=offset or None)
+            ftp.voidcmd("TYPE I")
+            with ftp.transfercmd("RETR " + name, rest=offset or None) as data:
+                while block := data.recv(262144):
+                    out.write(block)
+                    if out.tell() - checkpoint >= 32 * 1024**2:
+                        checkpoint = out.tell()
+                        budget.check("download", planned_bytes=max(0, size - checkpoint), destination=directory)
+            # The source sometimes omits the final 226 after a clean data EOF.
+            # The importer still validates the ZIP entry's length and CRC.
+            try:
+                ftp.voidresp()
+            except TimeoutError:
+                if out.tell() != size:
+                    raise
+                logging.warning("FTP-slutsvar udeblev efter alle %d bytes; importen kontrollerer ZIP-filen.", size)
     if partial.stat().st_size != size:
         raise IOError("ZIP-størrelse afviger fra kildens størrelse.")
     partial.replace(target)
