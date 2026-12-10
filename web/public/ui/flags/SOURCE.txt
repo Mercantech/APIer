@@ -1,0 +1,11 @@
+Lokale landeflag fra Flagpedia
+
+https://flagpedia.net/download/images
+https://flagcdn.com/w320.zip
+
+Flagpedia tilbyder disse PNG-filer til fri brug på websites og i software som public domain. Flagene er baseret på vektorfiler fra Wikimedia Commons.
+
+Arkivet blev hentet 10. december 2026. Denne mappe indeholder arkivets 250 filer med landekoder på to bogstaver.
+
+SHA-256 for arkivet
+5e832d623c6a4472f31e598e0ce6cfaecab2f2abdaa04855e3e0c540b631d3b1

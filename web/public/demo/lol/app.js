@@ -1,5 +1,7 @@
 (() => {
   const auth = window.ApierAuth;
+  const { image } = window.demoMedia;
+  const fallbackPortrait = "/ui/demo-images/character.webp";
   const gate = document.getElementById("gate");
   const toolbar = document.getElementById("toolbar");
   const classesEl = document.getElementById("classes");
@@ -167,7 +169,7 @@
       .map(
         (c, i) => `
       <article class="lol-card" tabindex="0" role="button" data-id="${escapeHtml(c.id)}" style="animation-delay:${Math.min(i, 24) * 20}ms">
-        <img src="${escapeHtml(c.imgUrl || "")}" alt="" loading="lazy" width="64" height="64" onerror="this.style.visibility='hidden'" />
+        ${image(c.imgUrl, fallbackPortrait, { width: 64 })}
         <h3>${escapeHtml(c.name)}</h3>
         <p class="sub">${escapeHtml(c.title || "")}</p>
         <div class="poke-types">${(c.classes || []).map((t) => `<span>${escapeHtml(t)}</span>`).join("")}</div>
@@ -194,7 +196,7 @@
       const c = await lolFetch(`/LeagueOfLegends/${encodeURIComponent(id)}`);
       detail.innerHTML = `
         <div class="detail-head">
-          <img class="lol" src="${escapeHtml(c.imgUrl || "")}" alt="${escapeHtml(c.name)}" width="96" height="96" />
+          ${image(c.imgUrl, fallbackPortrait, { className: "lol", lazy: false })}
           <div>
             <h2>${escapeHtml(c.name)}</h2>
             <p class="demo-meta-line">${escapeHtml(c.title || "")}</p>

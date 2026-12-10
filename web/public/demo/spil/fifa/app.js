@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   const { escapeHtml, shuffle, pick, pickN, runChoiceQuiz } = window.SpilCommon;
   runChoiceQuiz({
@@ -9,7 +11,7 @@
         .map((c) => ({
           name: c?.name?.common || "",
           fifa: c.fifa || "",
-          flag: c?.flags?.png || "",
+          flag: countryFlag(c),
         }))
         .filter((c) => c.name && c.fifa);
       return { pool, status: `${pool.length} lande med FIFA-kode` };

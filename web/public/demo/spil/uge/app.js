@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   document.getElementById("gameTitle").textContent = "Ugens start";
   const { escapeHtml, shuffle, pick, pickN, runChoiceQuiz } = window.SpilCommon;
@@ -15,7 +17,7 @@
         .map((c) => ({
           name: c?.name?.common || "",
           start: (c.startOfWeek || "").toLowerCase(),
-          flag: c?.flags?.png || "",
+          flag: countryFlag(c),
         }))
         .filter((c) => c.name && labels[c.start]);
       const starts = [...new Set(pool.map((c) => c.start))];

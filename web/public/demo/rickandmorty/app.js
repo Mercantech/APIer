@@ -6,6 +6,8 @@
   const filter = document.getElementById("filter");
   const summaryLine = document.getElementById("summaryLine");
   const tabs = document.getElementById("tabs");
+  const categoryImage = "/ui/demo-images/character.webp";
+  const { image } = window.demoMedia;
 
   let tab = "characters";
   let items = [];
@@ -16,6 +18,11 @@
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;");
+  }
+
+  function portraitLink(url) {
+    if (!/^https:\/\/rickandmortyapi\.com\/api\/character\/avatar\/\d+\.jpe?g$/i.test(url || "")) return "";
+    return `<p class="demo-meta-line"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Åbn karakterbilledet hos Rick and Morty API ↗</a></p>`;
   }
 
   async function loadSummary() {
@@ -93,7 +100,7 @@
         .map(
           (c, i) => `
         <article class="poke-card" tabindex="0" role="button" data-id="${c.apiId}" style="animation-delay:${Math.min(i, 20) * 25}ms">
-          <img src="${escapeHtml(c.image)}" alt="" loading="lazy" width="96" height="96" />
+          ${image(c.image, categoryImage)}
           <h3>${escapeHtml(c.name)}</h3>
           <p class="id">#${c.apiId} · ${escapeHtml(c.status)}</p>
           <div class="poke-types"><span>${escapeHtml(c.species)}</span></div>
@@ -150,7 +157,7 @@
     if (tab === "characters") {
       detail.innerHTML = `
         <div class="detail-head">
-          <img class="poke" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" width="160" height="160" style="border-radius:12px;image-rendering:auto" />
+          ${image(item.image, categoryImage, { className: "poke", width: 160, lazy: false })}
           <div>
             <h2>${escapeHtml(item.name)} <span class="demo-meta-line">#${item.apiId}</span></h2>
             <div class="poke-types">
@@ -163,6 +170,7 @@
               Location: ${escapeHtml(item.location?.name || "—")}
             </p>
             <p class="demo-meta-line">${(item.episode || []).length} episodes</p>
+            ${portraitLink(item.image)}
           </div>
         </div>
         <div class="call-box">

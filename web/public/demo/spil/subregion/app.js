@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   document.getElementById("gameTitle").textContent = "Subregion";
   const { escapeHtml, shuffle, pick, pickN, runChoiceQuiz } = window.SpilCommon;
@@ -10,7 +12,7 @@
         .map((c) => ({
           name: c?.name?.common || "",
           subregion: c.subregion || "",
-          flag: c?.flags?.png || "",
+          flag: countryFlag(c),
         }))
         .filter((c) => c.name && c.subregion);
       const subs = [...new Set(pool.map((c) => c.subregion))];

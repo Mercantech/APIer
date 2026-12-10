@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   const { escapeHtml, shuffle, pick, pickN, scoreBar } = window.SpilCommon;
 
@@ -23,7 +25,7 @@
       const cca3 = c.cca3 || c.Cca3;
       const name = c?.name?.common || c?.Name?.Common;
       const borders = c.borders || c.Borders || [];
-      const flag = c?.flags?.png || c?.Flags?.Png || "";
+      const flag = countryFlag(c);
       if (!cca3 || !name) continue;
       byCca3.set(cca3, { cca3, name, borders, flag });
     }

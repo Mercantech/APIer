@@ -1,7 +1,5 @@
 (() => {
   const { escapeHtml, shuffle, pickN, titleCase, runChoiceQuiz } = window.SpilCommon;
-  const ASSET =
-    "https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.21.4";
 
   runChoiceQuiz({
     statusEl: document.getElementById("status"),
@@ -23,9 +21,8 @@
         options: shuffle(four).map((b) => ({
           id: b.name,
           label: `${escapeHtml(b.displayName || titleCase(b.name))}
-            <img src="${ASSET}/blocks/${escapeHtml(b.name)}.png" alt="" width="28" height="28"
-              style="float:right;image-rendering:pixelated"
-              onerror="this.style.display='none'" />`,
+            <img src="${window.minecraftIllustration("blocks", b.name)}" alt="" width="28" height="28"
+              style="float:right;image-rendering:pixelated" />`,
         })),
         correctId: correct.name,
         revealOk: `${correct.displayName || correct.name}: ${correct.hardness}`,

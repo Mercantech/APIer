@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   document.getElementById("gameTitle").textContent = "Demonym";
   const { escapeHtml, shuffle, pick, pickN, runChoiceQuiz } = window.SpilCommon;
@@ -10,7 +12,7 @@
         .map((c) => ({
           name: c?.name?.common || "",
           demonym: c.demonyms?.eng?.m || c.demonyms?.eng?.f || "",
-          flag: c?.flags?.png || "",
+          flag: countryFlag(c),
         }))
         .filter((c) => c.name && c.demonym);
       return { pool, status: `${pool.length} demonyms` };

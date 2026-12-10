@@ -25,8 +25,11 @@
       const correct = c.attack > c.defense ? "Attack" : "Defense";
       return {
         prompt: `Har <strong>${escapeHtml(c.name)}</strong> højest attack eller defense?`,
-        mediaHtml: `<img class="champ" src="/assets/lol/champions/${escapeHtml(c.id)}.png" width="96" height="96" alt=""
-          onerror="this.onerror=null;this.src='https://cdn.communitydragon.org/latest/champion/${escapeHtml(c.id)}/square'"/>`,
+        mediaHtml: window.demoMedia.image(
+          `/assets/lol/champions/${encodeURIComponent(c.id)}.png`,
+          "/ui/demo-images/character.webp",
+          { className: "champ", width: 96 }
+        ),
         options: shuffle([
           { id: "Attack", label: "Attack" },
           { id: "Defense", label: "Defense" },

@@ -26,8 +26,11 @@
       opts = shuffle(opts.slice(0, 4));
       return {
         prompt: `Hvilken resource bruger <strong>${escapeHtml(c.name)}</strong>?`,
-        mediaHtml: `<img class="champ" src="/assets/lol/champions/${escapeHtml(c.id)}.png" width="96" height="96" alt=""
-          onerror="this.onerror=null;this.src='https://cdn.communitydragon.org/latest/champion/${escapeHtml(c.id)}/square'"/>`,
+        mediaHtml: window.demoMedia.image(
+          `/assets/lol/champions/${encodeURIComponent(c.id)}.png`,
+          "/ui/demo-images/character.webp",
+          { className: "champ", width: 96 }
+        ),
         options: opts.map((t) => ({ id: t, label: escapeHtml(t) })),
         correctId: c.partype,
         revealOk: c.partype,

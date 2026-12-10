@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   const { escapeHtml, shuffle, pick, pickN, runChoiceQuiz } = window.SpilCommon;
 
@@ -12,7 +14,7 @@
         .map((c) => ({
           name: c?.name?.common || "",
           capital: (c.capital || [])[0] || "",
-          flag: c?.flags?.png || "",
+          flag: countryFlag(c),
         }))
         .filter((c) => c.name && c.capital);
       return { pool, status: `${pool.length} lande med hovedstad` };

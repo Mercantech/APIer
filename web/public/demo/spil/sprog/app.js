@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   document.getElementById("gameTitle").textContent = "Officielt sprog";
   const { escapeHtml, shuffle, pick, pickN, runChoiceQuiz } = window.SpilCommon;
@@ -13,7 +15,7 @@
             name: c?.name?.common || "",
             lang: langs[0] || "",
             langs,
-            flag: c?.flags?.png || "",
+            flag: countryFlag(c),
           };
         })
         .filter((c) => c.name && c.lang);

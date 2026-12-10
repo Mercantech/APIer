@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   const { escapeHtml, shuffle, pickN, runChoiceQuiz } = window.SpilCommon;
   runChoiceQuiz({
@@ -10,7 +12,7 @@
           name: c?.name?.common || "",
           area: c.area || 0,
           cca3: c.cca3 || "",
-          flag: c?.flags?.png || "",
+          flag: countryFlag(c),
         }))
         .filter((c) => c.name && c.area > 0);
       return { pool, status: `${pool.length} lande med areal` };

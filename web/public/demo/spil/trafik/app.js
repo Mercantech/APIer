@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   document.getElementById("gameTitle").textContent = "Køreside";
   const { escapeHtml, shuffle, pick, runChoiceQuiz } = window.SpilCommon;
@@ -10,7 +12,7 @@
         .map((c) => ({
           name: c?.name?.common || "",
           side: c.car?.side || "",
-          flag: c?.flags?.png || "",
+          flag: countryFlag(c),
         }))
         .filter((c) => c.name && (c.side === "left" || c.side === "right"));
       return { pool, status: `${pool.length} lande med køreside` };

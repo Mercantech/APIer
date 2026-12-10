@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   const { escapeHtml, shuffle, pick, pickN, runChoiceQuiz } = window.SpilCommon;
   runChoiceQuiz({
@@ -9,7 +11,7 @@
         .map((c) => ({
           name: c?.name?.common || "",
           region: c.region || "",
-          flag: c?.flags?.png || "",
+          flag: countryFlag(c),
         }))
         .filter((c) => c.name && c.region);
       const regions = [...new Set(pool.map((c) => c.region))];

@@ -1,0 +1,7 @@
+Images by Kenney, from Voxel Pack (CC0 1.0 Universal).
+https://kenney.nl/assets/voxel-pack
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Unmodified PNG files were imported from the public archive at:
+https://github.com/shorepine/kenney/tree/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Voxel%20Pack
+The artwork consists of illustrations independently created by Kenney.

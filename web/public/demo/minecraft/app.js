@@ -1,12 +1,4 @@
 (() => {
-  // Rå PNG'er via jsDelivr (mcasset.cloud serverer HTML-viewer, ikke image/*)
-  const ASSET =
-    "https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.21.4";
-  const TEX = {
-    item: `${ASSET}/items`,
-    block: `${ASSET}/blocks`,
-  };
-
   const grid = document.getElementById("grid");
   const status = document.getElementById("status");
   const detail = document.getElementById("detail");
@@ -49,54 +41,10 @@
     return "";
   }
 
-  /** Flere kandidater: item/block + side/front/top-varianter */
-  function assetCandidates(kind, name) {
-    if (!name || name === "air") return [];
-    const n = String(name);
-    const blockVariants = [
-      `${TEX.block}/${n}.png`,
-      `${TEX.block}/${n}_side.png`,
-      `${TEX.block}/${n}_front.png`,
-      `${TEX.block}/${n}_top.png`,
-      `${TEX.block}/${n}_still.png`,
-    ];
-    const itemVariants = [`${TEX.item}/${n}.png`];
-
-    if (kind === "items") return [...itemVariants, ...blockVariants];
-    if (kind === "blocks") return [...blockVariants, ...itemVariants];
-    if (kind === "mobs") {
-      return [
-        `${TEX.item}/${n}_spawn_egg.png`,
-        `${TEX.item}/${n}.png`,
-      ];
-    }
-    return itemVariants;
-  }
-
   function imgTag(kind, name, cls) {
-    const cands = assetCandidates(kind, name);
-    if (!cands.length) {
-      return `<div class="mc-ph${cls ? ` ${cls}` : ""}" aria-hidden="true">?</div>`;
-    }
-    const first = escapeHtml(cands[0]);
-    const rest = escapeHtml(cands.slice(1).join("|"));
     const classAttr = cls ? ` class="${cls}"` : "";
-    return `<img${classAttr} src="${first}" data-fallbacks="${rest}" alt="" width="48" height="48" loading="lazy" decoding="async" onerror="window.__mcImgFallback(this)" />`;
+    return `<img${classAttr} src="${window.minecraftIllustration(kind, name)}" alt="" width="48" height="48" loading="lazy" decoding="async" />`;
   }
-
-  window.__mcImgFallback = function (img) {
-    const next = (img.dataset.fallbacks || "").split("|").filter(Boolean);
-    if (next.length) {
-      img.dataset.fallbacks = next.slice(1).join("|");
-      img.src = next[0];
-      return;
-    }
-    const ph = document.createElement("div");
-    ph.className = "mc-ph";
-    ph.setAttribute("aria-hidden", "true");
-    ph.textContent = "?";
-    img.replaceWith(ph);
-  };
 
   function endpointFor(t, q) {
     if (t === "recipes") {
@@ -183,7 +131,7 @@
             return `
           <article class="recipe-block">
             <div style="display:flex;align-items:center;gap:0.75rem">
-              ${imgTag("items", name)}
+              ${imgTag("recipes", name)}
               <div>
                 <strong>${escapeHtml(name)}</strong>
                 <span class="demo-meta-line"> × ${r.resultCount ?? 1}</span>
@@ -210,7 +158,7 @@
     const meta = formatMeta(it);
     detail.innerHTML = `
       <div class="detail-head">
-        ${imgTag(tab === "biomes" ? "items" : tab, name, "mc")}
+        ${imgTag(tab, name, "mc")}
         <div>
           <h2>${escapeHtml(it.displayName || name)}</h2>
           <p class="demo-meta-line">${escapeHtml(name)} · id ${it.id ?? "—"}</p>

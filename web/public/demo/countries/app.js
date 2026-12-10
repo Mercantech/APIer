@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   const REGIONS = ["Europe", "Asia", "Africa", "Americas", "Oceania", "Antarctic"];
 
@@ -23,10 +25,6 @@
     return c?.name?.common || c?.Name?.Common || "";
   }
 
-  function flagUrl(c) {
-    return c?.flags?.png || c?.flags?.svg || c?.Flags?.Png || "";
-  }
-
   function cca3(c) {
     return c?.cca3 || c?.Cca3 || "";
   }
@@ -35,7 +33,7 @@
     return (items || [])
       .map((c) => ({
         name: commonName(c),
-        flag: flagUrl(c),
+        flag: countryFlag(c),
         cca3: cca3(c),
         region: c.region || c.Region || "",
         raw: c,
@@ -143,12 +141,13 @@
     const borders = bordersRes.ok ? await bordersRes.json() : [];
     const langs = c.languages ? Object.values(c.languages).join(", ") : "—";
     const capital = (c.capital || []).join(", ") || "—";
+    const flag = countryFlag(c);
 
     detail.innerHTML = `
       <div class="detail-head">
         ${
-          flagUrl(c)
-            ? `<img class="country" src="${escapeHtml(flagUrl(c))}" alt="" width="120" height="80" />`
+          flag
+            ? `<img class="country" src="${escapeHtml(flag)}" alt="" width="120" height="80" />`
             : ""
         }
         <div>
@@ -173,15 +172,14 @@
       <div class="border-row">
         ${(borders || [])
           .map(
-            (b) => `
+            (b) => {
+              const flag = countryFlag(b);
+              return `
           <button type="button" class="border-chip" data-name="${escapeHtml(commonName(b))}">
-            ${
-              flagUrl(b)
-                ? `<img src="${escapeHtml(flagUrl(b))}" alt="" width="28" height="18" />`
-                : ""
-            }
+            ${flag ? `<img src="${escapeHtml(flag)}" alt="" width="28" height="18" />` : ""}
             <span>${escapeHtml(commonName(b))}</span>
-          </button>`
+          </button>`;
+            }
           )
           .join("") || "<p class='demo-meta-line'>Ingen naboer i datasættet</p>"}
       </div>`;

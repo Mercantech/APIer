@@ -147,10 +147,16 @@ En kørende worker har arkivlåsen. Til en separat prøve bruges et separat arki
 | `POST /api/Countries/bulk` | Seed lande (`X-Seed-Key`) |
 | `GET /LeagueOfLegends*` | Champions (Postgres) — kræver `X-Api-Key` |
 | `POST /LeagueOfLegends/bulk` | Seed champions (`X-Seed-Key`) |
-| `POST /LeagueOfLegends/sync-images` | Spejl champion-billeder fra Data Dragon → MinIO (`X-Seed-Key`) |
+| `POST /LeagueOfLegends/sync-images` | Udfyld manglende champion-billeder i MinIO (`X-Seed-Key`) |
 | `GET /assets/lol/champions/{id}.png` | Lokale champion-ikoner (MinIO via gateway) |
 | `GET/POST/DELETE /api/ApiKeys` | Elev-API-nøgler (Mercantec Bearer) |
 | `/swagger` | OpenAPI UI |
+
+## Billeder i demoerne
+
+Demoerne indlæser billeder fra samme origin. Små billedsamlinger som flagene ligger i `web/public/ui/` og følger webcontaineren. Kilde og licens følger den indcheckede samling. League of Legends bruger de gemte champion-portrætter i MinIO via `/assets/lol/champions/`. Synkroniseringen henter som standard kun manglende filer.
+
+Brug en kilde, der tillader lokal hosting, når der tilføjes billeder. `web/public/demo/media.js` vælger en lokal billedsti og kan skifte til en lokal illustration, hvis filen mangler. Originale billedlinks kan fortsat findes i detaljevisningen, hvor brugeren selv åbner dem.
 
 ## Auth og API-nøgler
 

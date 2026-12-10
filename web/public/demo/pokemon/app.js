@@ -6,6 +6,8 @@
   const search = document.getElementById("search");
   const generation = document.getElementById("generation");
   const legendaryOnly = document.getElementById("legendaryOnly");
+  const categoryImage = "/ui/demo-images/pokemon.webp";
+  const { image } = window.demoMedia;
 
   let all = [];
   let listRequest = 0;
@@ -17,6 +19,11 @@
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;");
+  }
+
+  function artworkLink(url, label) {
+    if (!/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\//i.test(url || "")) return "";
+    return `<p class="demo-meta-line"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label} ↗</a></p>`;
   }
 
   function statBar(label, value) {
@@ -97,7 +104,7 @@
       .map(
         (p, i) => `
       <article class="poke-card" aria-haspopup="dialog" tabindex="0" role="button" data-id="${p.id}" style="animation-delay:${Math.min(i, 20) * 25}ms">
-        <img src="${escapeHtml(p.artworkUrl || p.spriteUrl)}" alt="" loading="lazy" width="96" height="96" />
+        ${image(p.artworkUrl || p.spriteUrl, categoryImage)}
         <h3>${escapeHtml(p.name)}</h3>
         <p class="id">#${p.id}${p.generation ? ` · Gen ${p.generation}` : ""}</p>
         <div class="poke-types">${(p.types || []).map((t) => `<span>${escapeHtml(t)}</span>`).join("")}</div>
@@ -144,7 +151,7 @@
 
     detail.innerHTML = `
       <div class="detail-head">
-        <img class="poke" src="${escapeHtml(art)}" alt="${escapeHtml(p.name)}" width="160" height="160" />
+        ${image(art, categoryImage, { className: "poke", width: 160, lazy: false })}
         <div>
           <h2>${escapeHtml(p.name)} <span class="demo-meta-line">#${p.id}</span></h2>
           <p class="demo-meta-line">${escapeHtml(p.genus || "")}${p.generation ? ` · Generation ${p.generation}` : ""}</p>
@@ -154,6 +161,7 @@
             ${p.isLegendary ? " · Legendary" : ""}${p.isMythical ? " · Mythical" : ""}${p.isBaby ? " · Baby" : ""}
           </p>
           <p class="flavor">${escapeHtml(p.flavorText || "")}</p>
+          ${artworkLink(art, "Åbn Pokémon-billedet hos PokéAPI")}
         </div>
       </div>
 
@@ -178,7 +186,7 @@
             <li><strong>Capture</strong> ${p.captureRate ?? "—"} · <strong>Happiness</strong> ${p.baseHappiness ?? "—"}</li>
             <li><strong>Gender rate</strong> ${p.genderRate ?? "—"} · <strong>Hatch</strong> ${p.hatchCounter ?? "—"}</li>
           </ul>
-          ${p.shinySpriteUrl ? `<img class="shiny-sprite" src="${escapeHtml(p.shinySpriteUrl)}" alt="Shiny" width="96" height="96" title="Shiny sprite" />` : ""}
+          ${artworkLink(p.shinySpriteUrl, "Åbn shiny-billedet hos PokéAPI")}
         </div>
       </div>
 
@@ -196,7 +204,7 @@
               (c, idx) => `
           ${idx ? `<span class="evo-arrow" aria-hidden="true">→</span>` : ""}
           <button type="button" class="evo-step" data-id="${c.id}">
-            <img src="${escapeHtml(c.spriteUrl)}" alt="" width="72" height="72" />
+            ${image(c.spriteUrl, categoryImage, { width: 72 })}
             <span>${escapeHtml(c.name)}</span>
           </button>`
             )

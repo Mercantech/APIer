@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   document.getElementById("gameTitle").textContent = "Landekode";
   const { escapeHtml, shuffle, pick, pickN, runChoiceQuiz } = window.SpilCommon;
@@ -14,7 +16,7 @@
           return {
             name: c?.name?.common || "",
             code,
-            flag: c?.flags?.png || "",
+            flag: countryFlag(c),
           };
         })
         .filter((c) => c.name && c.code && c.code.length >= 2);

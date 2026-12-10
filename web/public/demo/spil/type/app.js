@@ -8,7 +8,7 @@
     boot: async () => {
       const res = await fetch("/go/pokemon?limit=151");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const pool = (await res.json()).filter((p) => p.spriteUrl && (p.types || []).length);
+      const pool = (await res.json()).filter((p) => (p.types || []).length);
       const types = [...new Set(pool.flatMap((p) => p.types))];
       return { pool, types, status: `${pool.length} Pokémon · ${types.length} typer` };
     },
@@ -25,7 +25,7 @@
       }));
       return {
         prompt: `Hvilken type har <strong>${escapeHtml(p.name)}</strong>?`,
-        mediaHtml: `<img class="poke" src="${escapeHtml(p.spriteUrl)}" alt="" width="128" height="128" />`,
+        mediaHtml: '<img class="poke" src="/ui/demo-images/pokemon.webp" alt="" width="128" height="128" />',
         options,
         correctId: correct,
         revealOk: `${p.name}: ${(p.types || []).join(", ")}`,

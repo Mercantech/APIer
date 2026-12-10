@@ -15,6 +15,24 @@
     return `/assets/lol/champions/${encodeURIComponent(alias)}.png`;
   }
 
+  async function loadPortrait(alias) {
+    const portrait = new Image(128, 128);
+    portrait.src = champImg(alias);
+    let timer;
+    const timeout = new Promise(resolve => {
+      timer = setTimeout(() => {
+        portrait.removeAttribute("src");
+        resolve(null);
+      }, 4000);
+    });
+    try {
+      const loaded = portrait.decode().then(() => portrait, () => null);
+      return await Promise.race([loaded, timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function boot() {
     status.textContent = "Henter Data Dragon versions + champions…";
     const versions = await fetch("https://ddragon.leagueoflegends.com/api/versions.json").then((r) =>
@@ -33,10 +51,10 @@
 
     if (pool.length < 8) throw new Error("For få champions");
     status.textContent = `${pool.length} champions · patch ${ver}`;
-    nextRound();
+    await nextRound();
   }
 
-  function nextRound() {
+  async function nextRound() {
     locked = false;
     round += 1;
     scoreBar(scoreEl, { round, score, streak });
@@ -45,17 +63,27 @@
     const options = shuffle([correct, ...pickN(pool, 3, [correct])]);
 
     stage.innerHTML = `
-      <p class="spil-prompt">Hvem er denne champion?</p>
-      <div class="spil-media">
-        <img class="champ silhuet" id="portrait" src="${escapeHtml(champImg(correct.id))}"
-          alt="" width="128" height="128"
-          onerror="this.onerror=null;this.src='https://cdn.communitydragon.org/latest/champion/${escapeHtml(correct.id)}/square'" />
-      </div>
+      <p class="spil-prompt">Henter ledetråd…</p>
+      <div class="spil-media"></div>
       <div class="spil-choices" id="choices"></div>
       <p class="spil-feedback" id="feedback"></p>
       <div class="spil-actions">
         <button type="button" class="btn primary sm" id="btnNext" hidden>Næste</button>
       </div>`;
+
+    const prompt = stage.querySelector(".spil-prompt");
+    const portrait = await loadPortrait(correct.id);
+    if (!prompt.isConnected) return;
+    const media = stage.querySelector(".spil-media");
+    if (portrait) {
+      portrait.className = "champ silhuet";
+      portrait.alt = "";
+      media.append(portrait);
+      prompt.textContent = "Hvem er denne champion?";
+    } else {
+      media.hidden = true;
+      prompt.innerHTML = `Hvilken champion har titlen <strong>${escapeHtml(correct.title)}</strong>?`;
+    }
 
     const choices = document.getElementById("choices");
     options.forEach((c) => {
@@ -63,21 +91,19 @@
       btn.type = "button";
       btn.className = "spil-choice";
       btn.textContent = c.name;
-      btn.addEventListener("click", () => answer(btn, c, correct, options));
+      btn.addEventListener("click", () => answer(btn, c, correct, options, portrait));
       choices.appendChild(btn);
     });
 
     document.getElementById("btnNext").addEventListener("click", nextRound);
   }
 
-  function answer(btn, chosen, correct, options) {
+  function answer(btn, chosen, correct, options, portrait) {
     if (locked) return;
     locked = true;
     const ok = chosen.id === correct.id;
     const feedback = document.getElementById("feedback");
-    const portrait = document.getElementById("portrait");
-    portrait.classList.remove("silhuet");
-    portrait.classList.add("revealed");
+    portrait?.classList.replace("silhuet", "revealed");
 
     [...document.querySelectorAll(".spil-choice")].forEach((b, i) => {
       b.disabled = true;

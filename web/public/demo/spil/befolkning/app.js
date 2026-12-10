@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   const { escapeHtml, shuffle, pickN, runChoiceQuiz } = window.SpilCommon;
 
@@ -12,7 +14,7 @@
         .map((c) => ({
           name: c?.name?.common || "",
           pop: c.population || 0,
-          flag: c?.flags?.png || "",
+          flag: countryFlag(c),
           cca3: c.cca3 || "",
         }))
         .filter((c) => c.name && c.pop > 0);

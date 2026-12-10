@@ -7,7 +7,7 @@
     scoreEl: document.getElementById("score"),
     boot: async () => {
       const pool = (await fetch("/go/pokemon?limit=151").then((r) => r.json())).filter(
-        (p) => p.spriteUrl && (p.types || []).length
+        (p) => (p.types || []).length
       );
       return { pool, status: `${pool.length} Pokémon` };
     },
@@ -17,7 +17,7 @@
       const correct = dual ? "To typer" : "Én type";
       return {
         prompt: `Har <strong>${escapeHtml(p.name)}</strong> én eller to typer?`,
-        mediaHtml: `<img class="poke" src="${escapeHtml(p.spriteUrl)}" width="128" height="128" alt=""/>`,
+        mediaHtml: '<img class="poke" src="/ui/demo-images/pokemon.webp" width="128" height="128" alt="" />',
         options: shuffle([
           { id: "Én type", label: "Én type" },
           { id: "To typer", label: "To typer" },

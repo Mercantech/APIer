@@ -36,7 +36,7 @@
     for (let i = 0; i < 12 && ordered.length < 2; i++) {
       const seed = pick(pool);
       const data = await fetch(`/go/pokemon/${seed.id}/evolutions`).then((r) => r.json());
-      ordered = orderChain(data.chain || []).filter((n) => n.spriteUrl);
+      ordered = orderChain(data.chain || []);
     }
     if (ordered.length < 2) {
       setTimeout(nextRound, 300);
@@ -50,7 +50,7 @@
 
     stage.innerHTML = `
       <p class="spil-prompt">Hvad udvikler <strong>${escapeHtml(to.name)}</strong> sig <em>fra</em>?</p>
-      <div class="spil-media"><img class="poke" src="${escapeHtml(to.spriteUrl)}" width="128" height="128" alt=""/></div>
+      <div class="spil-media"><img class="poke" src="/ui/demo-images/pokemon.webp" width="128" height="128" alt="" /></div>
       <div class="spil-choices" id="choices"></div>
       <p class="spil-feedback" id="feedback"></p>
       <div class="spil-actions"><button type="button" class="btn primary sm" id="btnNext" hidden>Næste</button></div>`;
@@ -60,7 +60,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "spil-choice";
-      btn.innerHTML = `<img src="${escapeHtml(p.spriteUrl)}" width="40" height="40" alt="" style="vertical-align:middle;margin-right:.4rem"/>${escapeHtml(p.name)}`;
+      btn.textContent = p.name;
       btn.addEventListener("click", () => {
         if (locked) return;
         locked = true;

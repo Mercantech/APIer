@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   document.getElementById("gameTitle").textContent = "Flag-streak";
   const { escapeHtml, shuffle, pick, pickN, scoreBar } = window.SpilCommon;
@@ -65,7 +67,7 @@
     pool = raw
       .map((c) => ({
         name: c?.name?.common || "",
-        flag: c?.flags?.png || "",
+        flag: countryFlag(c),
       }))
       .filter((c) => c.name && c.flag);
     status.textContent = `${pool.length} flag · hold streaken!`;

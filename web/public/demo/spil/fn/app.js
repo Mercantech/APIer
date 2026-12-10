@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   document.getElementById("gameTitle").textContent = "FN-medlem?";
   const { escapeHtml, shuffle, pick, runChoiceQuiz } = window.SpilCommon;
@@ -10,7 +12,7 @@
         .map((c) => ({
           name: c?.name?.common || "",
           un: !!c.unMember,
-          flag: c?.flags?.png || "",
+          flag: countryFlag(c),
         }))
         .filter((c) => c.name);
       return { pool, status: `${pool.length} lande` };

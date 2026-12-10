@@ -1,8 +1,6 @@
 (() => {
   document.getElementById("gameTitle").textContent = "Kan man grave den?";
   const { escapeHtml, shuffle, pick, titleCase, runChoiceQuiz } = window.SpilCommon;
-  const ASSET =
-    "https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.21.4";
   runChoiceQuiz({
     statusEl: document.getElementById("status"),
     stageEl: document.getElementById("stage"),
@@ -17,8 +15,7 @@
       const correct = b.diggable ? "Ja" : "Nej";
       return {
         prompt: `Kan man grave <strong>${escapeHtml(b.displayName || titleCase(b.name))}</strong>?`,
-        mediaHtml: `<img class="mc" src="${ASSET}/blocks/${escapeHtml(b.name)}.png" width="64" height="64" alt="" style="image-rendering:pixelated"
-          onerror="this.style.display='none'"/>`,
+        mediaHtml: `<img class="mc" src="${window.minecraftIllustration("blocks", b.name)}" width="64" height="64" alt="" style="image-rendering:pixelated"/>`,
         options: shuffle([
           { id: "Ja", label: "Ja" },
           { id: "Nej", label: "Nej" },

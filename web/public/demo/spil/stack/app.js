@@ -1,7 +1,5 @@
 (() => {
-  const { escapeHtml, shuffle, pick, pickN, titleCase, runChoiceQuiz } = window.SpilCommon;
-  const ASSET =
-    "https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.21.4";
+  const { escapeHtml, shuffle, pick, titleCase, runChoiceQuiz } = window.SpilCommon;
   runChoiceQuiz({
     statusEl: document.getElementById("status"),
     stageEl: document.getElementById("stage"),
@@ -17,8 +15,7 @@
       const sizes = shuffle([1, 16, 64]);
       return {
         prompt: `Hvad er max stack-size for <strong>${escapeHtml(item.displayName || titleCase(item.name))}</strong>?`,
-        mediaHtml: `<img class="mc" src="${ASSET}/items/${escapeHtml(item.name)}.png" width="64" height="64" alt=""
-          onerror="this.onerror=null;this.src='${ASSET}/blocks/${escapeHtml(item.name)}.png'" style="image-rendering:pixelated"/>`,
+        mediaHtml: `<img class="mc" src="${window.minecraftIllustration("items", item.name)}" width="64" height="64" alt="" style="image-rendering:pixelated"/>`,
         options: sizes.map((s) => ({ id: String(s), label: String(s) })),
         correctId: String(item.stackSize),
         revealOk: `${item.stackSize}`,

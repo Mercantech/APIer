@@ -1,7 +1,5 @@
 (() => {
   const { escapeHtml, shuffle, pick, pickN, titleCase, scoreBar } = window.SpilCommon;
-  const ASSET =
-    "https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.21.4";
 
   const status = document.getElementById("status");
   const stage = document.getElementById("stage");
@@ -13,20 +11,12 @@
   let streak = 0;
   let locked = false;
 
-  function imgUrl(name) {
-    return `${ASSET}/items/${name}.png`;
-  }
-
   function mcImg(name) {
-    const n = escapeHtml(name);
-    return `<img class="mc" src="${imgUrl(name)}" alt="" width="96" height="96" loading="lazy"
-      onerror="this.onerror=null;this.src='${ASSET}/blocks/${n}.png'" />`;
+    return `<img class="mc" src="${window.minecraftIllustration("recipes", name)}" alt="" width="96" height="96" loading="lazy" />`;
   }
 
   function tinyImg(name) {
-    const n = escapeHtml(name);
-    return `<img src="${imgUrl(name)}" alt="" width="24" height="24" loading="lazy"
-      onerror="this.onerror=null;this.src='${ASSET}/blocks/${n}.png'" />`;
+    return `<img src="${window.minecraftIllustration("items", name)}" alt="" width="24" height="24" loading="lazy" />`;
   }
 
   function flattenShape(inShape) {

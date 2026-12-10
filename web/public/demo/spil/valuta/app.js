@@ -1,3 +1,5 @@
+import { countryFlag } from "/ui/country-flags.js?v=1";
+
 (() => {
   const { escapeHtml, shuffle, pick, pickN, runChoiceQuiz } = window.SpilCommon;
   runChoiceQuiz({
@@ -13,7 +15,7 @@
             name: c?.name?.common || "",
             code: codes[0] || "",
             currencyName: names[0] || "",
-            flag: c?.flags?.png || "",
+            flag: countryFlag(c),
           };
         })
         .filter((c) => c.name && c.code);

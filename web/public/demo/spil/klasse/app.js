@@ -30,8 +30,11 @@
       );
       return {
         prompt: `Hvilken klasse er <strong>${escapeHtml(c.name)}</strong>?`,
-        mediaHtml: `<img class="champ" src="/assets/lol/champions/${escapeHtml(c.id)}.png" alt="" width="96" height="96"
-          onerror="this.onerror=null;this.src='https://cdn.communitydragon.org/latest/champion/${escapeHtml(c.id)}/square'" />`,
+        mediaHtml: window.demoMedia.image(
+          `/assets/lol/champions/${encodeURIComponent(c.id)}.png`,
+          "/ui/demo-images/character.webp",
+          { className: "champ", width: 96 }
+        ),
         options: shuffle([correct, ...wrong]).map((t) => ({ id: t, label: escapeHtml(t) })),
         correctId: correct,
         revealOk: `${c.name}: ${c.tags.join(", ")}`,

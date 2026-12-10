@@ -46,7 +46,7 @@
       const res = await fetch(`/go/pokemon/${seed.id}/evolutions`);
       if (!res.ok) continue;
       const data = await res.json();
-      ordered = orderChain(data.chain || []).filter((n) => n.spriteUrl);
+      ordered = orderChain(data.chain || []);
     }
     if (ordered.length < 2) {
       status.textContent = "Kunne ikke finde evolution — prøv igen";
@@ -62,7 +62,7 @@
     stage.innerHTML = `
       <p class="spil-prompt">Hvad udvikler <strong>${escapeHtml(from.name)}</strong> sig til?</p>
       <div class="spil-media">
-        <img class="poke" src="${escapeHtml(from.spriteUrl)}" alt="" width="128" height="128" />
+        <img class="poke" src="/ui/demo-images/pokemon.webp" alt="" width="128" height="128" />
       </div>
       <div class="spil-choices" id="choices"></div>
       <p class="spil-feedback" id="feedback"></p>
@@ -75,7 +75,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "spil-choice";
-      btn.innerHTML = `<img src="${escapeHtml(p.spriteUrl)}" alt="" width="40" height="40" style="vertical-align:middle;margin-right:0.5rem" />${escapeHtml(p.name)}`;
+      btn.textContent = p.name;
       btn.addEventListener("click", () => {
         if (locked) return;
         locked = true;
