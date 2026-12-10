@@ -1,4 +1,5 @@
--- One row per occurrence in the source XML (including older observations).
+-- One row per occurrence in retained XML. Version 1 archives can also contain
+-- older observations; version 2 retains only unambiguous active observations.
 -- For an indexed vehicle lookup join dmr.vehicle to a view on
 -- (dataset_id, source_ordinal). Unfiltered queries parse every matching XML record.
 CREATE OR REPLACE VIEW dmr.engine WITH (security_invoker = true) AS
@@ -26,7 +27,9 @@ FROM dmr.raw_record r CROSS JOIN LATERAL XMLTABLE(
             is_primary boolean PATH 'd:KoeretoejMotorDrivmiddelPrimaer',
             km_per_litre numeric PATH 'd:KoeretoejBraendstofStruktur/d:KoeretoejMotorKmPerLiter',
             co2_g_per_km numeric PATH 'd:KoeretoejBraendstofStruktur/d:KoeretoejMiljoeOplysningCO2Udslip',
-            electric_consumption numeric PATH 'd:KoeretoejElforbrugStruktur/d:KoeretoejMotorElektriskForbrug'
+            electric_consumption numeric PATH 'd:KoeretoejElforbrugStruktur/d:KoeretoejMotorElektriskForbrug',
+            -- Match dmr.engine's document-order ordinal. Keep fuel_ordinal global to the vehicle.
+            engine_ordinal integer PATH 'count(ancestor::d:KoeretoejMotorStruktur/preceding::d:KoeretoejMotorStruktur[parent::d:KoeretoejOplysningGrundStruktur/parent::d:Statistik]) + 1'
 ) AS x;
 
 CREATE OR REPLACE VIEW dmr.inspection WITH (security_invoker = true) AS

@@ -1,0 +1,7 @@
+volumes:
+  opgaver_dmr_pgdata:
+    external: true
+    name: ${DMR_POSTGRES_VOLUME:?Angiv navnet på det klargjorte PostgreSQL-volumen}
+  opgaver_dmr_archives:
+    external: true
+    name: ${DMR_ARCHIVE_VOLUME:?Angiv navnet på det klargjorte arkivvolumen}

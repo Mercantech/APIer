@@ -49,15 +49,50 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
 docker compose logs -f opgaver-dmr-import
 ```
 
-Åbn `http://localhost:8080/demo/motorregister/`. Lokal Compose bruger de første 5.000 faktiske kildeposter til hurtig test. Det er en stikprøve i filrækkefølge. I produktion publicerer første opstart en stikprøve, henter hele ZIP-filen og skifter automatisk til `full` efter validering. Workerens navngivne volumen kan genoptage en ufuldstændig download. Den tjekker som standard kilden hver 12. time. FTP-adgangen læses fra [Motorstyrelsens side om statistikudtræk](https://motorst.dk/erhverv/motorregistret-for-virksomheder/faa-adgang-til-motorregistret/andre-adgange).
+Åbn `http://localhost:8080/demo/motorregister/`. Lokal Compose bruger de første 5.000 faktiske kildeposter i stikprøvetilstand. I produktion henter `full` hele ZIP-filen og publicerer efter validering. Begge kræver lager inden for det fysiske loft nedenfor. Workeren kan genoptage en delvis download og tjekker som standard kilden hver 12. time. [Motorstyrelsens statistikudtræk](https://motorst.dk/erhverv/motorregistret-for-virksomheder/faa-adgang-til-motorregistret/andre-adgange).
 
-I databasen `motorregister` findes hver oprindelig XML-post i `dmr.raw_record`, identificeret af udtræk og rækkenummer. `dmr.vehicle` bruger Motorregistrets køretøjs-ID. `dmr.kind`, `dmr.make`, `dmr.model`, `dmr.variant` og deres relationstabeller beskriver kataloget. Nummerplade og stelnummer kan gå igen. Manglende koder med kendt tekst får et deterministisk id med præfikset `text-`. Kataloget læser det udtræk, som `dmr.active_dataset` peger på.
+Katalogtabellerne `dmr.kind`, `dmr.make`, `dmr.model`, `dmr.variant` og deres relationer dannes fra hele det indlæste udtræk. Manglende koder med kendt tekst får et deterministisk id med præfikset `text-`. Kataloget læser den version, som `dmr.active_dataset` peger på.
+
+Fra projektionsversion 2 læser importen kilden to gange. Første gennemløb sammenholder registreringsstatus og dato på tværs af observationer af samme køretøjs-ID. `dmr.vehicle` indeholder de registrerede køretøjer ved udtrækkets kildetid. Andet gennemløb gemmer hele den valgte XML-post for hvert entydigt køretøj i `dmr.raw_record`. Rækkenummeret forbinder køretøjet med den originale struktur, også når motorer, udstyr eller andre felter gentages.
+
+Nummerplader og stelnumre kan mangle eller gå igen. `dmr.ambiguous_identifier` bevarer alternative nøgler, når lige aktuelle observationer af et køretøj er i konflikt. `dmr.dataset` angiver antal registrerede, manglende identifikatorer og tvetydige nøgler for den indlæste version. En version 1 kan fortsat betjene kataloget, mens version 2 bygges.
 
 Indlæsningen læser XML direkte fra ZIP, kontrollerer længde og CRC ved fuld import og gemmer arkivets SHA-256. Før en ny indlæsning frigøres pladsen fra det foregående inaktive datasæt. Den aktive version betjener opslag under importen. Efter et godkendt skift findes begge versioner indtil næste indlæsning. En identisk kilde springes over.
 
 De interne SQL-views `dmr.engine`, `dmr.fuel`, `dmr.inspection`, `dmr.permit` og `dmr.equipment` viser tekniske felter fra en kilderække. Brug datasæt og kilderækkens nummer som filter. PostgreSQL læser de relevante XML-poster ved forespørgslen. API'ens databasebruger kan kun læse kataloget og udtrækkets metadata. DMR-databasen genererer selv adskilte adgangskoder til API og import og gendanner deres passfiler fra sit persistente volumen ved genstart. En valgfri `DMR_POSTGRES_PASSWORD` gælder ved første oprettelse.
 
-Filen fra 6. december 2026 fyldte 7,15 GB som ZIP og 130,52 GB som XML. Dimensionér lagring til to databaseversioner, indekser, WAL, sortering og ZIP-arkiver. Standardopsætningen bruger lokale Docker-volumener på samme filsystem. `DMR_DISK_RESERVE_GIB` måler fri plads på arkivets filsystem. Ved separat database-storage skal pladsen dér overvåges særskilt. En ny fuld import med under 90 % af forrige kildepostantal afvises. Grænsen kan justeres med `DMR_MIN_FULL_RATIO` efter kontrol af kilden.
+Filen fra 6. december 2026 fyldte 7,15 GB som ZIP og 130,52 GB som XML. En ny fuld import med under 90 % af forrige kildepostantal afvises. Grænsen kan justeres med `DMR_MIN_FULL_RATIO` efter kontrol af kilden.
+
+#### Fysisk pladsbudget og måling
+
+Brug et afgrænset, persistent Linux-filsystem til arkiv og PGDATA. Budgettet er højst **130.000.000.000 byte** inklusive indekser, WAL, midlertidige arbejdsfiler, delvise ZIP-filer og lokale DMR-backups. Opbevar også backups inden for samme fysiske budget. Hvis en eksisterende installation og en separat prøve deler de 130 GB, skal prøvevolumenets kapacitet reduceres med installationens pladsbehov. SQL-tabellernes størrelser alene opgør ikke det samlede fysiske forbrug.
+
+`docker-compose.yml` bruger fortsat stackens eksisterende navngivne volumener. Til klargjort, persistent lager kan Dokploy bruge Compose-filen `./docker-compose.dmr-bounded.yml`. Den kræver to eksisterende Docker-volumener. Compose afviser et manglende navn eller volumen. Filerne kan fysisk ligge på samme afgrænsede blokdevice med hver sin mappe.
+
+På Dokploy-værtens delte ext4-filsystem gav Dockers lokale volumendriver fejlen `quota size requested but no quota support` med `driver_opts.size`. XFS-projektkvoter kræver understøttelse på værten. Importvagten kan verificere et afgrænset ext4-/XFS-blokdevice via kernens sektorantal. En særskilt projektkvote på et større device kræver yderligere kontrol af den håndhævede kvote, før workeren kan bruge den. Det begrænsede tmpfs-lager i den automatiske prøve er flygtigt og bruges kun til test.
+
+Compose afsætter som standard 129 GB til datavolumenerne. Den sidste GB i serverbudgettet er margin til Docker-logfiler og små driftsfiler uden for volumenerne. Både DMR-databasen og importworkeren roterer deres containerlog ved 10 MiB og beholder tre filer hver. Ved samtidige prøver skal også prøvecontainernes logfiler og eksisterende DMR-data tælles med.
+
+På en **ny** installation, hvor en dedikeret, størrelsesbegrænset partition allerede er monteret på `/mnt/dmr`, kan lageret tilsluttes således på Docker-værten. Brug nye navne og tomme mapper til prøven. En almindelig mappe på den store værtsdisk giver ikke en kvote.
+
+```sh
+mountpoint -q /mnt/dmr || exit 1
+mkdir /mnt/dmr/pgdata /mnt/dmr/archives
+chown 1654:1654 /mnt/dmr/archives
+docker volume create --driver local --opt type=none --opt o=bind --opt device=/mnt/dmr/pgdata apier-dmr-bounded-pg
+docker volume create --driver local --opt type=none --opt o=bind --opt device=/mnt/dmr/archives apier-dmr-bounded-archive
+```
+
+Sæt `DMR_POSTGRES_VOLUME=apier-dmr-bounded-pg` og `DMR_ARCHIVE_VOLUME=apier-dmr-bounded-archive` i miljøet. Afprøv de nye volumes i en separat installation. Et nyt databasevolumen på den eksisterende instans ville også skifte dens aktive PGDATA. Workeren standser inden import, hvis filsystemernes fysiske loft ikke kan verificeres. Brug `--storage-status` før første indlæsning.
+
+```sh
+docker compose -f docker-compose.dmr-bounded.yml run --rm --no-deps opgaver-dmr-import --storage-status
+docker compose -f docker-compose.dmr-bounded.yml run --rm opgaver-dmr-import --mode full --once
+```
+
+En kørende worker har arkivlåsen. Til en separat prøve bruges et separat arkiv og en separat database. En arkiveret kildefil kan indlæses uden FTP med `--mode full --import-file /archive/ESStatistikListeModtag-YYYYMMDD-HHMMSS.zip`. Det målte maksimum fremgår af `peak_observed_bytes` i workerens `DMR_STORAGE`-log. Det er maksimum af stikprøver under kørslen. Filsystemets eller kvotens kapacitet er den øvre grænse mellem målingerne.
+
+`DMR_BUDGET_BYTES` kan sænke det fysiske loft. `DMR_DISK_RESERVE_GIB` er som standard 24 GiB til rollback og fortsat databasearbejde. Til en lille prøve kan `DMR_IMPORT_RESERVE_BYTES` og en lavere `DMR_IMPORT_STOP_BYTES` sættes i byte. Et budgetstop giver exitkode 75 ved engangskørsel. Workeren logger årsagen og forsøger senere igen i automatisk drift. Den sidst godkendte version betjener fortsat opslag.
 
 ## Endpoints
 

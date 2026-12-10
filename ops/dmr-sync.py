@@ -1,11 +1,12 @@
 """Fetch Motorstyrelsen's weekly archive and run the transactional .NET importer."""
 import argparse
 import ftplib
+import json
 import logging
 import os
 from pathlib import Path
 import re
-import shutil
+import signal
 import struct
 import subprocess
 import time
@@ -15,6 +16,8 @@ import zlib
 from contextlib import contextmanager
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit
+
+from dmr_storage import MAX_BYTES, StorageBudget, StorageLimit
 
 
 SOURCE_PAGE = "https://motorst.dk/erhverv/motorregistret-for-virksomheder/faa-adgang-til-motorregistret/andre-adgange"
@@ -64,7 +67,7 @@ def latest():
         return name, size
 
 
-def fetch_sample(name, directory, count):
+def fetch_sample(name, directory, count, budget):
     """Write complete source records under the original root, from a bounded FTP stream."""
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / name.replace(".zip", ".xml")
@@ -88,6 +91,7 @@ def fetch_sample(name, directory, count):
                 chunk = stream.read(65536)
                 if not chunk or inflater.eof:
                     raise ValueError("Udtrækket har færre poster end ønsket.")
+                budget.check("sample-download")
                 parser.feed(inflater.decompress(chunk))
                 for event, node in parser.read_events():
                     if event == "start":
@@ -116,11 +120,7 @@ def fetch_sample(name, directory, count):
     return target
 
 
-def free_bytes(directory):
-    return shutil.disk_usage(directory).free
-
-
-def fetch_archive(name, size, directory, reserve):
+def fetch_archive(name, size, directory, budget):
     target = directory / name
     if target.exists() and target.stat().st_size == size:
         return target
@@ -129,8 +129,7 @@ def fetch_archive(name, size, directory, reserve):
     if offset > size:
         partial.unlink()
         offset = 0
-    if free_bytes(directory) < size - offset + reserve:
-        raise RuntimeError("For lidt ledig disk til ZIP-download og diskreserve.")
+    budget.check("download", planned_bytes=size - offset, destination=directory)
     if offset < size:
         logging.info("Henter %s fra byte %d af %d", name, offset, size)
         with source() as ftp, partial.open("ab") as out:
@@ -138,11 +137,9 @@ def fetch_archive(name, size, directory, reserve):
             def save(block):
                 nonlocal checkpoint
                 out.write(block)
-                if out.tell() - checkpoint >= 256 * 1024**2:
+                if out.tell() - checkpoint >= 32 * 1024**2:
                     checkpoint = out.tell()
-                    logging.info("Download %s: %.1f %%", name, 100 * checkpoint / size)
-                    if free_bytes(directory) < reserve:
-                        raise RuntimeError("Downloaden holder pause for at bevare ledig disk.")
+                    budget.check("download", planned_bytes=max(0, size - checkpoint), destination=directory)
             ftp.retrbinary("RETR " + name, save, blocksize=262144, rest=offset or None)
     if partial.stat().st_size != size:
         raise IOError("ZIP-størrelse afviger fra kildens størrelse.")
@@ -150,47 +147,66 @@ def fetch_archive(name, size, directory, reserve):
     return target
 
 
-def run_import(path, reserve, sample_count=None):
+def run_import(path, budget, sample_count=None):
     args = ["dotnet", "/app/DmrImport.dll", str(path)]
     if sample_count:
         args.extend(["--sample", str(sample_count)])
-    if free_bytes(path.parent) < reserve:
-        raise RuntimeError("For lidt ledig disk til import.")
-    with subprocess.Popen(args) as process:
+    budget.check("import", force_log=True)
+    child_env = {**os.environ, "DMR_STORAGE_GUARD": "1", "DMR_ARCHIVE_DIR": str(budget.paths[0])}
+    with subprocess.Popen(args, env=child_env) as process:
         try:
             while process.poll() is None:
-                if free_bytes(path.parent) < reserve:
-                    raise RuntimeError("Importen stoppes for at bevare ledig disk.")
-                time.sleep(2)
+                budget.check("import")
+                try:
+                    process.wait(timeout=0.5)
+                except subprocess.TimeoutExpired:
+                    pass
             if process.returncode:
+                if process.returncode == 75:
+                    raise StorageLimit("Pladsgrænsen blev nået før publicering.")
                 raise subprocess.CalledProcessError(process.returncode, args)
         finally:
             if process.poll() is None:
                 process.terminate()
-                try:
-                    process.wait(timeout=15)
-                except subprocess.TimeoutExpired:
-                    process.kill()
+                deadline = time.monotonic() + 60
+                while process.poll() is None:
+                    budget.measure()
+                    if time.monotonic() >= deadline:
+                        process.kill()
+                        process.wait()
+                        break
+                    try:
+                        process.wait(timeout=0.5)
+                    except subprocess.TimeoutExpired:
+                        pass
+            logging.info("DMR_STORAGE_FINISH %s", json.dumps(budget.measure()))
 
 
 def sync(args):
     directory = args.directory
-    directory.mkdir(parents=True, exist_ok=True)
+    budget = args.budget
+    budget.check("preflight", force_log=True)
+    if args.import_file:
+        path = args.import_file.resolve(strict=True)
+        if not path.is_relative_to(directory.resolve()) or path.stat().st_dev != directory.stat().st_dev:
+            raise ValueError("--import-file skal ligge på det målte arkivvolumen.")
+        run_import(path, budget, args.sample_records if args.mode == "sample" else None)
+        return
     name, size = latest()
     logging.info("Seneste DMR-udtræk: %s (%d bytes)", name, size)
     sample_dir = directory / f"sample-{args.sample_records}"
-    if args.fetch_sample or args.mode == "sample" or not any(directory.glob("*.zip")):
+    if args.fetch_sample or args.mode == "sample":
         sample = sample_dir / name.replace(".zip", ".xml")
         if not sample.exists():
-            sample = fetch_sample(name, sample_dir, args.sample_records)
+            sample = fetch_sample(name, sample_dir, args.sample_records, budget)
         if args.fetch_sample:
             print(sample)
             return
-        run_import(sample, args.reserve, args.sample_records)
+        run_import(sample, budget, args.sample_records)
     if args.mode == "full":
-        archive = fetch_archive(name, size, directory, args.reserve)
+        archive = fetch_archive(name, size, directory, budget)
         try:
-            run_import(archive, args.reserve)
+            run_import(archive, budget)
         except subprocess.CalledProcessError as error:
             if error.returncode == 65:
                 # The importer's integrity check rejected this cached transfer.
@@ -207,20 +223,39 @@ def sync(args):
 
 
 def main():
+    def terminate(signum, _frame):
+        # Unwind run_import's finally block and let PostgreSQL roll back.
+        raise SystemExit(128 + signum)
+
+    signal.signal(signal.SIGTERM, terminate)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true")
-    parser.add_argument("--fetch-sample", action="store_true", help="Hent kun en XML-stikprøve.")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--fetch-sample", action="store_true", help="Hent kun en XML-stikprøve.")
+    action.add_argument("--import-file", type=Path, help="Importér én lokal kildefil fra arkivet med pladsvagt.")
+    action.add_argument("--storage-status", action="store_true", help="Kontrollér de fysiske lagergrænser uden import.")
     parser.add_argument("--directory", type=Path, default=Path(os.getenv("DMR_ARCHIVE_DIR", "/archive")))
     parser.add_argument("--mode", choices=("sample", "full"), default=os.getenv("DMR_IMPORT_MODE", "full"))
     parser.add_argument("--sample-records", type=int, default=int(os.getenv("DMR_SAMPLE_RECORDS", "5000")))
     args = parser.parse_args()
-    args.reserve = int(os.getenv("DMR_DISK_RESERVE_GIB", "24")) * 1024**3
+    limit = int(os.getenv("DMR_BUDGET_BYTES", str(MAX_BYTES)))
+    reserve = int(os.getenv("DMR_IMPORT_RESERVE_BYTES")
+                  or int(os.getenv("DMR_DISK_RESERVE_GIB", "24")) * 1024**3)
+    stop = os.getenv("DMR_IMPORT_STOP_BYTES")
     interval = int(os.getenv("DMR_POLL_HOURS", "12"))
-    if args.sample_records < 1 or args.reserve < 0 or interval < 1 or args.mode not in ("sample", "full"):
+    if args.sample_records < 1 or interval < 1 or args.mode not in ("sample", "full"):
         parser.error("Ugyldige importindstillinger.")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     # The importer also takes a database lock. This lock guards shared ZIP/partial files.
     args.directory.mkdir(parents=True, exist_ok=True)
+    args.budget = StorageBudget(args.directory, os.getenv("DMR_DB_STORAGE_PATH", "/budget/pgdata"),
+                                limit, reserve, int(stop) if stop else None)
+    if args.storage_status:
+        try:
+            args.budget.check("status", force_log=True)
+        except StorageLimit:
+            raise SystemExit(75)
+        return
     if os.name == "posix":
         import fcntl
         lock = (args.directory / ".sync.lock").open("a")
@@ -231,12 +266,17 @@ def main():
     while True:
         try:
             sync(args)
-            if args.once or args.fetch_sample:
+            if args.once or args.fetch_sample or args.import_file:
                 return
             time.sleep(interval * 3600)
+        except StorageLimit as error:
+            logging.error("%s", error)
+            if args.once or args.fetch_sample or args.import_file:
+                raise SystemExit(75)
+            time.sleep(900)
         except Exception:
             logging.exception("DMR-synkronisering mislykkedes")
-            if args.once or args.fetch_sample:
+            if args.once or args.fetch_sample or args.import_file:
                 raise SystemExit(1)
             time.sleep(900)
 

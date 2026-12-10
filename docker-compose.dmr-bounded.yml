@@ -1,0 +1,5 @@
+# Single entry point for Dokploy and Docker Compose.
+include:
+  - path:
+      - ./docker-compose.yml
+      - ./ops/dmr-external-volumes.yml

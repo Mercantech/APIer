@@ -24,7 +24,7 @@ internal sealed record CatalogCode(string? Id, string? Name)
 internal sealed record DmrVehicle(
     long Ordinal, string? VehicleId, CatalogCode Kind, CatalogCode Make, CatalogCode Model,
     CatalogCode Variant, string? Plate, string? Vin, int? ModelYear, string? Status,
-    string? StatusDate, string SourceXml)
+    DateTime? RegistrationTime, DateTime? VehicleStatusTime, byte[]? RegisteredFingerprint)
 {
     internal static readonly XNamespace Dmr = "http://skat.dk/dmr/2007/05/31/";
 
@@ -33,9 +33,12 @@ internal sealed record DmrVehicle(
         var basic = record.Element(Dmr + "KoeretoejOplysningGrundStruktur");
         var description = basic?.Element(Dmr + "KoeretoejBetegnelseStruktur");
         var year = Field(basic, "KoeretoejOplysningModelAar");
-        var date = Field(basic, "KoeretoejOplysningStatusDato");
-        var hasDate = DateTimeOffset.TryParse(date, CultureInfo.InvariantCulture,
-            DateTimeStyles.AssumeUniversal, out var statusTime);
+        var status = Field(record, "KoeretoejRegistreringStatus");
+        // Only competing registered observations need a content comparison.
+        // A digest fits in the ranking table without spilling the XML to disk.
+        var fingerprint = status == "Registreret"
+            ? SHA256.HashData(Encoding.UTF8.GetBytes(record.ToString(SaveOptions.DisableFormatting)))
+            : null;
 
         return new DmrVehicle(ordinal, Field(record, "KoeretoejIdent"),
             CatalogCode.Read(record, "KoeretoejArt"),
@@ -44,9 +47,17 @@ internal sealed record DmrVehicle(
             CatalogCode.Read(description?.Element(Dmr + "Variant"), "KoeretoejVariantType"),
             Field(record, "RegistreringNummerNummer"), Field(basic, "KoeretoejOplysningStelNummer"),
             int.TryParse(year, NumberStyles.Integer, CultureInfo.InvariantCulture, out var modelYear) ? modelYear : null,
-            Field(basic, "KoeretoejOplysningStatus"),
-            hasDate ? statusTime.UtcDateTime.ToString("O", CultureInfo.InvariantCulture) : null,
-            record.ToString(SaveOptions.DisableFormatting));
+            status, Timestamp(record, "KoeretoejRegistreringStatusDato"),
+            Timestamp(basic, "KoeretoejOplysningStatusDato"), fingerprint);
+    }
+
+    private static DateTime? Timestamp(XElement? element, string name)
+    {
+        var text = Field(element, name);
+        if (text is null) return null;
+        if (!DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var time))
+            throw new InvalidDataException($"Ugyldigt tidspunkt i feltet {name}.");
+        return time.UtcDateTime;
     }
 
     internal static string? Field(XElement? parent, string name)

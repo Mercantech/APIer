@@ -11,6 +11,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -
 RUN install -d -o app -g app /archive
 WORKDIR /app
 COPY --from=build /app/ ./
-COPY ops/dmr-sync.py ./
+COPY ops/dmr-sync.py ops/dmr_storage.py ./
 USER app
-ENTRYPOINT ["dotnet", "DmrImport.dll"]
+ENTRYPOINT ["python3", "/app/dmr-sync.py"]

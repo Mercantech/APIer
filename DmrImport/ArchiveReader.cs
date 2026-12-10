@@ -9,11 +9,12 @@ internal sealed class ArchiveIntegrityException(string message, Exception? inner
 
 internal static class ArchiveReader
 {
-    internal static IEnumerable<DmrVehicle> Read(Stream file, string fileName, int sampleLimit)
+    internal static IEnumerable<T> Read<T>(Stream file, string fileName, int sampleLimit,
+        Func<long, XElement, T> project, CancellationToken ct, Func<long, bool>? include = null)
     {
         if (fileName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
         {
-            foreach (var vehicle in ReadVehicles(file, sampleLimit))
+            foreach (var vehicle in ReadVehicles(file, sampleLimit, project, ct, include))
                 yield return vehicle;
             yield break;
         }
@@ -25,7 +26,7 @@ internal static class ArchiveReader
 
         using var data = OpenZipPart(entry.Open);
         using var verified = new CheckedStream(data);
-        using var records = ReadVehicles(verified, sampleLimit).GetEnumerator();
+        using var records = ReadVehicles(verified, sampleLimit, project, ct, include).GetEnumerator();
         while (true)
         {
             bool more;
@@ -58,7 +59,8 @@ internal static class ArchiveReader
         }
     }
 
-    private static IEnumerable<DmrVehicle> ReadVehicles(Stream input, int sampleLimit)
+    private static IEnumerable<T> ReadVehicles<T>(Stream input, int sampleLimit,
+        Func<long, XElement, T> project, CancellationToken ct, Func<long, bool>? include)
     {
         using var xml = XmlReader.Create(input, new XmlReaderSettings
         {
@@ -74,10 +76,14 @@ internal static class ArchiveReader
         long ordinal = 0;
         while (xml.MoveToContent() == XmlNodeType.Element)
         {
+            ct.ThrowIfCancellationRequested();
             if (!xml.IsStartElement("Statistik", ns))
                 throw new InvalidDataException("Uventet element i StatistikSamling.");
-            var element = (XElement)XNode.ReadFrom(xml);
-            yield return DmrVehicle.Read(++ordinal, element);
+            ordinal++;
+            if (include is null || include(ordinal))
+                yield return project(ordinal, (XElement)XNode.ReadFrom(xml));
+            else
+                xml.Skip();
             if (sampleLimit > 0 && ordinal == sampleLimit)
                 yield break;
         }

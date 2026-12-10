@@ -55,6 +55,11 @@ catch (ArchiveIntegrityException error)
     Console.Error.WriteLine(error.Message);
     return 65;
 }
+catch (StorageLimitException error)
+{
+    Console.Error.WriteLine(error.Message);
+    return 75;
+}
 catch (Exception error)
 {
     // Do not emit PostgreSQL detail fields or XML contents. Both can contain vehicle identifiers.
