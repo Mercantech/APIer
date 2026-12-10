@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Reflection;
-using System.Xml.Linq;
 using Npgsql;
 using NpgsqlTypes;
 
@@ -8,8 +7,8 @@ namespace DmrImport;
 
 internal static class DatasetImport
 {
-    private const int ProjectionVersion = 2;
-    private const int SchemaRevision = 4;
+    private const int ProjectionVersion = 3;
+    private const int SchemaRevision = 5;
     private sealed record Active(long Id, string Scope, DateTime SourceTime, long Count, long? Registered, long SampleLimit, int Version);
 
     internal static async Task Run(NpgsqlConnection db, Stream file, string fileName, DateTime sourceTime,
@@ -198,6 +197,7 @@ internal static class DatasetImport
         long count = 0;
         using var stage = db.BeginBinaryImport(
             "COPY dmr_stage(ordinal,vehicle_id,kind_id,kind_name,make_id,make_name,model_id,model_name,variant_id,variant_name,plate,vin,model_year,status,status_time,vehicle_status_time,fingerprint) FROM STDIN (FORMAT BINARY)");
+        stage.Timeout = TimeSpan.FromMinutes(5);
         foreach (var row in rows)
         {
             ct.ThrowIfCancellationRequested();
@@ -236,13 +236,16 @@ internal static class DatasetImport
         }
         var rows = ArchiveReader.Read(file, fileName, sampleLimit, (ordinal, element) =>
             (Ordinal: ordinal, VehicleId: DmrVehicle.Field(element, "KoeretoejIdent"),
-             Xml: element.ToString(SaveOptions.DisableFormatting)), ct, Include);
+             Xml: DmrVehicle.TechnicalXml(element)), ct, Include);
         // Completing each COPY bounds PostgreSQL's immediate FK trigger queue.
         long stored = 0;
         foreach (var batch in rows.Chunk(256))
         {
             using var raw = db.BeginBinaryImport(
                 "COPY dmr.raw_record(dataset_id,ordinal,vehicle_id,payload) FROM STDIN (FORMAT BINARY)");
+            // A checkpoint can delay the server's acknowledgement of this batch.
+            // The supervisor continues to enforce the disk budget while COPY waits.
+            raw.Timeout = TimeSpan.FromMinutes(5);
             foreach (var row in batch)
             {
                 ct.ThrowIfCancellationRequested();

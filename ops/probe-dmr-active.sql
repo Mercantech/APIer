@@ -3,7 +3,7 @@
 WITH active AS MATERIALIZED (
     SELECT d.id, d.source_time, d.scope, d.record_count, d.registered_count
     FROM dmr.active_dataset a JOIN dmr.dataset d ON d.id = a.dataset_id
-    WHERE a.singleton AND d.projection_version = 2
+    WHERE a.singleton AND d.projection_version IN (2,3)
 ), candidates AS MATERIALIZED (
     SELECT v.vehicle_id, v.source_ordinal,
            upper(regexp_replace(v.plate, '[[:space:]-]+', '', 'g')) AS plate_key,

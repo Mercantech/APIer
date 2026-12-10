@@ -63,8 +63,11 @@ catch (StorageLimitException error)
 catch (Exception error)
 {
     // Do not emit PostgreSQL detail fields or XML contents. Both can contain vehicle identifiers.
-    Console.Error.WriteLine(error is PostgresException pg
-        ? $"PostgreSQL {pg.SqlState}: {pg.MessageText}"
-        : error.Message);
+    Console.Error.WriteLine(error switch
+    {
+        PostgresException pg => $"PostgreSQL {pg.SqlState}: {pg.MessageText}",
+        NpgsqlException npgsql => $"PostgreSQL-forbindelse: {npgsql.Message} ({npgsql.GetBaseException().GetType().Name})",
+        _ => error.Message
+    });
     return 1;
 }

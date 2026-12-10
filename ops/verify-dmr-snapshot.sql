@@ -6,11 +6,11 @@ BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
 SET LOCAL statement_timeout = '90s';
 SET LOCAL lock_timeout = '3s';
 
-SELECT d.id, d.scope, d.source_time, d.record_count, d.registered_count,
+SELECT d.id, d.scope, d.source_time, d.record_count, d.registered_count, d.projection_version,
        EXISTS (SELECT FROM information_schema.columns WHERE table_schema='dmr'
                AND table_name='fuel' AND column_name='engine_ordinal') AS fuel_parent_available
 FROM dmr.dataset d JOIN dmr.active_dataset a ON a.dataset_id=d.id
-WHERE d.projection_version=2 AND d.record_count>0
+WHERE d.projection_version IN (2,3) AND d.record_count>0
 \gset snapshot_
 
 \if :{?expected_id}
@@ -21,7 +21,8 @@ DO $$ BEGIN RAISE EXCEPTION 'Unexpected active snapshot'; END $$;
 \endif
 \endif
 
-SELECT :snapshot_id AS dataset_id, :'snapshot_scope' AS scope, :'snapshot_source_time' AS source_time,
+SELECT :snapshot_id AS dataset_id, :snapshot_projection_version AS projection_version,
+       :'snapshot_scope' AS scope, :'snapshot_source_time' AS source_time,
        :snapshot_record_count::bigint AS source_records, :snapshot_registered_count::bigint AS registered,
        (SELECT count(*) FROM dmr.make WHERE dataset_id=:snapshot_id) AS makes,
        (SELECT count(*) FROM dmr.model WHERE dataset_id=:snapshot_id) AS models,

@@ -15,6 +15,14 @@ Under den første nationale import fik den oprindelige kontrolforespørgsel korr
 
 Den rettede [læseprøve](../ops/probe-dmr-active.sql) binder både nummerplade og stelnummer til det aktive datasæt og henter den enkelte XML-post via dens primærnøgle. Den læser køretøj, tekniske data og kildedato fra samme databasesnapshot. Under importen tog den kontrollerede forespørgsel 3,65 ms på den aktive stikprøve. Begge nøgleindeks og primærnøglen blev brugt, og de inaktive partitioner havde nul læsninger. De efterfølgende målinger anvender samme tidsgrænse på fem sekunder.
 
+### Registreringer med flere samtidige kilderækker
+
+Første gennemløb af hele novemberfilen gav 14.193.955 kilderækker og 5.143.148 registrerede køretøjer. Version 2 af sammenligningen markerede 339.201 af dem som tvetydige. Under den efterfølgende indlæsning af tekniske data blev PostgreSQL-forbindelsen afbrudt. Det højeste målte forbrug var 22.773.170.176 byte, og den aktive stikprøve blev bevaret.
+
+I de første 25.000 kilderækker markerede version 2 i alt 53 køretøjer som tvetydige. Deres 123 lige aktuelle observationer havde samme nummerplade, stelnummer og tekniske indhold. Leasingperioderne varierede, og i 52 tilfælde kom ens medlemmer af en samling i forskellig rækkefølge. Version 3 sammenligner udstyr, en motors drivmidler og tilladelser uafhængigt af medlemsrækkefølgen. Den bevarer antal og tilhørsforhold. Den gemte tekniske XML følger den valgte kilderækkes orden og udelader de to administrative leasingdatoer.
+
+Da den samme stikprøve blev genindlæst i PostgreSQL, blev alle 3.406 registrerede køretøjer entydige. Kataloget havde 191 mærker, 1.632 modeller og 4.774 varianter. I 64 intervaller over udtrækket blev 256 køretøjer sammenholdt med den tekniske XML. Alle plade- og stelnummeropslag stemte, herunder 22 stelnumre med en anden længde end 17. Kontrollen af 243 motorer og 248 drivmidler fandt ingen afvigelser.
+
 ## Versionsskift på Dokploy
 
 Den 10. december 2026 blev de første 25.000 rækker af hver af to rigtige ugefiler indlæst i den samme isolerede PostgreSQL 16-database. Importarkiv og database delte et testvolumen med et fysisk loft på 805.306.368 byte.

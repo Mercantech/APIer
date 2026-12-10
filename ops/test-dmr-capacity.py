@@ -48,13 +48,30 @@ def make_archive(path, rows):
         return ("<KoeretoejDrivmiddelSamlingStruktur><KoeretoejDrivmiddelSamling>" + items +
                 "</KoeretoejDrivmiddelSamling></KoeretoejDrivmiddelSamlingStruktur>")
 
-    def record(vehicle, plate, vin, status="Registreret", year=2020, day="02"):
-        first_fuels, second_fuels = (fuels("qa-a", "qa-b"), fuels("qa-c")) if vehicle == "QA-A" else ("", "")
+    def equipment(codes):
+        items = "".join(f"<KoeretoejUdstyrStruktur><KoeretoejUdstyrTypeStruktur>"
+                        f"<KoeretoejUdstyrTypeNummer>{code}</KoeretoejUdstyrTypeNummer>"
+                        "</KoeretoejUdstyrTypeStruktur></KoeretoejUdstyrStruktur>" for code in codes)
+        return ("<KoeretoejUdstyrSamlingStruktur><KoeretoejUdstyrSamling>" + items +
+                "</KoeretoejUdstyrSamling></KoeretoejUdstyrSamlingStruktur>") if items else ""
+
+    def permits(codes):
+        items = "".join(f"<Tilladelse><TilladelseStruktur><TilladelseTypeStruktur>"
+                        f"<TilladelseTypeNummer>{code}</TilladelseTypeNummer>"
+                        "</TilladelseTypeStruktur></TilladelseStruktur></Tilladelse>" for code in codes)
+        return f"<TilladelseSamling>{items}</TilladelseSamling>" if items else ""
+
+    def record(vehicle, plate, vin, status="Registreret", year=2020, day="02",
+               leasing="", nested="", power=50, engine_fuels=None, equipment_codes=(), permit_codes=()):
+        if engine_fuels is None:
+            engine_fuels = (("qa-a", "qa-b"), ("qa-c",)) if vehicle == "QA-A" else ((), ())
+        first_fuels, second_fuels = (fuels(*codes) if codes else "" for codes in engine_fuels)
         return f"""<Statistik><KoeretoejIdent>{vehicle}</KoeretoejIdent>
 <KoeretoejArtNummer>1</KoeretoejArtNummer><KoeretoejArtNavn>QA</KoeretoejArtNavn>
 <RegistreringNummerNummer>{plate}</RegistreringNummerNummer>
 <KoeretoejRegistreringStatus>{status}</KoeretoejRegistreringStatus>
 <KoeretoejRegistreringStatusDato>2026-01-{day}T08:00:00Z</KoeretoejRegistreringStatusDato>
+{leasing}
 <KoeretoejOplysningGrundStruktur>
 <KoeretoejOplysningStatus>Registreret</KoeretoejOplysningStatus>
 <KoeretoejOplysningStatusDato>2026-01-01T08:00:00Z</KoeretoejOplysningStatusDato>
@@ -62,9 +79,10 @@ def make_archive(path, rows):
 <KoeretoejOplysningStelNummer>{vin}</KoeretoejOplysningStelNummer>
 <KoeretoejBetegnelseStruktur><KoeretoejMaerkeTypeNummer>qa</KoeretoejMaerkeTypeNummer>
 <Model><KoeretoejModelTypeNummer>qa-model</KoeretoejModelTypeNummer></Model></KoeretoejBetegnelseStruktur>
-<KoeretoejMotorStruktur><KoeretoejMotorStoersteEffekt>50</KoeretoejMotorStoersteEffekt>{first_fuels}</KoeretoejMotorStruktur>
+<KoeretoejMotorStruktur><KoeretoejMotorStoersteEffekt>{power}</KoeretoejMotorStoersteEffekt>{first_fuels}</KoeretoejMotorStruktur>
 <KoeretoejMotorStruktur><KoeretoejMotorStoersteEffekt>42</KoeretoejMotorStoersteEffekt>{second_fuels}</KoeretoejMotorStruktur>
-</KoeretoejOplysningGrundStruktur></Statistik>""".encode()
+{nested}{equipment(equipment_codes)}
+</KoeretoejOplysningGrundStruktur>{permits(permit_codes)}</Statistik>""".encode()
 
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
         with archive.open("ESStatistikListeModtag.xml", "w") as xml:
@@ -77,6 +95,24 @@ def make_archive(path, rows):
             xml.write(record("QA-C", "QA-NEVER", "QA-INACTIVE", status="Afmeldt"))
             xml.write(record("QA-TIED", "QA-LEFT", "QA-FIRST"))
             xml.write(record("QA-TIED", "QA-RIGHT", "QA-SECOND"))
+            nested = "<QaTeknikGruppe><LeasingGyldigTil>nested-marker</LeasingGyldigTil></QaTeknikGruppe>"
+            xml.write(record("QA-LEASE", "QA-LEASE-PLATE", "QA-LEASE-VIN", nested=nested,
+                             leasing="<LeasingGyldigFra>2024-01-01</LeasingGyldigFra>"
+                                     "<LeasingGyldigTil>2025-01-01</LeasingGyldigTil>"))
+            xml.write(record("QA-LEASE", "QA-LEASE-PLATE", "QA-LEASE-VIN", nested=nested,
+                             leasing="<LeasingGyldigFra>2025-01-02</LeasingGyldigFra>"))
+            xml.write(record("QA-POWER", "QA-POWER-PLATE", "QA-POWER-VIN", power=50))
+            xml.write(record("QA-POWER", "QA-POWER-PLATE", "QA-POWER-VIN", power=60))
+            xml.write(record("QA-ORDER", "QA-ORDER-PLATE", "QA-ORDER-VIN",
+                             engine_fuels=(("A", "B"), ("C",)), equipment_codes=("X", "Y"),
+                             permit_codes=("P", "Q"), leasing="<LeasingGyldigFra>2024-02-01</LeasingGyldigFra>"))
+            xml.write(record("QA-ORDER", "QA-ORDER-PLATE", "QA-ORDER-VIN",
+                             engine_fuels=(("B", "A"), ("C",)), equipment_codes=("Y", "X"),
+                             permit_codes=("Q", "P"), leasing="<LeasingGyldigFra>2024-03-01</LeasingGyldigFra>"))
+            for engine_fuels in ((("A", "B"), ("C",)), (("A", "C"), ("B",))):
+                xml.write(record("QA-PARENT", "QA-PARENT-PLATE", "QA-PARENT-VIN", engine_fuels=engine_fuels))
+            for equipment_codes in (("X", "Y"), ("X", "Y", "Y")):
+                xml.write(record("QA-REPEAT", "QA-REPEAT-PLATE", "QA-REPEAT-VIN", equipment_codes=equipment_codes))
             for i in range(rows):
                 xml.write(record(f"QA-{i}", f"QA-TAG-{i}", f"QA-ID-{i}",
                                  status="Afmeldt" if i % 4 == 0 else "Registreret"))
@@ -90,7 +126,7 @@ PREPARE lookup(text,text) AS
 WITH active AS (
   SELECT d.id,d.source_name, to_char(d.source_time AT TIME ZONE 'UTC','YYYY-MM-DD')
          AS source_day FROM dmr.active_dataset a JOIN dmr.dataset d ON d.id=a.dataset_id
-  WHERE d.scope='full' AND d.projection_version=2
+  WHERE d.scope='full' AND d.projection_version IN (2,3)
 ), hits AS (
   SELECT v.dataset_id,v.source_ordinal,v.model_year,1 AS method FROM active a
   JOIN dmr.vehicle v ON v.dataset_id=a.id
@@ -121,6 +157,31 @@ JOIN dmr.fuel f ON f.dataset_id=v.dataset_id AND f.source_ordinal=v.source_ordin
 WHERE v.vehicle_id='QA-A' ORDER BY f.fuel_ordinal;
 """
 EXPECTED_FUELS = ["qa-a|1|1", "qa-b|2|1", "qa-c|3|2"]
+TECHNICAL_TIES = """
+WITH active AS (SELECT d.id FROM dmr.dataset d JOIN dmr.active_dataset a ON a.dataset_id=d.id
+                WHERE d.projection_version=3),
+     technical AS (SELECT v.vehicle_id,XMLPARSE(DOCUMENT r.payload) AS xml FROM active a
+                 JOIN dmr.vehicle v ON v.dataset_id=a.id AND v.vehicle_id IN ('QA-LEASE','QA-ORDER')
+                 JOIN dmr.raw_record r ON r.dataset_id=v.dataset_id AND r.ordinal=v.source_ordinal
+                 WHERE NOT v.ambiguous_latest),
+     ns AS (SELECT ARRAY[ARRAY['d','http://skat.dk/dmr/2007/05/31/']] AS dmr)
+SELECT (SELECT count(*) FROM technical, ns
+        WHERE vehicle_id='QA-LEASE' AND
+          NOT xpath_exists('/d:Statistik/d:LeasingGyldigFra | /d:Statistik/d:LeasingGyldigTil',xml,dmr)
+          AND xpath('/d:Statistik/d:KoeretoejOplysningGrundStruktur/d:QaTeknikGruppe/d:LeasingGyldigTil/text()',xml,dmr)::text[]
+              = ARRAY['nested-marker']
+          AND xpath('//d:KoeretoejMotorStruktur/d:KoeretoejMotorStoersteEffekt/text()',xml,dmr)::text[] = ARRAY['50','42']),
+       (SELECT count(*) FROM technical, ns WHERE vehicle_id='QA-ORDER'
+        AND xpath('//d:KoeretoejMotorStruktur[1]//d:DrivkraftTypeNummer/text()',xml,dmr)::text[] = ARRAY['B','A']
+        AND xpath('//d:KoeretoejMotorStruktur[2]//d:DrivkraftTypeNummer/text()',xml,dmr)::text[] = ARRAY['C']
+        AND xpath('//d:KoeretoejUdstyrTypeNummer/text()',xml,dmr)::text[] = ARRAY['Y','X']
+        AND xpath('//d:TilladelseTypeNummer/text()',xml,dmr)::text[] = ARRAY['Q','P']),
+       (SELECT count(*) FROM active a JOIN dmr.vehicle v ON v.dataset_id=a.id
+        WHERE v.vehicle_id IN ('QA-POWER','QA-PARENT','QA-REPEAT') AND v.ambiguous_latest
+          AND NOT EXISTS (SELECT FROM dmr.raw_record r WHERE r.dataset_id=v.dataset_id AND r.vehicle_id=v.vehicle_id)),
+       (SELECT count(*) FROM active a JOIN dmr.ambiguous_identifier i ON i.dataset_id=a.id
+        WHERE (i.kind,i.key) IN (('plate','QAPOWERPLATE'),('vin','QA-POWER-VIN')));
+"""
 
 
 def main():
@@ -240,6 +301,8 @@ def main():
             raise AssertionError("A failed its initial plate, short VIN, status or technical field checks")
         if sql(FUELS, reader=True).splitlines() != EXPECTED_FUELS:
             raise AssertionError("Fuel list lost its order or parent engine in A")
+        if sql(TECHNICAL_TIES, reader=True) != "1|1|3|2":
+            raise AssertionError("A failed technical field selection or conflicting engine checks")
 
         # Only the writer waits at this test-only barrier. This makes the
         # pressure failure deterministic at the final, expensive commit phase.
@@ -247,7 +310,7 @@ def main():
                $$ BEGIN PERFORM pg_sleep(180); RETURN NEW; END $$;
                CREATE TRIGGER qa_hold BEFORE INSERT ON dmr.active_dataset
                FOR EACH ROW EXECUTE FUNCTION public.qa_hold_publish();""")
-        stats = {"fixture_rows_a": args.rows+5, "fixture_rows_b": args.rows+6,
+        stats = {"fixture_rows_a": args.rows+15, "fixture_rows_b": args.rows+16,
                  "hard_filesystem_bytes": BUDGET, "first_import_peak_bytes": first_peak,
                  "baseline_bytes": used(), "aborted_attempts":[]}
         soft = stats["baseline_bytes"] + 128*MIB
@@ -300,6 +363,8 @@ with open('/capacity/archives/probe.pressure','wb') as f:
         wait_for(lambda: any(reply == EXPECTED_B for _, reply in samples), "B not visible to fresh client")
         if sql(FUELS, reader=True).splitlines() != EXPECTED_FUELS:
             raise AssertionError("Fuel list lost its order or parent engine in B")
+        if sql(TECHNICAL_TIES, reader=True) != "1|1|3|2":
+            raise AssertionError("B failed technical field selection or conflicting engine checks")
         stop.set()
         reader.join()
         if failed_probes:

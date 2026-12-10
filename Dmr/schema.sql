@@ -35,8 +35,8 @@ CREATE TABLE IF NOT EXISTS dmr.active_dataset (
     dataset_id bigint NOT NULL REFERENCES dmr.dataset
 );
 
--- In v2 only the selected registered observations are retained. The XML
--- preserves all fields, nesting, attributes and repeated technical groups.
+-- Since v2 only the selected registered observations are retained. In v3
+-- payload preserves the technical XML and excludes top-level lease dates.
 CREATE TABLE IF NOT EXISTS dmr.raw_record (
     dataset_id bigint NOT NULL REFERENCES dmr.dataset ON DELETE CASCADE,
     ordinal bigint NOT NULL,

@@ -53,9 +53,13 @@ docker compose logs -f opgaver-dmr-import
 
 Katalogtabellerne `dmr.kind`, `dmr.make`, `dmr.model`, `dmr.variant` og deres relationer dannes fra hele det indlæste udtræk. Manglende koder med kendt tekst får et deterministisk id med præfikset `text-`. Kataloget læser den version, som `dmr.active_dataset` peger på.
 
-Fra projektionsversion 2 læser importen kilden to gange. Første gennemløb sammenholder registreringsstatus og dato på tværs af observationer af samme køretøjs-ID. `dmr.vehicle` indeholder de registrerede køretøjer ved udtrækkets kildetid. Andet gennemløb gemmer hele den valgte XML-post for hvert entydigt køretøj i `dmr.raw_record`. Rækkenummeret forbinder køretøjet med den originale struktur, også når motorer, udstyr eller andre felter gentages.
+Fra projektionsversion 2 læser importen kilden to gange. Første gennemløb sammenholder registreringsstatus og dato på tværs af observationer af samme køretøjs-ID. `dmr.vehicle` indeholder de registrerede køretøjer ved udtrækkets kildetid. Andet gennemløb gemmer den valgte tekniske XML for hvert entydigt køretøj i `dmr.raw_record`. Kilderækkens nummer gør det muligt at genfinde posten i ZIP-filen.
 
-Nummerplader og stelnumre kan mangle eller gå igen. `dmr.ambiguous_identifier` bevarer alternative nøgler, når lige aktuelle observationer af et køretøj er i konflikt. `dmr.dataset` angiver antal registrerede, manglende identifikatorer og tvetydige nøgler for den indlæste version. En version 1 kan fortsat betjene kataloget, mens version 2 bygges.
+I projektionsversion 3 udelader importen de administrative felter `LeasingGyldigFra` og `LeasingGyldigTil` direkte under `Statistik`, både når den sammenligner lige aktuelle observationer, og når den gemmer teknisk XML. ZIP-filen bevarer begge felter.
+
+Når importen kontrollerer for modstridende observationer, sammenligner den udstyret i hver `KoeretoejUdstyrSamling`, drivmidlerne i hver motors `KoeretoejDrivmiddelSamling` og tilladelserne i hver `TilladelseSamling` uafhængigt af rækkefølgen af deres medlemmer. Antal, indhold, tilknytning til den enkelte motor og de øvrige elementers rækkefølge indgår fortsat i sammenligningen. Den gemte tekniske XML følger rækkefølgen i den valgte kilderække.
+
+Nummerplader og stelnumre kan mangle eller gå igen. `dmr.ambiguous_identifier` bevarer alternative nøgler, når lige aktuelle observationer af et køretøj er i konflikt. `dmr.dataset` angiver antal registrerede, manglende identifikatorer og tvetydige nøgler for den indlæste version. Under opgradering genindlæses en kildefil med den nye projektionsversion. Den tidligere godkendte version og dens egne optællinger forbliver aktive indtil versionsskiftet.
 
 Indlæsningen læser XML direkte fra ZIP, kontrollerer længde og CRC ved fuld import og gemmer arkivets SHA-256. Før en ny indlæsning frigøres pladsen fra det foregående inaktive datasæt. Den aktive version betjener opslag under importen. Efter et godkendt skift findes begge versioner indtil næste indlæsning. En identisk kilde springes over.
 
