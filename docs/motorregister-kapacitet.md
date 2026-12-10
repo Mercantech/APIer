@@ -11,6 +11,10 @@ Målingen bruger decimal GB, hvor 1 GB er 1.000.000.000 byte. Den fysiske lagerg
 
 Begge overførsler nåede FTP-serverens angivne filstørrelse, hvorefter kontrolforbindelsen udløb under venten på slutsvaret. Prøven genoptog de færdige filer uden ny download. Fra `2538b88` fortsætter workeren direkte til ZIP-valideringen ved denne afslutning. Ved en afbrudt dataoverførsel bevares den delvise fil til næste forsøg. Fem afgrænsede tests dækker normal overførsel, genoptagelse og fejl på begge forbindelser.
 
+Under den første nationale import fik den oprindelige kontrolforespørgsel korrekte svar ved 561 af 565 forsøg. Fire forespørgsler ramte PostgreSQLs tidsgrænse på fem sekunder. `EXPLAIN ANALYZE` viste, at forespørgslen gennemlæste tabellen med tekniske data for at finde en enkelt kilderække.
+
+Den rettede [læseprøve](../ops/probe-dmr-active.sql) binder både nummerplade og stelnummer til det aktive datasæt og henter den enkelte XML-post via dens primærnøgle. Den læser køretøj, tekniske data og kildedato fra samme databasesnapshot. Under importen tog den kontrollerede forespørgsel 3,65 ms på den aktive stikprøve. Begge nøgleindeks og primærnøglen blev brugt, og de inaktive partitioner havde nul læsninger. De efterfølgende målinger anvender samme tidsgrænse på fem sekunder.
+
 ## Versionsskift på Dokploy
 
 Den 10. december 2026 blev de første 25.000 rækker af hver af to rigtige ugefiler indlæst i den samme isolerede PostgreSQL 16-database. Importarkiv og database delte et testvolumen med et fysisk loft på 805.306.368 byte.
