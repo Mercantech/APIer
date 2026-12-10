@@ -75,7 +75,7 @@ På Dokploy-værtens delte ext4-filsystem gav Dockers lokale volumendriver fejle
 
 Compose afsætter som standard 129 GB til datavolumenerne. Den sidste GB i serverbudgettet er margin til Docker-logfiler og små driftsfiler uden for volumenerne. Både DMR-databasen og importworkeren roterer deres containerlog ved 10 MiB og beholder tre filer hver. Ved samtidige prøver skal også prøvecontainernes logfiler og eksisterende DMR-data tælles med.
 
-På den delte ext4-vært kan en administrator klargøre lageret uden en ny partition. Kør engangsscriptet på selve Linux-værten. Vælg en eksisterende, root-ejet mappe på persistent ext4/XFS, og angiv de GB, som alle eksisterende DMR-data højst må fylde, mens begge installationer lever. Eksemplet reserverer 100 decimal-GB til det nye lager, op til 29 GB til eksisterende data og 1 GB til logfiler og drift. Bekræft først dette maksimum for jeres eksisterende data.
+På den delte ext4-vært kan en administrator klargøre lageret uden en ny partition. Kør engangsscriptet på selve Linux-værten. Vælg en eksisterende, root-ejet mappe på persistent ext4/XFS, og angiv de GB, som alle eksisterende DMR-data højst må fylde, mens begge installationer lever. Eksemplet reserverer 100 decimal-GB til det nye lager, op til 29 GB til eksisterende data og 1 GB til logfiler, metadata og drift. Scriptet sammenholder reserven med det aktuelle forbrug i DMR-volumener med stackens Compose-labels. Medregn også eksterne backups, andre DMR-mapper og forventet vækst.
 
 ```sh
 sudo bash ops/provision-dmr-storage.sh --check /var/lib 100 29

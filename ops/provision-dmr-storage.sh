@@ -58,6 +58,20 @@ existing=$("${engine[@]}" volume ls --format '{{.Name}}')
 for volume in "$pg_volume" "$archive_volume"; do
     if grep -Fqx -- "$volume" <<<"$existing"; then fail "Docker volume already exists: $volume"; fi
 done
+observed_bytes=0
+for role in opgaver_dmr_pgdata opgaver_dmr_archives; do
+    names=$("${engine[@]}" volume ls --filter "label=com.docker.compose.volume=$role" --format '{{.Name}}')
+    while IFS= read -r volume; do
+        [[ -n $volume ]] || continue
+        # A local bind volume may be inactive. Inspect its actual source
+        # rather than du'ing Docker's then-empty volume mount point.
+        storage=$("${engine[@]}" volume inspect -f '{{if eq .Driver "local"}}{{if .Options}}{{if eq (index .Options "type") "none"}}{{index .Options "device"}}{{end}}{{else}}{{.Mountpoint}}{{end}}{{end}}' "$volume")
+        [[ $storage == /* && -d $storage ]] || fail "Could not measure the retained DMR volume: $volume"
+        size=$(du -sx -B1 -- "$storage")
+        observed_bytes=$((observed_bytes + ${size%%[[:space:]]*}))
+    done <<<"$names"
+done
+(( observed_bytes <= retained_gb * 1000000000 )) || fail "Existing Compose DMR data ($observed_bytes bytes) already exceed the stated reserve."
 printf 'New image: %s (%s bytes). Retained budget: %s GB. Host margin: 1 GB.\n' "$image" "$bytes" "$retained_gb"
 $check_only && exit 0
 
