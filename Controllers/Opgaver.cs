@@ -9,11 +9,13 @@ namespace OpgaverAPI.Controllers
     {
         private readonly ILogger<OpgaverController> _logger;
         private readonly IEndpointStatsService _stats;
+        private readonly CountryImageLinks _countryImages;
 
-        public OpgaverController(ILogger<OpgaverController> logger, IEndpointStatsService stats)
+        public OpgaverController(ILogger<OpgaverController> logger, IEndpointStatsService stats, CountryImageLinks countryImages)
         {
             _logger = logger;
             _stats = stats;
+            _countryImages = countryImages;
         }
 
         /// <summary>
@@ -73,7 +75,7 @@ namespace OpgaverAPI.Controllers
             LogCall("CountriesRAW");
             var filePath = Path.Combine(Directory.GetCurrentDirectory(), "JSON", "countries.json");
             var jsonData = System.IO.File.ReadAllText(filePath);
-            return Content(jsonData, "application/json");
+            return Content(_countryImages.RawForResponse(jsonData, Request), "application/json");
         }
 
         /// <summary>

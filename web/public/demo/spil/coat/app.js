@@ -1,3 +1,5 @@
+import { countryCoat } from "/ui/country-flags.js?v=2";
+
 (() => {
   document.getElementById("gameTitle").textContent = "Våbenskjold";
   const { escapeHtml, shuffle, pick, pickN, runChoiceQuiz } = window.SpilCommon;
@@ -9,7 +11,7 @@
       const pool = (await fetch("/api/Countries").then((r) => r.json()))
         .map((c) => ({
           name: c?.name?.common || "",
-          coat: c.coatOfArms?.png || c.coatOfArms?.svg || "",
+          coat: countryCoat(c),
           cca3: c.cca3 || "",
         }))
         .filter((c) => c.name && c.coat);

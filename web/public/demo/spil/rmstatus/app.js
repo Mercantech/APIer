@@ -19,7 +19,7 @@
       );
       return {
         prompt: `Hvad er status for <strong>${escapeHtml(c.name)}</strong>?`,
-        mediaHtml: '<img src="/ui/demo-images/character.webp" alt="" width="140" height="140" style="border-radius:12px" />',
+        mediaHtml: window.demoMedia.image(c.image, "/ui/demo-images/character.webp", { className: "rm-portrait", width: 140 }),
         options: shuffle([c.status, ...wrong]).map((s) => ({ id: s, label: escapeHtml(s) })),
         correctId: c.status,
         revealOk: `${c.name}: ${c.status}`,

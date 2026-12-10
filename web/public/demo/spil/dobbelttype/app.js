@@ -17,7 +17,7 @@
       const correct = dual ? "To typer" : "Én type";
       return {
         prompt: `Har <strong>${escapeHtml(p.name)}</strong> én eller to typer?`,
-        mediaHtml: '<img class="poke" src="/ui/demo-images/pokemon.webp" width="128" height="128" alt="" />',
+        mediaHtml: window.demoMedia.image([p.spriteUrl, p.artworkUrl], "/ui/demo-images/pokemon.webp", { className: "poke", width: 128 }),
         options: shuffle([
           { id: "Én type", label: "Én type" },
           { id: "To typer", label: "To typer" },

@@ -21,7 +21,7 @@
         options: shuffle(four).map((b) => ({
           id: b.name,
           label: `${escapeHtml(b.displayName || titleCase(b.name))}
-            <img src="${window.minecraftIllustration("blocks", b.name)}" alt="" width="28" height="28"
+            <img ${window.minecraftMedia.imageAttributes("blocks", b.name)} alt="" width="28" height="28"
               style="float:right;image-rendering:pixelated" />`,
         })),
         correctId: correct.name,

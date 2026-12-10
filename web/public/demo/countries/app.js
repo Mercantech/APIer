@@ -1,4 +1,4 @@
-import { countryFlag } from "/ui/country-flags.js?v=1";
+import { countryFlag } from "/ui/country-flags.js?v=2";
 
 (() => {
   const REGIONS = ["Europe", "Asia", "Africa", "Americas", "Oceania", "Antarctic"];

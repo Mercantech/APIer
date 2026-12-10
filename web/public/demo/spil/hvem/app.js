@@ -32,14 +32,24 @@
     stage.innerHTML = `
       <p class="spil-prompt">Hvem er den Pokémon?</p>
       <div class="spil-media">
-        <img class="poke silhuet" id="portrait" src="${escapeHtml(correct.spriteUrl)}"
-          alt="" width="128" height="128" />
+        ${window.demoMedia.image([correct.spriteUrl, correct.artworkUrl], "", { className: "poke silhuet", width: 128, lazy: false })}
       </div>
       <div class="spil-choices" id="choices"></div>
       <p class="spil-feedback" id="feedback"></p>
       <div class="spil-actions">
         <button type="button" class="btn primary sm" id="btnNext" hidden>Næste</button>
       </div>`;
+
+    const portrait = stage.querySelector(".poke");
+    const showDexClue = () => {
+      if (portrait) portrait.hidden = true;
+      stage.querySelector(".spil-prompt").textContent = `Hvilken Pokémon har national-dex-nummer #${correct.id}?`;
+    };
+    if (!portrait) {
+      showDexClue();
+    } else {
+      portrait.addEventListener("demoimageunavailable", showDexClue, { once: true });
+    }
 
     const choices = document.getElementById("choices");
     options.forEach((p) => {
@@ -59,9 +69,7 @@
     locked = true;
     const ok = chosen.id === correct.id;
     const feedback = document.getElementById("feedback");
-    const portrait = document.getElementById("portrait");
-    portrait.classList.remove("silhuet");
-    portrait.classList.add("revealed");
+    stage.querySelector(".poke")?.classList.replace("silhuet", "revealed");
 
     [...document.querySelectorAll(".spil-choice")].forEach((b, i) => {
       b.disabled = true;

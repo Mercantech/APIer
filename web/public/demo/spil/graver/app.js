@@ -15,7 +15,7 @@
       const correct = b.diggable ? "Ja" : "Nej";
       return {
         prompt: `Kan man grave <strong>${escapeHtml(b.displayName || titleCase(b.name))}</strong>?`,
-        mediaHtml: `<img class="mc" src="${window.minecraftIllustration("blocks", b.name)}" width="64" height="64" alt="" style="image-rendering:pixelated"/>`,
+        mediaHtml: `<img class="mc" ${window.minecraftMedia.imageAttributes("blocks", b.name)} width="64" height="64" alt="" style="image-rendering:pixelated"/>`,
         options: shuffle([
           { id: "Ja", label: "Ja" },
           { id: "Nej", label: "Nej" },

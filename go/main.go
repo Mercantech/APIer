@@ -24,6 +24,7 @@ func main() {
 
 	api := &api{db: pool}
 	stats := newGoStatsTracker(pool)
+	go refreshPokemonImages(ctx, os.Getenv("POKEMON_IMAGE_MANIFEST_URL"))
 
 	// Baggrunds-seed hvis tom (første start)
 	go func() {

@@ -19,7 +19,7 @@
       );
       return {
         prompt: `Hvilket gender har <strong>${escapeHtml(c.name)}</strong>?`,
-        mediaHtml: '<img src="/ui/demo-images/character.webp" alt="" width="140" height="140" style="border-radius:12px" />',
+        mediaHtml: window.demoMedia.image(c.image, "/ui/demo-images/character.webp", { className: "rm-portrait", width: 140 }),
         options: shuffle([c.gender, ...wrong]).map((g) => ({ id: g, label: escapeHtml(g) })),
         correctId: c.gender,
         revealOk: `${c.name}: ${c.gender}`,

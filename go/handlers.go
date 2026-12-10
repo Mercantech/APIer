@@ -298,7 +298,7 @@ ORDER BY id`, *chain)
 			return
 		}
 		chainList = append(chainList, map[string]any{
-			"id": pid, "name": name, "evolvesFromId": from, "spriteUrl": sprite, "types": types,
+			"id": pid, "name": name, "evolvesFromId": from, "spriteUrl": pokemonImageURL(pid, "sprites", sprite), "types": types,
 		})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{

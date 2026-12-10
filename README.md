@@ -158,9 +158,11 @@ En kørende worker har arkivlåsen. Til en separat prøve bruges et separat arki
 
 ## Billeder i demoerne
 
-Demoerne indlæser billeder fra samme origin. Små billedsamlinger som flagene ligger i `web/public/ui/` og følger webcontaineren. Kilde og licens følger den indcheckede samling. League of Legends bruger de gemte champion-portrætter i MinIO via `/assets/lol/champions/`. Synkroniseringen henter som standard kun manglende filer.
+API-billeder fra Pokémon, Rick and Morty, Countries og Minecraft spejles til den eksisterende MinIO-bucket og leveres under `/assets/` på samme origin som demoen. League of Legends bruger fortsat champion-portrætterne i samme bucket under `/assets/lol/champions/`.
 
-Brug en kilde, der tillader lokal hosting, når der tilføjes billeder. `web/public/demo/media.js` vælger en lokal billedsti og kan skifte til en lokal illustration, hvis filen mangler. Originale billedlinks kan fortsat findes i detaljevisningen, hvor brugeren selv åbner dem.
+Synkroniseringen starter automatisk, medmindre `S3_SYNC_DEMO_IMAGES_ON_STARTUP=false`. Den genbruger eksisterende objekter, gemmer en status pr. datakilde og venter efter en upstream-ratebegrænsning. `GET /api/Status/demo-images` viser antal gemte billeder, filer der mangler ved kilden og filer der afventer synkronisering.
+
+Lokale reserveillustrationer bruges, hvor datasættet ikke har et kildebillede. De oprindelige kilde-URL’er i de indlæste datasæt bruges ved senere synkroniseringer.
 
 ## Auth og API-nøgler
 

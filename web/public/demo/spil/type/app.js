@@ -25,7 +25,7 @@
       }));
       return {
         prompt: `Hvilken type har <strong>${escapeHtml(p.name)}</strong>?`,
-        mediaHtml: '<img class="poke" src="/ui/demo-images/pokemon.webp" alt="" width="128" height="128" />',
+        mediaHtml: window.demoMedia.image([p.spriteUrl, p.artworkUrl], "/ui/demo-images/pokemon.webp", { className: "poke", width: 128 }),
         options,
         correctId: correct,
         revealOk: `${p.name}: ${(p.types || []).join(", ")}`,

@@ -5,6 +5,7 @@ using MongoDB.Bson;
 using Microsoft.Extensions.Configuration;
 using OpgaverAPI.Context;
 using Microsoft.EntityFrameworkCore;
+using OpgaverAPI.Services;
 
 namespace OpgaverAPI.Controllers
 {
@@ -40,6 +41,13 @@ namespace OpgaverAPI.Controllers
         public IActionResult GetStatus()
         {
             return Ok(new { status = "Server is running", timestamp = DateTime.UtcNow });
+        }
+
+        [HttpGet("demo-images")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult GetDemoImages([FromServices] DemoImageAvailability availability)
+        {
+            return Ok(new { datasets = availability.GetProgress() });
         }
 
         /// <summary>
@@ -207,4 +215,4 @@ namespace OpgaverAPI.Controllers
             }
         }
     }
-} 
+}

@@ -13,12 +13,16 @@ namespace OpgaverAPI.Controllers
     {
         private readonly IMongoDatabase _database;
         private readonly IMongoCollection<Country> _countries;
+        private readonly CountryImageLinks _imageLinks;
 
-        public CountriesController(IMongoDatabase database)
+        public CountriesController(IMongoDatabase database, CountryImageLinks imageLinks)
         {
             _database = database;
             _countries = database.GetCollection<Country>(StorageBootstrap.CountriesCollection);
+            _imageLinks = imageLinks;
         }
+
+        private Country PublicImages(Country country) => _imageLinks.ForResponse(country, Request);
 
         /// <summary>
         /// Henter alle lande.
@@ -30,7 +34,7 @@ namespace OpgaverAPI.Controllers
             try
             {
                 var countries = await _countries.Find(_ => true).ToListAsync();
-                return Ok(countries);
+                return Ok(countries.Select(PublicImages).ToList());
             }
             catch (Exception ex)
             {
@@ -50,7 +54,7 @@ namespace OpgaverAPI.Controllers
 
             country.Id = null; // lad Mongo generere ObjectId
             await _countries.InsertOneAsync(country);
-            return CreatedAtAction(nameof(GetById), new { id = country.Id }, country);
+            return CreatedAtAction(nameof(GetById), new { id = country.Id }, PublicImages(country));
         }
 
         /// <summary>
@@ -88,7 +92,7 @@ namespace OpgaverAPI.Controllers
             var country = await _countries.Find(c => c.Id == id).FirstOrDefaultAsync();
             if (country == null)
                 return NotFound();
-            return Ok(country);
+            return Ok(PublicImages(country));
         }
 
         /// <summary>
@@ -107,7 +111,7 @@ namespace OpgaverAPI.Controllers
                 Console.WriteLine($"Found country: {country?.Name.Common ?? "Not found"}"); // Debug log
                 if (country == null)
                     return NotFound();
-                return Ok(country);
+                return Ok(PublicImages(country));
             }
             catch (Exception ex)
             {
@@ -126,7 +130,7 @@ namespace OpgaverAPI.Controllers
         {
             var filter = Builders<Country>.Filter.Eq(x => x.Region, region);
             var countries = await _countries.Find(filter).ToListAsync();
-            return Ok(countries);
+            return Ok(countries.Select(PublicImages).ToList());
         }
 
         /// <summary>
@@ -144,6 +148,7 @@ namespace OpgaverAPI.Controllers
                     .Include(x => x.Flags.Png)
                     .Include(x => x.Flags.Svg)
                     .Include(x => x.Flags.Alt)
+                    .Include(x => x.Cca2)
                     .Include(x => x.Cca3)
                     .Include(x => x.AltSpellings);
 
@@ -152,7 +157,7 @@ namespace OpgaverAPI.Controllers
                     .Project<SimplifiedCountry>(projection)
                     .ToListAsync();
 
-                return Ok(countries);
+                return Ok(countries.Select(country => _imageLinks.ForResponse(country, Request)).ToList());
             }
             catch (Exception ex)
             {
@@ -210,7 +215,7 @@ namespace OpgaverAPI.Controllers
 
                 var countries = await _countries.Find(filter).ToListAsync();
                 Console.WriteLine($"Found {countries.Count} countries"); // Debug log
-                return Ok(countries);
+                return Ok(countries.Select(PublicImages).ToList());
             }
             catch (Exception ex)
             {
@@ -251,7 +256,10 @@ namespace OpgaverAPI.Controllers
                 country.UnMember = updateDto.UnMember;
                 country.Capital = updateDto.Capital;
                 country.Maps = updateDto.Maps;
+                var previousFlags = country.Flags;
                 country.Flags = updateDto.Flags;
+                if (country.Flags is not null && previousFlags is not null)
+                    _imageLinks.RestoreFlagSources(country.Flags, previousFlags, country.Cca2, Request);
                 country.Landlocked = updateDto.Landlocked;
                 country.Borders = updateDto.Borders;
                 country.Area = updateDto.Area;
@@ -259,7 +267,7 @@ namespace OpgaverAPI.Controllers
                 var updateResult = await _countries.ReplaceOneAsync(filter, country);
 
                 Console.WriteLine($"Successfully updated country: {commonName}"); // Debug log
-                return Ok(country);
+                return Ok(PublicImages(country));
             }
             catch (Exception ex)
             {
@@ -307,7 +315,7 @@ namespace OpgaverAPI.Controllers
                 await _countries.ReplaceOneAsync(filter, country);
 
                 Console.WriteLine($"Successfully added {newIds.Count()} new Mapillary images to {commonName}"); // Debug log
-                return Ok(country);
+                return Ok(PublicImages(country));
             }
             catch (Exception ex)
             {
@@ -342,7 +350,7 @@ namespace OpgaverAPI.Controllers
                     return Ok("No countries with Mapillary images found.");
                 }
 
-                return Ok(countries);
+                return Ok(countries.Select(PublicImages).ToList());
             }
             catch (Exception ex)
             {
@@ -373,7 +381,7 @@ namespace OpgaverAPI.Controllers
                 var borderingCountriesFilter = Builders<Country>.Filter.In("cca3", country.Borders);
                 var borderingCountries = await _countries.Find(borderingCountriesFilter).ToListAsync();
 
-                return Ok(borderingCountries);
+                return Ok(borderingCountries.Select(PublicImages).ToList());
             }
             catch (Exception ex)
             {

@@ -1,4 +1,4 @@
-import { countryFlag } from "/ui/country-flags.js?v=1";
+import { countryFlag } from "/ui/country-flags.js?v=2";
 
 (() => {
   document.getElementById("gameTitle").textContent = "Officielt sprog";

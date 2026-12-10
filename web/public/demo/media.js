@@ -21,21 +21,23 @@
   }
 
   function image(source, fallback, { className = "", alt = "", width = 96, height = width, lazy = true } = {}) {
-    const reserve = localSource(fallback);
-    const src = localSource(source) || reserve;
+    const [src, ...alternatives] = new Set([source].flat().concat(fallback).map(localSource).filter(Boolean));
     if (!src) return "";
     return `<img class="${escapeHtml(className)}" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}"
       width="${Number(width)}" height="${Number(height)}" ${lazy ? 'loading="lazy"' : ""}
-      decoding="async" data-demo-fallback="${escapeHtml(reserve)}" />`;
+      decoding="async" data-demo-fallback="${escapeHtml(alternatives.join(" "))}" />`;
   }
 
   document.addEventListener("error", event => {
     const image = event.target;
-    if (!(image instanceof HTMLImageElement)) return;
-    const fallback = image.dataset.demoFallback;
-    if (fallback && image.getAttribute("src") !== fallback) {
-      image.setAttribute("src", fallback);
+    if (!(image instanceof HTMLImageElement) || image.dataset.demoFallback == null) return;
+    const [fallback, ...alternatives] = image.dataset.demoFallback.split(" ");
+    if (!fallback) {
+      image.dispatchEvent(new Event("demoimageunavailable"));
+      return;
     }
+    image.dataset.demoFallback = alternatives.join(" ");
+    image.src = fallback;
   }, true);
 
   window.demoMedia = { image };

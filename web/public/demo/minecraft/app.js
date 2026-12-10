@@ -43,7 +43,7 @@
 
   function imgTag(kind, name, cls) {
     const classAttr = cls ? ` class="${cls}"` : "";
-    return `<img${classAttr} src="${window.minecraftIllustration(kind, name)}" alt="" width="48" height="48" loading="lazy" decoding="async" />`;
+    return `<img${classAttr} ${window.minecraftMedia.imageAttributes(kind, name)} alt="" width="48" height="48" loading="lazy" decoding="async" />`;
   }
 
   function endpointFor(t, q) {

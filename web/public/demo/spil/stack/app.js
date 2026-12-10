@@ -15,7 +15,7 @@
       const sizes = shuffle([1, 16, 64]);
       return {
         prompt: `Hvad er max stack-size for <strong>${escapeHtml(item.displayName || titleCase(item.name))}</strong>?`,
-        mediaHtml: `<img class="mc" src="${window.minecraftIllustration("items", item.name)}" width="64" height="64" alt="" style="image-rendering:pixelated"/>`,
+        mediaHtml: `<img class="mc" ${window.minecraftMedia.imageAttributes("items", item.name)} width="64" height="64" alt="" style="image-rendering:pixelated"/>`,
         options: sizes.map((s) => ({ id: String(s), label: String(s) })),
         correctId: String(item.stackSize),
         revealOk: `${item.stackSize}`,

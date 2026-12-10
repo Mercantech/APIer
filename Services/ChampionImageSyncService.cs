@@ -214,7 +214,11 @@ namespace OpgaverAPI.Services
                     await Task.Delay(TimeSpan.FromSeconds(8), cancellationToken);
                     using var scope = _sp.CreateScope();
                     var svc = scope.ServiceProvider.GetRequiredService<ChampionImageSyncService>();
+                    var availability = scope.ServiceProvider.GetRequiredService<DemoImageAvailability>();
+                    availability.SetProgress(new("leagueoflegends", 0, 0, 0, 0, "syncing"));
                     var result = await svc.SyncMissingAsync(force: force, cancellationToken);
+                    availability.SetProgress(new("leagueoflegends", result.Checked,
+                        result.Uploaded + result.Skipped, 0, result.Failed, result.Failed > 0 ? "pending" : "complete"));
                     _log.LogInformation(
                         "Champion image sync: checked={Checked} uploaded={Uploaded} updated={Updated} skipped={Skipped} failed={Failed} version={Version}",
                         result.Checked,
@@ -226,6 +230,8 @@ namespace OpgaverAPI.Services
                 }
                 catch (Exception ex)
                 {
+                    _sp.GetRequiredService<DemoImageAvailability>()
+                        .SetProgress(new("leagueoflegends", 0, 0, 0, 0, "pending"));
                     _log.LogError(ex, "Champion image sync fejlede ved opstart");
                 }
             }, cancellationToken);

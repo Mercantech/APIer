@@ -20,11 +20,6 @@
       .replaceAll('"', "&quot;");
   }
 
-  function portraitLink(url) {
-    if (!/^https:\/\/rickandmortyapi\.com\/api\/character\/avatar\/\d+\.jpe?g$/i.test(url || "")) return "";
-    return `<p class="demo-meta-line"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Åbn karakterbilledet hos Rick and Morty API ↗</a></p>`;
-  }
-
   async function loadSummary() {
     const res = await fetch("/api/RickAndMorty");
     if (!res.ok) return;
@@ -170,7 +165,6 @@
               Location: ${escapeHtml(item.location?.name || "—")}
             </p>
             <p class="demo-meta-line">${(item.episode || []).length} episodes</p>
-            ${portraitLink(item.image)}
           </div>
         </div>
         <div class="call-box">

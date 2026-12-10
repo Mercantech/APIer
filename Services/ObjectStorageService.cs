@@ -1,6 +1,7 @@
 using Amazon.S3;
 using Amazon.S3.Model;
 using Microsoft.Extensions.Options;
+using System.Text.Json;
 
 namespace OpgaverAPI.Services
 {
@@ -63,7 +64,8 @@ namespace OpgaverAPI.Services
             string objectKey,
             Stream content,
             string contentType,
-            CancellationToken ct = default)
+            CancellationToken ct = default,
+            bool logUpload = true)
         {
             if (content.CanSeek)
                 content.Position = 0;
@@ -77,12 +79,15 @@ namespace OpgaverAPI.Services
                 AutoCloseStream = false,
             };
             var resp = await _s3.PutObjectAsync(req, ct);
-            _log.LogInformation(
-                "Uploaded s3://{Bucket}/{Key} etag={ETag} size={Size}",
-                _opt.Bucket,
-                req.Key,
-                resp.ETag,
-                content.CanSeek ? content.Length : -1);
+            if (logUpload)
+            {
+                _log.LogInformation(
+                    "Uploaded s3://{Bucket}/{Key} etag={ETag} size={Size}",
+                    _opt.Bucket,
+                    req.Key,
+                    resp.ETag,
+                    content.CanSeek ? content.Length : -1);
+            }
 
             // Verificér at objektet faktisk ligger i bucket (MinIO kan ellers “lyve”)
             var ok = await ExistsAsync(req.Key, ct);
@@ -100,6 +105,20 @@ namespace OpgaverAPI.Services
             catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
             {
                 return false;
+            }
+        }
+
+        internal async Task<T?> ReadJsonAsync<T>(
+            string objectKey, JsonSerializerOptions options, CancellationToken ct)
+        {
+            try
+            {
+                using var response = await _s3.GetObjectAsync(_opt.Bucket, objectKey, ct);
+                return await JsonSerializer.DeserializeAsync<T>(response.ResponseStream, options, ct);
+            }
+            catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                return default;
             }
         }
     }

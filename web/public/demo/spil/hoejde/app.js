@@ -17,7 +17,7 @@
         prompt: "Hvilken Pokémon er <strong>højest</strong>?",
         options: shuffle(four).map((p) => ({
           id: String(p.id),
-          label: escapeHtml(p.name),
+          label: `${window.demoMedia.image([p.spriteUrl, p.artworkUrl], "/ui/demo-images/pokemon.webp", { className: "spil-choice-image", width: 40 })}${escapeHtml(p.name)}`,
         })),
         correctId: String(correct.id),
         revealOk: `${correct.name}: ${correct.height / 10} m`,

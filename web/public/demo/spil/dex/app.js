@@ -17,7 +17,7 @@
       );
       return {
         prompt: `Hvilket national-dex-nummer har <strong>${escapeHtml(p.name)}</strong>?`,
-        mediaHtml: `<img class="poke" src="${escapeHtml(p.spriteUrl)}" width="128" height="128" alt=""/>`,
+        mediaHtml: window.demoMedia.image([p.spriteUrl, p.artworkUrl], "/ui/demo-images/pokemon.webp", { className: "poke", width: 128 }),
         options: shuffle([p.id, ...wrong]).map((id) => ({ id: String(id), label: `#${id}` })),
         correctId: String(p.id),
         revealOk: `#${p.id}`,

@@ -19,7 +19,7 @@
       );
       return {
         prompt: `Hvilken species er <strong>${escapeHtml(c.name)}</strong>?`,
-        mediaHtml: '<img src="/ui/demo-images/character.webp" alt="" width="140" height="140" style="border-radius:12px" />',
+        mediaHtml: window.demoMedia.image(c.image, "/ui/demo-images/character.webp", { className: "rm-portrait", width: 140 }),
         options: shuffle([c.species, ...wrong]).map((s) => ({ id: s, label: escapeHtml(s) })),
         correctId: c.species,
         revealOk: `${c.name}: ${c.species}`,

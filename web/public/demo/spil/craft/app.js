@@ -12,11 +12,11 @@
   let locked = false;
 
   function mcImg(name) {
-    return `<img class="mc" src="${window.minecraftIllustration("recipes", name)}" alt="" width="96" height="96" loading="lazy" />`;
+    return `<img class="mc" ${window.minecraftMedia.imageAttributes("recipes", name)} alt="" width="96" height="96" loading="lazy" />`;
   }
 
   function tinyImg(name) {
-    return `<img src="${window.minecraftIllustration("items", name)}" alt="" width="24" height="24" loading="lazy" />`;
+    return `<img ${window.minecraftMedia.imageAttributes("items", name)} alt="" width="24" height="24" loading="lazy" />`;
   }
 
   function flattenShape(inShape) {

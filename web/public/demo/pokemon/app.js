@@ -21,11 +21,6 @@
       .replaceAll('"', "&quot;");
   }
 
-  function artworkLink(url, label) {
-    if (!/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\//i.test(url || "")) return "";
-    return `<p class="demo-meta-line"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label} ↗</a></p>`;
-  }
-
   function statBar(label, value) {
     const pct = Math.min(100, Math.round((Number(value) || 0) / 255 * 100));
     return `<div class="stat-row">
@@ -104,7 +99,7 @@
       .map(
         (p, i) => `
       <article class="poke-card" aria-haspopup="dialog" tabindex="0" role="button" data-id="${p.id}" style="animation-delay:${Math.min(i, 20) * 25}ms">
-        ${image(p.artworkUrl || p.spriteUrl, categoryImage)}
+        ${image([p.artworkUrl, p.spriteUrl], categoryImage)}
         <h3>${escapeHtml(p.name)}</h3>
         <p class="id">#${p.id}${p.generation ? ` · Gen ${p.generation}` : ""}</p>
         <div class="poke-types">${(p.types || []).map((t) => `<span>${escapeHtml(t)}</span>`).join("")}</div>
@@ -143,7 +138,7 @@
     const evo = evoRes.ok ? await evoRes.json() : { chain: [] };
     const chain = evo.chain || [];
     const s = p.stats || {};
-    const art = p.artworkUrl || p.spriteUrl;
+    const art = [p.artworkUrl, p.spriteUrl];
     const abilities = [
       ...(p.abilities || []),
       ...(p.hiddenAbility ? [`${p.hiddenAbility} (hidden)`] : []),
@@ -161,7 +156,6 @@
             ${p.isLegendary ? " · Legendary" : ""}${p.isMythical ? " · Mythical" : ""}${p.isBaby ? " · Baby" : ""}
           </p>
           <p class="flavor">${escapeHtml(p.flavorText || "")}</p>
-          ${artworkLink(art, "Åbn Pokémon-billedet hos PokéAPI")}
         </div>
       </div>
 
@@ -186,7 +180,7 @@
             <li><strong>Capture</strong> ${p.captureRate ?? "—"} · <strong>Happiness</strong> ${p.baseHappiness ?? "—"}</li>
             <li><strong>Gender rate</strong> ${p.genderRate ?? "—"} · <strong>Hatch</strong> ${p.hatchCounter ?? "—"}</li>
           </ul>
-          ${artworkLink(p.shinySpriteUrl, "Åbn shiny-billedet hos PokéAPI")}
+          ${image(p.shinySpriteUrl, "", { className: "shiny-sprite", alt: `Shiny ${p.name}` })}
         </div>
       </div>
 
@@ -211,6 +205,9 @@
             .join("") || "<p class='demo-meta-line'>Ingen kæde</p>"
         }
       </div>`;
+
+    const shiny = detail.querySelector(".shiny-sprite");
+    shiny?.addEventListener("error", () => { shiny.hidden = true; }, { once: true });
 
     detail.querySelectorAll(".evo-step").forEach((btn) => {
       btn.addEventListener("click", () => showDetail(Number(btn.dataset.id)));

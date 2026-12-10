@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using OpgaverAPI.Attributes;
 using OpgaverAPI.Context;
 using OpgaverAPI.Models;
@@ -17,11 +18,13 @@ namespace OpgaverAPI.Controllers
     {
         private readonly AppDBContext _db;
         private readonly RickAndMortySeedService _seed;
+        private readonly string _publicAssetBase;
 
-        public RickAndMortyController(AppDBContext db, RickAndMortySeedService seed)
+        public RickAndMortyController(AppDBContext db, RickAndMortySeedService seed, IOptions<S3Options> storage)
         {
             _db = db;
             _seed = seed;
+            _publicAssetBase = storage.Value.PublicBasePath.TrimEnd('/');
         }
 
         /// <summary>
@@ -77,7 +80,7 @@ namespace OpgaverAPI.Controllers
             if (limit > 1000) limit = 1000;
             if (offset < 0) offset = 0;
 
-            var query = _db.RickAndMortyCharacters.AsQueryable();
+            var query = _db.RickAndMortyCharacters.AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(name))
                 query = query.Where(c => c.Name.ToLower().Contains(name.ToLower()));
@@ -104,6 +107,7 @@ namespace OpgaverAPI.Controllers
                 .Take(limit)
                 .ToListAsync();
 
+            list.ForEach(SetPublicImage);
             return list;
         }
 
@@ -114,9 +118,11 @@ namespace OpgaverAPI.Controllers
         public async Task<ActionResult<RmCharacter>> GetCharacter(int id)
         {
             var character = await _db.RickAndMortyCharacters
+                .AsNoTracking()
                 .FirstOrDefaultAsync(c => c.ApiId == id);
             if (character == null)
                 return NotFound();
+            SetPublicImage(character);
             return character;
         }
 
@@ -127,11 +133,13 @@ namespace OpgaverAPI.Controllers
         public async Task<ActionResult<IEnumerable<RmCharacter>>> GetCharactersByStatus(string status)
         {
             var list = await _db.RickAndMortyCharacters
+                .AsNoTracking()
                 .Where(c => c.Status.ToLower() == status.ToLower())
                 .OrderBy(c => c.ApiId)
                 .ToListAsync();
             if (list.Count == 0)
                 return NotFound($"Ingen characters med status '{status}'");
+            list.ForEach(SetPublicImage);
             return list;
         }
 
@@ -142,12 +150,20 @@ namespace OpgaverAPI.Controllers
         public async Task<ActionResult<IEnumerable<RmCharacter>>> GetCharactersBySpecies(string species)
         {
             var list = await _db.RickAndMortyCharacters
+                .AsNoTracking()
                 .Where(c => c.Species.ToLower().Contains(species.ToLower()))
                 .OrderBy(c => c.ApiId)
                 .ToListAsync();
             if (list.Count == 0)
                 return NotFound($"Ingen characters med species '{species}'");
+            list.ForEach(SetPublicImage);
             return list;
+        }
+
+        private void SetPublicImage(RmCharacter character)
+        {
+            if (!string.IsNullOrEmpty(character.Image))
+                character.Image = $"{_publicAssetBase}/rickandmorty/{character.ApiId}.jpeg";
         }
 
         /// <summary>

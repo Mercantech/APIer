@@ -166,6 +166,18 @@ namespace OpgaverAPI
             builder.Services.AddHttpClient(StarWarsSeedService.HttpClientName, ConfigureSeedClient);
             builder.Services.AddHttpClient(TerrariaSeedService.HttpClientName, ConfigureSeedClient);
             builder.Services.AddHostedService<OpgaverAPI.Services.ChampionImageSyncHostedService>();
+            builder.Services.AddSingleton<DemoImageAvailability>();
+            builder.Services.AddSingleton<CountryImageLinks>();
+            builder.Services.AddHostedService<DemoImageMirrorHostedService>();
+            builder.Services.AddHttpClient(DemoImageMirrorHostedService.HttpClientName, client =>
+            {
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("OpgaverAPI-ImageMirror/1.0 (+https://api-opgaver.mercantec.tech)");
+                client.Timeout = TimeSpan.FromMinutes(12);
+            }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                AllowAutoRedirect = false,
+                MaxConnectionsPerServer = 8,
+            });
 
             builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>

@@ -225,6 +225,10 @@ namespace OpgaverAPI.Models
         [BsonElement("name")]
         public SimplifiedName Name { get; set; }
 
+        [BsonElement("cca2")]
+        [Newtonsoft.Json.JsonIgnore]
+        public string? Cca2 { get; set; }
+
         [BsonElement("flags")]
         public Flags Flags { get; set; }
 

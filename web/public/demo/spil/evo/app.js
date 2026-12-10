@@ -62,7 +62,7 @@
     stage.innerHTML = `
       <p class="spil-prompt">Hvad udvikler <strong>${escapeHtml(from.name)}</strong> sig til?</p>
       <div class="spil-media">
-        <img class="poke" src="/ui/demo-images/pokemon.webp" alt="" width="128" height="128" />
+        ${window.demoMedia.image(from.spriteUrl, "/ui/demo-images/pokemon.webp", { className: "poke", width: 128 })}
       </div>
       <div class="spil-choices" id="choices"></div>
       <p class="spil-feedback" id="feedback"></p>
@@ -75,7 +75,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "spil-choice";
-      btn.textContent = p.name;
+      btn.innerHTML = `${window.demoMedia.image([p.spriteUrl, p.artworkUrl], "/ui/demo-images/pokemon.webp", { className: "spil-choice-image", width: 40 })}${escapeHtml(p.name)}`;
       btn.addEventListener("click", () => {
         if (locked) return;
         locked = true;

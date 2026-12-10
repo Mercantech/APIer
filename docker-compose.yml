@@ -48,6 +48,8 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-opgaver}:${POSTGRES_PASSWORD}@opgaver-db:5432/${POSTGRES_DB:-opgaver}?sslmode=disable
       SEED_API_KEY: ${SEED_API_KEY:?SEED_API_KEY required}
       MINECRAFT_VERSION: ${MINECRAFT_VERSION:-1.20.4}
+      S3_PUBLIC_BASE_PATH: ${S3_PUBLIC_BASE_PATH:-/assets}
+      POKEMON_IMAGE_MANIFEST_URL: http://opgaver-minio:9000/${S3_BUCKET:-apier-assets}/_mirror/pokemon.json
 
   opgaver-db:
     image: postgres:16-alpine
@@ -128,6 +130,7 @@ services:
       S3__Bucket: ${S3_BUCKET:-apier-assets}
       S3__PublicBasePath: ${S3_PUBLIC_BASE_PATH:-/assets}
       S3__SyncChampionsOnStartup: ${S3_SYNC_CHAMPIONS_ON_STARTUP:-true}
+      S3__SyncDemoImagesOnStartup: ${S3_SYNC_DEMO_IMAGES_ON_STARTUP:-true}
       S3__ForceSyncOnStartup: ${S3_FORCE_SYNC_ON_STARTUP:-false}
       S3__InsecureDdragon: ${S3_INSECURE_DDRAGON:-true}
     volumes:
