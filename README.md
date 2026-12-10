@@ -65,6 +65,8 @@ Filen fra 6. december 2026 fyldte 7,15 GB som ZIP og 130,52 GB som XML. En ny fu
 
 #### Fysisk pladsbudget og måling
 
+[Målerapport for import og samtidige opslag](docs/motorregister-kapacitet.md). Kør den interne læseprøve mod en godkendt version med `psql -X -f ops/verify-dmr-snapshot.sql`. Den sammenholder indeksopslag med kildedata og udskriver kun optællinger.
+
 Brug et afgrænset, persistent Linux-filsystem til arkiv og PGDATA. Budgettet er højst **130.000.000.000 byte** inklusive indekser, WAL, midlertidige arbejdsfiler, delvise ZIP-filer og lokale DMR-backups. Opbevar også backups inden for samme fysiske budget. Hvis en eksisterende installation og en separat prøve deler de 130 GB, skal prøvevolumenets kapacitet reduceres med installationens pladsbehov. SQL-tabellernes størrelser alene opgør ikke det samlede fysiske forbrug.
 
 `docker-compose.yml` bruger fortsat stackens eksisterende navngivne volumener. Til klargjort, persistent lager kan Dokploy bruge Compose-filen `./docker-compose.dmr-bounded.yml`. Den kræver to eksisterende Docker-volumener. Compose afviser et manglende navn eller volumen. Filerne kan fysisk ligge på samme afgrænsede blokdevice med hver sin mappe.
@@ -73,7 +75,14 @@ På Dokploy-værtens delte ext4-filsystem gav Dockers lokale volumendriver fejle
 
 Compose afsætter som standard 129 GB til datavolumenerne. Den sidste GB i serverbudgettet er margin til Docker-logfiler og små driftsfiler uden for volumenerne. Både DMR-databasen og importworkeren roterer deres containerlog ved 10 MiB og beholder tre filer hver. Ved samtidige prøver skal også prøvecontainernes logfiler og eksisterende DMR-data tælles med.
 
-På en **ny** installation, hvor en dedikeret, størrelsesbegrænset partition allerede er monteret på `/mnt/dmr`, kan lageret tilsluttes således på Docker-værten. Brug nye navne og tomme mapper til prøven. En almindelig mappe på den store værtsdisk giver ikke en kvote.
+På den delte ext4-vært kan en administrator klargøre lageret uden en ny partition. Kør engangsscriptet på selve Linux-værten. Vælg en eksisterende, root-ejet mappe på persistent ext4/XFS, og angiv de GB, som alle eksisterende DMR-data højst må fylde, mens begge installationer lever. Eksemplet reserverer 100 decimal-GB til det nye lager, op til 29 GB til eksisterende data og 1 GB til logfiler og drift. Bekræft først dette maksimum for jeres eksisterende data.
+
+```sh
+sudo bash ops/provision-dmr-storage.sh --check /var/lib 100 29
+sudo bash ops/provision-dmr-storage.sh /var/lib 100 29
+```
+
+Scriptet allokerer imagefilen fysisk, opretter et ext4-filsystem og aktiverer en systemd-mount ved boot. PostgreSQL- og arkivmapperne findes kun inde i mountet, så Docker ikke kan starte disse bind-volumener på rodfilsystemet ved en mountfejl. Eksisterende filer, volumennavne eller mountpunkter afbryder klargøringen. Sæt de tre udskrevne miljøvariabler i Dokploy, og brug den afgrænsede Compose-fil. En anden mulighed på en **ny** installation er at anvende en allerede klargjort, begrænset partition på `/mnt/dmr`:
 
 ```sh
 mountpoint -q /mnt/dmr || exit 1
