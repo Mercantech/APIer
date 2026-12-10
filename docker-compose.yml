@@ -45,6 +45,9 @@ services:
 
   opgaver-db:
     image: postgres:16-alpine
+    networks:
+      default:
+        aliases: [apier-private-postgres]
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-opgaver}
@@ -60,6 +63,9 @@ services:
 
   opgaver-mongo:
     image: mongo:7
+    networks:
+      default:
+        aliases: [apier-private-mongo]
     restart: unless-stopped
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-opgaver}
