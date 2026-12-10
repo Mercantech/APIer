@@ -1,4 +1,4 @@
-FROM alpine:3.23
+FROM mirror.gcr.io/library/alpine:3.23
 ARG TARGETARCH
 ARG MINIO_RELEASE=RELEASE.2025-09-07T16-13-09Z
 RUN set -eu; \
