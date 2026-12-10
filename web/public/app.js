@@ -18,45 +18,42 @@
     docs: "Docs",
   };
 
-  /** @type {Map<string, {calls:number, lastCalledAt?:string, path:string}>} */
-  let callStatsByKey = new Map();
-  /** @type {Map<string, {calls:number, lastCalledAt?:string, path:string}>} */
-  let callStatsBySignature = new Map();
+  const statRoutes = catalog.endpoints.map(ep => ({
+    ep,
+    path: normalizePath(ep.statsPath || ep.path),
+  }));
+  const statEndpoints = new Map(statRoutes.map(({ ep, path }) => [statsKey(ep.method, path), ep]));
+  const parameterRoutes = statRoutes.filter(({ path }) => path.includes("{")).map(({ ep, path }) => ({
+    ep,
+    segments: path.split("/"),
+  }));
+  let callStats = null;
+  let statsUnavailable = false;
+  let statsRequest = 0;
+  let goStatsRefreshTimer;
 
   function statsKey(method, path) {
-    return `${String(method || "GET").toUpperCase()} ${normalizePath(path)}`;
+    return `${method} ${path}`;
   }
 
   function normalizePath(path) {
     let p = String(path || "").trim() || "/";
     if (!p.startsWith("/")) p = `/${p}`;
     if (p.length > 1) p = p.replace(/\/$/, "");
-    return p;
+    return p.toLowerCase();
   }
 
-  /** /go/pokemon/25 og /go/pokemon/{id:int} → /go/pokemon/{p} */
-  function pathSignature(path) {
-    return normalizePath(path)
-      .split("/")
-      .map((seg) => {
-        if (!seg) return "";
-        if (seg.startsWith("{")) return "{p}";
-        if (/^\d+$/.test(seg)) return "{p}";
-        if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(seg))
-          return "{p}";
-        return seg.toLowerCase();
-      })
-      .join("/");
-  }
+  function endpointForStat(method, path) {
+    const exact = statEndpoints.get(statsKey(method, path));
+    if (exact) return exact;
 
-  function lookupStat(ep) {
-    const method = String(ep.method || "GET").toUpperCase();
-    const path = normalizePath(ep.path);
-    const direct = callStatsByKey.get(statsKey(method, path));
-    if (direct) return direct;
-    const sig = callStatsBySignature.get(`${method} ${pathSignature(path)}`);
-    if (sig) return sig;
-    return { calls: 0, lastCalledAt: null, path };
+    // .NET records route templates. Go also records concrete names and slugs.
+    const segments = path.split("/");
+    return parameterRoutes.find(({ ep, segments: route }) =>
+      ep.method === method && route.length === segments.length &&
+      route.every((part, i) => part.startsWith("{")
+        ? Boolean(segments[i]) && (ep.backend === "go" || segments[i].startsWith("{"))
+        : part === segments[i]))?.ep;
   }
 
   function formatLastCalled(iso) {
@@ -76,30 +73,28 @@
   }
 
   async function loadCallStats() {
+    const request = ++statsRequest;
     try {
-      const res = await fetch("/Opgaver/Stats");
-      if (!res.ok) return;
+      const res = await fetch("/Opgaver/Stats", { cache: "no-store", signal: AbortSignal.timeout(10000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      callStatsByKey = new Map();
-      callStatsBySignature = new Map();
-      for (const row of data.endpoints || []) {
-        const method = String(row.method || "GET").toUpperCase();
-        const path = normalizePath(row.path);
-        const entry = {
-          calls: Number(row.calls) || 0,
-          lastCalledAt: row.lastCalledAt || null,
-          path,
-        };
-        callStatsByKey.set(statsKey(method, path), entry);
-        const sigKey = `${method} ${pathSignature(path)}`;
-        const prev = callStatsBySignature.get(sigKey);
-        if (!prev || entry.calls >= prev.calls) {
-          callStatsBySignature.set(sigKey, entry);
-        }
+      if (request !== statsRequest) return;
+      if (!Array.isArray(data.endpoints)) throw new Error("Statistik mangler endpoints");
+      const totals = new Map();
+      for (const row of data.endpoints) {
+        const ep = endpointForStat(row.method, normalizePath(row.path));
+        if (!ep) continue;
+        const entry = totals.get(ep) || { calls: 0, lastCalledAt: "" };
+        entry.calls += Number(row.calls) || 0;
+        if (row.lastCalledAt > entry.lastCalledAt) entry.lastCalledAt = row.lastCalledAt;
+        totals.set(ep, entry);
       }
+      callStats = totals;
     } catch {
-      /* stats er nice-to-have */
+      if (request !== statsRequest) return;
+      statsUnavailable = true;
     }
+    refreshStatsView();
   }
 
   function escapeHtml(value) {
@@ -603,14 +598,22 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
     setTimeout(() => { button.textContent = original; }, 1600);
   }
 
-  function statsText(ep) {
-    const entry = lookupStat(ep);
-    const last = formatLastCalled(entry.lastCalledAt);
-    return `${entry.calls.toLocaleString("da-DK")} kald${last ? ` · senest ${last}` : ""}`;
+  function statsText(ep, includeLastCalled = false) {
+    if (ep.trackCalls === false) return "Måles ikke";
+    if (!callStats) return statsUnavailable ? "Ingen kaldstal" : "Henter kaldstal…";
+    const entry = callStats.get(ep);
+    const last = includeLastCalled ? formatLastCalled(entry?.lastCalledAt) : "";
+    return `${(entry?.calls ?? 0).toLocaleString("da-DK")} kald${last ? ` · senest ${last}` : ""}`;
   }
 
   function refreshStatsView() {
-    if (demoBody) demoBody.querySelector("[data-demo-calls]").textContent = statsText(requestState.ep);
+    listEl.querySelectorAll(".endpoint-summary").forEach(button => {
+      const ep = catalog.endpoints[Number(button.dataset.index)];
+      button.querySelector(".cat-call-count").textContent = statsText(ep);
+    });
+    if (demoBody) {
+      demoBody.querySelector("[data-demo-calls]").textContent = statsText(requestState.ep, true);
+    }
   }
 
   function openDemo(ep, card) {
@@ -629,7 +632,7 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
     demoBody.innerHTML = `
       <p class="cat-description">${escapeHtml(ep.summary)}</p>
       <p class="cat-storage">${escapeHtml(backendById[ep.backend]?.language || ep.backend)} · ${escapeHtml(sourceLabel[ep.source.type] || ep.source.type)} · ${escapeHtml(ep.source.detail)}
-        <span data-demo-calls></span></p>
+        <span data-demo-calls>${statsText(ep, true)}</span></p>
       ${needsAuth ? '<div id="demoAccess"></div>' : ""}
       <form class="cat-request">
         ${names.length ? `<div class="cat-params">${names.map(name => `
@@ -676,7 +679,6 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
       paintCode();
     }));
     updateRequest();
-    refreshStatsView();
   }
 
   function closeDemo() {
@@ -733,7 +735,13 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
       status.classList.toggle("cat-error", !response.ok);
       status.textContent = `HTTP ${response.status} · ${duration} ms · ${contentType}${truncated ? " · Viser et uddrag" : ""}`;
       demoBody.querySelector("#demoResult").hidden = false;
-      loadCallStats().then(refreshStatsView);
+      if (ep.backend === "go") {
+        // Go flushes new calls to Postgres at five-second intervals.
+        clearTimeout(goStatsRefreshTimer);
+        goStatsRefreshTimer = setTimeout(loadCallStats, 6000);
+      } else {
+        loadCallStats();
+      }
     } catch (error) {
       if (signal.aborted) return;
       status.classList.add("cat-error");
@@ -855,7 +863,10 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
       <button type="button" class="endpoint-summary" data-index="${index}" aria-controls="endpoint-detail-${index}" aria-expanded="false">
         <span class="cat-method">${escapeHtml(ep.method)}</span>
         <span class="cat-endpoint-name"><strong>${escapeHtml(ep.title)}</strong><code>${escapeHtml(ep.path)}</code></span>
-        ${ep.auth ? `<span class="cat-access">${ep.auth === "apiKey" ? "API-nøgle" : "Login"}</span>` : ""}
+        <span class="cat-endpoint-meta">
+          ${ep.auth ? `<span class="cat-access">${ep.auth === "apiKey" ? "API-nøgle" : "Login"}</span>` : ""}
+          <span class="cat-call-count">${statsText(ep)}</span>
+        </span>
         <span class="cat-expand" aria-hidden="true"></span>
       </button>
       <div class="endpoint-detail" id="endpoint-detail-${index}" hidden></div></article>`;
@@ -894,5 +905,5 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
   if (backendsEl) renderBackends();
   renderCatalogShell();
   renderGroups();
-  loadCallStats().then(refreshStatsView);
+  loadCallStats();
 })();

@@ -174,6 +174,7 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/Opgaver/Stats",
+      trackCalls: false,
       title: "API-kaldestatistik (alle kategorier)",
       summary: "Hybrid memory+Postgres. Tracker Opgaver, Countries, Pokémon, Minecraft, LoL, R&M, Star Wars, Terraria og platform.",
       source: { type: "postgres", detail: "EndpointCallStats — grupperet i categories[]" },
@@ -329,6 +330,7 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/RickAndMorty/characters/1",
+      statsPath: "/api/RickAndMorty/characters/{id}",
       title: "RM character #1",
       summary: "Rick Sanchez — fuld profil med origin, location og episode-URL'er.",
       source: { type: "postgres", detail: "RickAndMortyCharacters" },
@@ -338,6 +340,7 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/RickAndMorty/characters/status/Alive",
+      statsPath: "/api/RickAndMorty/characters/status/{status}",
       title: "RM characters efter status",
       summary: "Filtrér Alive, Dead eller unknown.",
       source: { type: "postgres", detail: "RickAndMortyCharacters.Status" },
@@ -347,6 +350,7 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/api/RickAndMorty/characters/species/Human",
+      statsPath: "/api/RickAndMorty/characters/species/{species}",
       title: "RM characters efter species",
       summary: "Filtrér på species, fx Human eller Alien.",
       source: { type: "postgres", detail: "RickAndMortyCharacters.Species" },
@@ -460,6 +464,7 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/swagger",
+      trackCalls: false,
       title: "Swagger UI",
       summary: "Interaktiv OpenAPI for .NET-endpoints.",
       source: { type: "docs", detail: "Swashbuckle i OpgaverAPI" },
@@ -478,6 +483,7 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/go/health",
+      trackCalls: false,
       title: "Go health",
       summary: "Healthcheck for Golang-backend.",
       source: { type: "runtime", detail: "go-api proces" },
@@ -497,6 +503,7 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/go/pokemon/25",
+      statsPath: "/go/pokemon/{id}",
       title: "Pokémon #25",
       summary:
         "Fuld profil: stats, abilities, genus, flavor text, color/habitat/shape, egg groups, shiny sprite.",
@@ -525,6 +532,7 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/go/pokemon/generation/1",
+      statsPath: "/go/pokemon/generation/{n}",
       title: "Pokémon efter generation",
       summary: "Alle default-forms i en generation.",
       source: { type: "postgres", detail: "go_pokemon.generation" },
@@ -543,6 +551,7 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/go/pokemon/type/fire",
+      statsPath: "/go/pokemon/type/{type}",
       title: "Pokémon efter type",
       summary: "Filtrér på type, fx fire eller water.",
       source: { type: "postgres", detail: "go_pokemon.types" },
@@ -552,6 +561,7 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/go/pokemon/25/evolutions",
+      statsPath: "/go/pokemon/{id}/evolutions",
       title: "Evolution chain",
       summary: "Hele evolutionskæden for en Pokémon.",
       source: { type: "postgres", detail: "evolution_chain_id" },
@@ -606,6 +616,7 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/go/minecraft/recipes/diamond_pickaxe",
+      statsPath: "/go/minecraft/recipes/{name}",
       title: "Recipe: diamond_pickaxe",
       summary: "Opskrifter for et bestemt item-navn.",
       source: { type: "postgres", detail: "go_mc_recipes.result_name" },
