@@ -111,6 +111,18 @@ En kørende worker har arkivlåsen. Til en separat prøve bruges et separat arki
 
 ## Endpoints
 
+### Opslag i Motorregistret
+
+Mærke- og modelkataloget kan læses uden login. På [Motorregister-siden](https://api-opgaver.mercantec.tech/demo/motorregister/) kan en bruger med Mercantec-login også slå registrerede køretøjer op i det aktive landsudtræk. Send en POST til `/api/v1/motorregister/lookup` med brugerens Mercantec Bearer-token og en JSON-body med `kind` og `value`.
+
+```json
+{ "kind": "plate", "value": "NUMMERPLADE" }
+```
+
+Brug `"vin"` som `kind` ved stelnummer. Svaret indeholder kildedato, mærke, model, variant og de tilgængelige tekniske felter med underfelter i `technicalData`. Et opslag uden træffer giver HTTP 404. Hvis den aktuelle kilde har modstridende observationer eller flere køretøjer på samme nøgle, giver opslaget HTTP 409. Nummerplade og stelnummer sendes i request body og gemmes ikke af opslaget.
+
+På produktionsværten bruger Dokploy `./docker-compose.dmr-live.yml` med det klargjorte lager fra ovenstående trin. Den separate Motorregister-API bruger det private Compose-net. Installer `Dmr/lookup.sql` som databaseejer ved overtagelse af en eksisterende PostgreSQL-volumen, og kontrollér den fulde version med `ops/verify-dmr-lookup.sql`. Stop den indledende prøveinstans, før Dokploy starter PostgreSQL på samme datavolumen.
+
 ### Web / Go
 | Endpoint | Beskrivelse |
 |----------|-------------|

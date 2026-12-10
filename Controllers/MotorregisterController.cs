@@ -1,6 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Npgsql;
 using NpgsqlTypes;
 
@@ -20,6 +24,82 @@ public sealed class MotorregisterController(IConfiguration configuration) : Cont
 
     public sealed record DatasetInfo(bool Ready, string? Scope = null, string? SourceName = null,
         DateTime? SourceTime = null, DateTime? ImportedAt = null, long RecordCount = 0, long? SampleLimit = null);
+
+    public sealed record LookupRequest([Required, StringLength(8)] string Kind, [Required, StringLength(64)] string Value);
+    public sealed record TechnicalField(string Name, string? Value, IReadOnlyDictionary<string, string>? Attributes,
+        IReadOnlyList<TechnicalField>? Fields)
+    {
+        internal static TechnicalField FromXml(XElement element)
+        {
+            var attributes = element.Attributes().Where(a => !a.IsNamespaceDeclaration)
+                .ToDictionary(a => a.Name.ToString(), a => a.Value);
+            var value = element.HasElements ? string.Concat(element.Nodes().OfType<XText>().Select(text => text.Value)).Trim() : element.Value;
+            return new TechnicalField(element.Name.LocalName, element.HasElements && value.Length == 0 ? null : value,
+                attributes.Count == 0 ? null : attributes,
+                element.HasElements ? element.Elements().Select(FromXml).ToArray() : null);
+        }
+    }
+
+    public sealed record VehicleResult(DateTime SourceTime, string? Make, string? Model, string? Variant,
+        TechnicalField TechnicalData);
+
+    /// <summary>Find et registreret køretøj i det aktive landsudtræk efter nummerplade eller stelnummer.</summary>
+    [HttpPost("lookup")]
+    [Authorize(AuthenticationSchemes = "Mercantec")]
+    [EnableRateLimiting("MotorregisterLookup")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [ProducesResponseType<VehicleResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<ActionResult<VehicleResult>> Lookup(LookupRequest input, CancellationToken ct)
+    {
+        if (input.Kind is not ("plate" or "vin"))
+            return BadRequest(new { message = "Vælg nummerplade eller stelnummer." });
+
+        var key = input.Value.Trim().ToUpperInvariant();
+        if (input.Kind == "plate")
+            key = Regex.Replace(key, @"[\s-]+", "");
+        if (key.Length == 0 || key.Any(char.IsControl))
+            return BadRequest(new { message = "Indtast et gyldigt nummerplade- eller stelnummer." });
+
+        try
+        {
+            await using var db = new NpgsqlConnection(_connectionString);
+            await db.OpenAsync(ct);
+            await using var command = new NpgsqlCommand("SELECT * FROM dmr.lookup_vehicle(@kind,@key)", db)
+            {
+                CommandTimeout = 5
+            };
+            command.Parameters.AddWithValue("kind", input.Kind);
+            command.Parameters.AddWithValue("key", key);
+            await using var row = await command.ExecuteReaderAsync(ct);
+            if (!await row.ReadAsync(ct)) return LookupUnavailable();
+            return row.GetString(0) switch
+            {
+                "found" => new VehicleResult(row.GetDateTime(1), OptionalText(row, 2), OptionalText(row, 3),
+                    OptionalText(row, 4), TechnicalField.FromXml(XElement.Parse(row.GetString(5)))),
+                "ambiguous" => Conflict(new { message = "Motorregistret har flere aktuelle oplysninger til dette opslag." }),
+                "missing" => NotFound(new { message = "Ingen registrerede køretøjer matcher i det seneste udtræk." }),
+                _ => LookupUnavailable()
+            };
+        }
+        catch (PostgresException ex) when (IsMissingSchema(ex) || ex.SqlState == PostgresErrorCodes.UndefinedFunction)
+        {
+            return LookupUnavailable();
+        }
+        catch (NpgsqlException ex) when (ex.IsTransient)
+        {
+            return LookupUnavailable();
+        }
+    }
+
+    private ObjectResult LookupUnavailable() =>
+        StatusCode(503, new { message = "Køretøjsopslag er midlertidigt utilgængeligt." });
+
+    private static string? OptionalText(NpgsqlDataReader row, int i) => row.IsDBNull(i) ? null : row.GetString(i);
 
     public sealed class CatalogPage
     {

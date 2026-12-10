@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Motorregistret · Mærker og modeller · API-opgaver</title>
+  <title>Motorregistret | API-opgaver</title>
   <link rel="stylesheet" href="/styles.css?v=20261210blueprint" />
   <link rel="stylesheet" href="/demo.css?v=20261210blueprint" />
-  <link rel="stylesheet" href="/demo/motorregister/catalog.css?v=20261210blueprint" />
+  <link rel="stylesheet" href="/demo/motorregister/catalog.css?v=20261210lookup" />
 </head>
 <body>
     <a href="#demo-content" class="demo-skip">Gå til indhold</a>
@@ -31,10 +31,35 @@
     </div>
     <header class="demo-hero">
       <h1 class="brand">Motorregistret</h1>
-      <p class="lede">Find mærker, modeller og varianter i Motorstyrelsens køretøjsdata.</p>
+      <p class="lede">Slå et køretøj op, eller find mærker, modeller og varianter i Motorstyrelsens udtræk.</p>
       <p class="demo-meta-line" id="dataset"></p>
     </header>
-    <section aria-label="Mærke- og modelkatalog">
+    <section class="vehicle-lookup" aria-labelledby="lookup-title">
+      <h2 id="lookup-title">Slå et køretøj op</h2>
+      <p id="lookup-sign-in-text">Log ind med Mercantec for at søge efter nummerplade eller stelnummer.</p>
+      <button id="lookup-sign-in" class="btn primary" type="button" hidden>Log ind med Mercantec</button>
+      <form id="lookup-form" class="catalog-fields lookup-fields" hidden>
+        <label>Søg efter
+          <select id="lookup-kind" name="kind">
+            <option value="plate">Nummerplade</option>
+            <option value="vin">Stelnummer (VIN)</option>
+          </select>
+        </label>
+        <label><span id="lookup-key-label">Nummerplade</span>
+          <input id="lookup-value" name="value" maxlength="64" required
+                 autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        </label>
+        <button id="lookup-submit" type="submit" class="btn primary">Søg</button>
+      </form>
+      <p id="lookup-status" class="demo-status" role="status" hidden></p>
+      <section id="lookup-result" aria-labelledby="lookup-result-title" hidden>
+        <h3 id="lookup-result-title"></h3>
+        <p id="lookup-source" class="demo-meta-line"></p>
+        <div id="lookup-technical"></div>
+      </section>
+    </section>
+    <section aria-labelledby="catalog-title">
+      <h2 id="catalog-title">Mærker og modeller</h2>
       <div class="catalog-fields">
         <label>Køretøjsart<select id="kind" disabled><option value="">Vælg køretøjsart</option></select></label>
         <label>Mærke<select id="make" disabled><option value="">Vælg mærke</option></select></label>
@@ -54,5 +79,7 @@
     </section>
   </main>
   <script src="/demo/motorregister/app.js" defer></script>
+  <script src="/auth.js?v=20261210lookup" defer></script>
+  <script src="/demo/motorregister/lookup.js?v=20261210lookup" defer></script>
 </body>
 </html>

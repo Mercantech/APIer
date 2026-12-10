@@ -152,9 +152,9 @@
     else sessionStorage.removeItem(SK.apiKey);
   }
 
-  async function refreshIfNeeded() {
+  async function refreshIfNeeded(force = false) {
     const expires = Number(sessionStorage.getItem(SK.expires) || 0);
-    if (Date.now() < expires - 30_000) return getAccessToken();
+    if (!force && Date.now() < expires - 30_000) return getAccessToken();
 
     const refresh = sessionStorage.getItem(SK.refresh);
     if (!refresh) {
@@ -194,7 +194,7 @@
 
     let res = await fetch(path, { ...options, headers });
     if (res.status === 401) {
-      const again = await refreshIfNeeded();
+      const again = await refreshIfNeeded(true);
       if (!again) throw new Error("Session udløbet");
       headers.set("Authorization", `Bearer ${again}`);
       res = await fetch(path, { ...options, headers });

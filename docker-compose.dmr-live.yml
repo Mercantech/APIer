@@ -1,0 +1,5 @@
+# Dokploy entry point for API-opgaver with the full register on its bounded volumes.
+include:
+  - path:
+      - ./docker-compose.yml
+      - ./ops/dmr-live.yml

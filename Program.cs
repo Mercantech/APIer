@@ -6,11 +6,17 @@ using OpgaverAPI.Middleware;
 using OpgaverAPI.Services;
 using MongoDB.Driver;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Mvc.ApplicationParts;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using OpgaverAPI.Controllers;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
 
 namespace OpgaverAPI
 {
@@ -19,6 +25,20 @@ namespace OpgaverAPI
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            AddMotorregisterRateLimit(builder.Services);
+            if (builder.Configuration.GetValue<bool>("MotorregisterOnly"))
+            {
+                var mvc = builder.Services.AddControllers().AddNewtonsoftJson();
+                mvc.ConfigureApplicationPartManager(parts => parts.FeatureProviders.Add(new MotorregisterControllers()));
+                AddMercantecBearer(builder.Services.AddAuthentication(), builder.Configuration);
+                var motorregister = builder.Build();
+                motorregister.UseAuthentication();
+                motorregister.UseRateLimiter();
+                motorregister.UseAuthorization();
+                motorregister.MapControllers();
+                await motorregister.RunAsync();
+                return;
+            }
 
             var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 
@@ -117,16 +137,6 @@ namespace OpgaverAPI
             var jwtKey = Configuration["Jwt:Key"]
                 ?? throw new InvalidOperationException("Jwt:Key mangler");
 
-            var authIssuer = Configuration["Auth:Issuer"]
-                ?? Environment.GetEnvironmentVariable("AUTH_ISSUER")
-                ?? "https://auth.mercantec.tech";
-            var authAudience = Configuration["Auth:Audience"]
-                ?? Environment.GetEnvironmentVariable("AUTH_AUDIENCE")
-                ?? "mercantec-apps";
-            var jwksUri = Configuration["Auth:JwksUri"]
-                ?? Environment.GetEnvironmentVariable("JWKS_URI")
-                ?? $"{authIssuer.TrimEnd('/')}/.well-known/jwks.json";
-
             builder.Services.AddScoped<ApiKeyService>();
             builder.Services.AddScoped<RickAndMortySeedService>();
             builder.Services.AddScoped<StarWarsSeedService>();
@@ -179,7 +189,7 @@ namespace OpgaverAPI
                 MaxConnectionsPerServer = 8,
             });
 
-            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            AddMercantecBearer(builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
                 {
                     options.TokenValidationParameters = new TokenValidationParameters
@@ -192,25 +202,7 @@ namespace OpgaverAPI
                         ValidAudience = Configuration["Jwt:Audience"],
                         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
                     };
-                })
-                .AddJwtBearer("Mercantec", options =>
-                {
-                    options.MetadataAddress = $"{authIssuer.TrimEnd('/')}/.well-known/openid-configuration";
-                    options.RequireHttpsMetadata = true;
-                    options.TokenValidationParameters = new TokenValidationParameters
-                    {
-                        ValidateIssuer = true,
-                        ValidIssuer = authIssuer,
-                        ValidateAudience = true,
-                        ValidAudience = authAudience,
-                        ValidateLifetime = true,
-                        ValidateIssuerSigningKey = true,
-                        NameClaimType = "sub",
-                        RoleClaimType = "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"
-                    };
-                    // JWKS hentes via OIDC metadata; eksplicit URI som fallback-dokumentation
-                    _ = jwksUri;
-                });
+                }), Configuration);
 
             var app = builder.Build();
 
@@ -269,6 +261,7 @@ namespace OpgaverAPI
             app.UseCors(MyAllowSpecificOrigins);
 
             app.UseAuthentication();
+            app.UseRateLimiter();
             app.UseAuthorization();
 
             app.UseMiddleware<EndpointStatsMiddleware>();
@@ -278,6 +271,60 @@ namespace OpgaverAPI
             app.MapGet("/", () => Results.Redirect("/swagger"));
 
             await app.RunAsync();
+        }
+
+        private static void AddMercantecBearer(AuthenticationBuilder authentication, IConfiguration configuration)
+        {
+            var issuer = configuration["Auth:Issuer"] ?? configuration["AUTH_ISSUER"] ?? "https://auth.mercantec.tech";
+            var audience = configuration["Auth:Audience"] ?? configuration["AUTH_AUDIENCE"] ?? "mercantec-apps";
+            authentication.AddJwtBearer("Mercantec", options =>
+            {
+                options.MetadataAddress = $"{issuer.TrimEnd('/')}/.well-known/openid-configuration";
+                options.RequireHttpsMetadata = true;
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidIssuer = issuer,
+                    ValidateAudience = true,
+                    ValidAudience = audience,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidAlgorithms = [SecurityAlgorithms.RsaSha256],
+                    NameClaimType = "sub",
+                    RoleClaimType = ClaimTypes.Role
+                };
+            });
+        }
+
+        private static void AddMotorregisterRateLimit(IServiceCollection services)
+        {
+            services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                options.AddPolicy("MotorregisterLookup", context =>
+                {
+                    var subject = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+                    return subject is null
+                        ? RateLimitPartition.GetNoLimiter("unauthenticated")
+                        : RateLimitPartition.GetFixedWindowLimiter(subject, _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 30,
+                            Window = TimeSpan.FromMinutes(1)
+                        });
+                });
+            });
+        }
+
+        private sealed class MotorregisterControllers : IApplicationFeatureProvider<ControllerFeature>
+        {
+            public void PopulateFeature(IEnumerable<ApplicationPart> parts, ControllerFeature feature)
+            {
+                for (var index = feature.Controllers.Count - 1; index >= 0; index--)
+                {
+                    if (feature.Controllers[index].AsType() != typeof(MotorregisterController))
+                        feature.Controllers.RemoveAt(index);
+                }
+            }
         }
     }
 }

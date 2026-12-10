@@ -33,7 +33,7 @@ write_passfile() {
     directory=$2
     install -d -m 0755 "$directory"
     temp=$(mktemp "$directory/pgpass.XXXXXX")
-    printf 'opgaver-dmr-db:5432:motorregister:%s:' "$role" > "$temp"
+    printf '%s:5432:motorregister:%s:' "${DMR_DB_HOST:-opgaver-dmr-db}" "$role" > "$temp"
     sed 's/[\\:]/\\&/g' "$bootstrap/$role.password" >> "$temp"
     # The .NET app and import worker run as UID 1654 in separate containers.
     chown 1654:1654 "$temp"
