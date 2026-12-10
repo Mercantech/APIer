@@ -2,6 +2,8 @@
 
 Målingen bruger decimal GB, hvor 1 GB er 1.000.000.000 byte. Den fysiske lagergrænse gælder også mellem to målinger. Importørens `peak_observed_bytes` viser det højeste observerede forbrug af arkiv, PostgreSQL, indekser, WAL, sorteringsfiler og filsystemets metadata på prøvelageret.
 
+**Et fuldt ugeskift brugte højst 45,56 GB ved målingerne.** Den lokale PostgreSQL 16 gik fra udtrækket fra 29. november til 6. december. Samtlige 1.397 kontrolopslag fandt samme køretøj via plade og stelnummer gennem det vellykkede skift. Prøven havde et fysisk loft på 52 GB. Produktionssiden betjener fortsat sin stikprøve på 5.000 kilderækker, mens den afventer et afgrænset lager på Dokploy-værten.
+
 ## Nationale kildefiler
 
 | Ugeudtræk | Hentet ZIP | XML ifølge ZIP-kataloget |
@@ -41,13 +43,44 @@ Tvetydighed for en nøgle og modstridende observationer for samme køretøjs-ID 
 
 Ved kontrol efter publicering fandt prøven 240 entydige køretøjer i 60 af 64 kildeintervaller. Hvert køretøj kunne findes på både plade og stelnummer. Kontrol af registreringsstatus, 227 motorer og 235 drivmidler mod XML viste ingen afvigelser. Prøven omfattede 14 stelnumre med en anden længde end 17 og 12 køretøjer med flere drivmidler.
 
-### Første skift mellem de to fulde landsudtræk
+Under novemberimporten gav 784 af 785 nye lokale databaseforbindelser korrekt svar. PostgreSQL loggede en forespørgselstimeout i vinduet for det mislykkede opslag. Kontrollen fra en anden Docker-container startede 26 minutter inde i importen og gav 591 korrekte svar i 592 forsøg. Den første TCP-forbindelse fejlede, og næste forsøg lykkedes. Den lokale kontrol så novemberdata to sekunder før importørens afslutning, og TCP-kontrollen så dem fire sekunder efter. Under den efterfølgende decemberimport brugte et opslag i det fulde novemberregister begge nøgleindeks samt den tekniske posts primærnøgle. Det tog 2,99 ms at udføre med data i PostgreSQLs cache.
+
+### Rettelse før det fulde ugeskift
 
 Første forsøg på at indlæse decemberfilen stoppede efter 20 sekunders venten på en PostgreSQL-lås med fejlkode `55P03`. En autovacuum-proces holdt `ShareUpdateExclusiveLock` på novemberudtrækkets aktive partition med tekniske data. Importøren forsøgte at tage en eksklusiv lås på samme partition, fordi låsningen af forældretabellerne også omfattede deres underliggende partitioner. Novemberudtrækket forblev aktivt, og alle 19 læseprøver gav korrekt svar.
 
 Ved oprettelse og oprydning af partitioner tager importøren nu kun de låse, som den enkelte operation kræver. Ved oprettelse låser den de to forældretabeller med `LOCK TABLE ONLY` og de fem tabeller, som fremmednøglerne refererer til. Ved oprydning låser den forældretabellerne og den pensionerede versions egne partitioner. Hvis en nødvendig lås er optaget, frigiver importøren sine låse før næste forsøg.
 
 På en isoleret PostgreSQL 16-instans holdt regressionstesten samme låsetype på det første syntetiske udtræks to aktive partitioner, mens importøren håndterede en afbrudt kandidat og publicerede næste udtræk. Den tidligere importør fik igen `55P03`. Den rettede importør gennemførte med begge vedligeholdelseslåse holdt gennem skiftet. Alle 48 nye læseforbindelser gav korrekte svar. Også en læsetransaktion, der var åben under partitionsændringen, kunne fuldføre sit opslag.
+
+### Godkendt skift til landsudtrækket fra 6. december
+
+Den 10. december 2026 kl. 17.13–18.48 dansk tid indlæste den lokale Docker-installation decemberfilen, mens novemberversionen var aktiv. PostgreSQL skiftede aktivt datasæt i én transaktion. Efter 1 time, 35 minutter og 8 sekunder afsluttede importøren med kode 0. Der var ingen ufærdige kandidater.
+
+| Lager ved det fulde ugeskift | Byte |
+| --- | ---: |
+| Begge originale ZIP-filer tilsammen | 14.283.580.168 |
+| Samlet forbrug før decemberimporten | 31.149.557.760 |
+| Højeste målte forbrug på det fælles datalager | **45.555.398.656** |
+| Fysisk loft på testlageret | 52.000.000.000 |
+| Forskel mellem 130 GB og det målte maksimum | 84.444.601.344 |
+| PostgreSQL-databasen med begge fulde versioner efter skiftet | 28.854.787.095 |
+
+Arkivet blev læst direkte fra ZIP. Prøven havde en stopgrænse på 48 GB og en driftsreserve på 4 GB. En ekstra lokal backup indgik ikke i målingen. Ved næste ordinære opdatering downloader workeren den nye ZIP, før den fjerner det ældste arkiv. En tredje ZIP af decemberfilens størrelse ville på målingens sluttidspunkt bringe forbruget op på 52,70 GB alene ved download. Det er et regneeksempel for næste uge. [Opsætning af vedvarende lager og samlet budget](../README.md#fysisk-pladsbudget-og-måling)
+
+| Resultat for december | Antal |
+| --- | ---: |
+| Kilderækker | 14.204.872 |
+| Registrerede køretøjer | 5.144.085 |
+| Med entydig teknisk observation | 5.143.215 |
+| Med modstridende, lige aktuelle kilderækker | 870 |
+| Køretøjer uden nummerplade / uden stelnummer | 313 / 0 |
+| Tvetydige pladenøgler / stelnummernøgler | 872 / 39.880 |
+| Mærker / modeller / varianter i kataloget | 6.125 / 51.035 / 154.377 |
+
+To læsere åbnede løbende nye forbindelser. Hver prøve slog det samme køretøj op på plade og stelnummer, fandt dets tekniske XML og kontrollerede kildedatoen. De lokale opslag gav 703 svar fra november og derefter ét fra december. TCP-opslagene fra en anden Docker-container gav 692 fra november og derefter ét fra december. Alle **1.397 af 1.397** lykkedes. En supplerende TCP-kontrol gennemførte 457 forbindelser uden fejl. Under den separate prøve med fremprovokeret pladsmangel var der én TCP-fejl, beskrevet nedenfor.
+
+Efter skiftet kontrollerede [stikprøven af køretøjsdata](../ops/verify-dmr-snapshot.sql) 236 køretøjer i 59 kildeintervaller og sammenholdt 217 motorer og 227 drivmidler med XML. Den fandt nul afvigelser, også for de 20 stelnumre med en anden længde end 17. [Kontrollen af ugeændringer](../ops/verify-dmr-rollover.sql) udtog 2.048 køretøjer i hver version. Syv tilkomne og otte udgåede køretøjer kunne findes på begge nøgler alene i den uge, hvor de var registreret. Tallene er stikprøver af ugeændringerne.
 
 ## Versionsskift på Dokploy
 
@@ -87,5 +120,7 @@ Den eksisterende installations PostgreSQL og arkiv optog tilsammen 18.227.269.63
 Efter den målrettede udrulning af importøren fra `24e5840` registrerede den fysiske kontrol en fælles kapacitet på 508.831.989.760 byte og afviste importen inden download. Database, API og web beholdt deres kørende containere. Alle 66 HTTP-kontrolkald til forsiden, kataloget og datasætstatus gav 200. På måletidspunktet betjente produktionskataloget fortsat stikprøven med 5.000 kilderækker. [Produktionskatalogets datasætstatus](https://api-opgaver.mercantec.tech/api/v1/motorregister/dataset)
 
 Ved udrulningen af FTP-rettelsen `2538b88` blev kun importcontaineren udskiftet. Alle 24 kontrolkald gav HTTP 200, og vagten afviste igen det fælles filsystem før download.
+
+Dokploy udrullede efterfølgende rettelsen til partitionslåsene fra `c0f9f99`. Kun importcontaineren blev udskiftet. De otte øvrige containere beholdt deres ID, og forsiden, dokumentationen, datasætstatus og mærkeopslag svarede med HTTP 200 før og efter. Den nye importør afviste fortsat det fælles lager før download.
 
 Motorstyrelsen beskriver gratis adgang til udtrækkets offentlige tekniske oplysninger og en normalt ugentlig opdatering. Kildesiden angiver ingen udtrykkelig licens for skolens videreudstilling gennem et elev-API. Afklar vilkårene for den anvendelse før åbning af individuelle opslag. [Motorstyrelsens beskrivelse af statistikudtrækket](https://motorst.dk/erhverv/motorregistret-for-virksomheder/faa-adgang-til-motorregistret/andre-adgange)

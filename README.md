@@ -69,7 +69,9 @@ Filen fra 6. december 2026 fyldte 7,15 GB som ZIP og 130,52 GB som XML. En ny fu
 
 #### Fysisk pladsbudget og måling
 
-[Målerapport for import og samtidige opslag](docs/motorregister-kapacitet.md). Kør den interne læseprøve mod en godkendt version med `psql -X -f ops/verify-dmr-snapshot.sql`. Den sammenholder indeksopslag med kildedata og udskriver kun optællinger.
+Skiftet mellem de fulde udtræk fra 29. november og 6. december 2026 toppede ved 45,56 GB på et fysisk afgrænset lager i lokal Docker. Alle 1.397 kontrolopslag gennem det vellykkede skift gav korrekt svar. [Målerapport for import og samtidige opslag](docs/motorregister-kapacitet.md)
+
+Kør den interne læseprøve mod en godkendt version med `psql -X -d motorregister -f ops/verify-dmr-snapshot.sql`. Når begge ugeversioner er bevaret, kontrollerer `psql -X -d motorregister -v old_id=4 -v new_id=6 -f ops/verify-dmr-rollover.sql` også tilkomne og udgåede køretøjer. Brug installationens egne ID'er for den forrige og den aktive version. Prøverne udskriver kun metadata og optællinger.
 
 Brug et afgrænset, persistent Linux-filsystem til arkiv og PGDATA. Budgettet er højst **130.000.000.000 byte** inklusive indekser, WAL, midlertidige arbejdsfiler, delvise ZIP-filer og lokale DMR-backups. Opbevar også backups inden for samme fysiske budget. Hvis en eksisterende installation og en separat prøve deler de 130 GB, skal prøvevolumenets kapacitet reduceres med installationens pladsbehov. SQL-tabellernes størrelser alene opgør ikke det samlede fysiske forbrug.
 
