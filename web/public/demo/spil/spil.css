@@ -47,7 +47,7 @@
   height: auto;
   border-radius: 10px;
   border: 1px solid var(--line);
-  box-shadow: 0 12px 40px #f0f5f3;
+  box-shadow: 0 6px 20px rgb(3 14 29 / 36%);
 }
 
 .spil-media img.mc {
@@ -64,7 +64,7 @@
 }
 
 .spil-media img.silhuet {
-  filter: brightness(0);
+  filter: brightness(0) invert(1);
   opacity: 0.92;
 }
 
@@ -87,14 +87,15 @@
   text-align: left;
   padding: 0.75rem 1rem;
   border-radius: 12px;
-  border: 1px solid var(--line);
-  background: #f0f5f3;
+  border: 1px solid var(--bp-line);
+  background: var(--panel-2);
   color: var(--text);
   transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
 }
 
 .spil-choice:hover:not(:disabled) {
-  border-color: #198174;
+  border-color: var(--accent);
+  background: #204862;
   transform: translateY(-1px);
 }
 
@@ -104,13 +105,17 @@
 }
 
 .spil-choice.correct {
-  border-color: #258165;
-  background: #ddf4e9;
+  border-color: #73d6a5;
+  background: #17483e;
+  color: #e0ffec;
+  opacity: 1;
 }
 
 .spil-choice.wrong {
-  border-color: #b74a46;
-  background: #fff0ee;
+  border-color: #f3979b;
+  background: #502f3b;
+  color: #ffeaeb;
+  opacity: 1;
 }
 
 .spil-feedback {
@@ -121,7 +126,7 @@
 }
 
 .spil-feedback.ok {
-  color: var(--accent);
+  color: var(--bp-positive);
 }
 
 .spil-feedback.bad {
@@ -150,7 +155,7 @@
   padding: 0.3rem 0.55rem;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: #f0f5f3;
+  background: var(--panel-2);
   font-size: 0.82rem;
 }
 
@@ -175,12 +180,12 @@
   padding: 0.45rem 0.55rem;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #f0f5f3;
+  background: var(--panel-2);
 }
 
 .alfabet-cell.ok {
-  border-color: rgba(61, 214, 198, 0.55);
-  background: rgba(61, 214, 198, 0.1);
+  border-color: #73d6a5;
+  background: #17483e;
 }
 
 .alfabet-cell .letter {
@@ -195,13 +200,13 @@
   width: 100%;
   padding: 0.4rem 0.55rem;
   border-radius: 8px;
-  border: 1px solid var(--line);
-  background: #f0f5f3;
+  border: 1px solid var(--bp-line);
+  background: var(--panel-2);
   color: var(--text);
 }
 
 .alfabet-cell input:focus {
-  outline: 2px solid #198174;
+  outline: 2px solid var(--accent);
 }
 
 .wdl-grid {
@@ -221,12 +226,12 @@
   text-transform: uppercase;
   border-radius: 8px;
   border: 2px solid var(--line);
-  background: #f0f5f3;
+  background: var(--panel-2);
 }
 
 .wdl-cell.correct {
   border-color: transparent;
-  background: #3a9e6a;
+  background: #25724e;
   color: #fff;
 }
 
@@ -237,9 +242,9 @@
 }
 
 .wdl-cell.absent {
-  border-color: transparent;
-  background: #3a3f4a;
-  color: #c8cdd6;
+  border-color: #7e8997;
+  background: #3a4653;
+  color: #e6edf2;
 }
 
 .spil-stage:empty { display: none; }

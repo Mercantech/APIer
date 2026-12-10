@@ -19,7 +19,7 @@
 .teori-code .token.doctype,
 .teori-code .token.cdata,
 .teori-code .token.razor-comment {
-  color: #7d8b74;
+  color: #a9bcba;
   font-style: italic;
 }
 
@@ -66,12 +66,12 @@
 .teori-code .token.directive-name,
 .teori-code .token.tag .token.tag,
 .teori-code .token.tag .token.punctuation {
-  color: #6cbcf0;
+  color: #8acaff;
 }
 
 .teori-code .token.function,
 .teori-code .token.class-name {
-  color: #3dd6c6;
+  color: var(--accent);
 }
 
 .teori-code .token.regex,
@@ -107,9 +107,9 @@
 }
 
 .teori-code .token.attr-name {
-  color: #3dd6c6;
+  color: var(--accent);
 }
 
 .teori-code .token.tag > .token.tag {
-  color: #6cbcf0;
+  color: #8acaff;
 }

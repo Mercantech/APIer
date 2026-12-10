@@ -1,11 +1,12 @@
-/* Reading surfaces use the site typeface. Code samples and interactive labs have their own contrast. */
+/* Keep long lessons on a quiet canvas; reserve the drawing grid for headers and labs. */
 .theory-page {
-  --text: #16283a;
-  --muted: #4c6270;
-  --accent: #09675e;
-  --line: #cfdad9;
+  --theory-deep: #071d30;
+  --theory-selected: #17415a;
+  --theory-control-line: #53738b;
+  --theory-quiz-ok: #a4eac6;
+  --theory-quiz-error: #ffb6b5;
   color: var(--text);
-  background: #f7f9f8;
+  background: var(--canvas);
 }
 
 .theory-skip {
@@ -13,10 +14,10 @@
   left: 1rem;
   top: 0;
   transform: translateY(-130%);
-  z-index: 20;
+  z-index: 30;
   padding: .7rem 1rem;
-  color: #fff;
-  background: #16283a;
+  color: var(--ink);
+  background: var(--accent);
 }
 .theory-skip:focus { transform: none; }
 .theory-shell {
@@ -25,7 +26,7 @@
   padding-bottom: 3rem;
 }
 .theory-shell :where(a, button, summary, input):focus-visible {
-  outline: 3px solid #08786d;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 .theory-shell :where(h1, h2, h3, h4) {
@@ -34,10 +35,36 @@
   color: inherit;
 }
 .theory-shell a:not([class]), .theory-breadcrumb a { color: var(--accent); }
-.theory-hero { padding: clamp(2rem, 5vw, 4.25rem) 0 2.2rem; }
+.theory-hero {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(2rem, 5vw, 4.25rem) 0 2.2rem;
+}
+.theory-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, #6de3f724 1px, transparent 1px),
+    linear-gradient(to bottom, #6de3f724 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(110deg, transparent 25%, #0009);
+}
+.theory-hero::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 7rem;
+  height: 5px;
+  background: repeating-linear-gradient(to right, var(--accent) 0 1px, transparent 1px 8px);
+  opacity: .7;
+}
 .theory-hero h1 {
   margin: .55rem 0 .85rem;
-  color: #16283a;
+  color: var(--text);
   font-size: clamp(2.2rem, 4.5vw, 3.9rem);
   line-height: 1.07;
   font-weight: 720;
@@ -69,33 +96,37 @@
   align-items: center;
   margin: 0;
 }
-.course-subject { color: #4d388a; font-weight: 650; }
+.course-subject { color: #d6c6ff; font: 650 .85rem/1.5 var(--mono); }
+.course-subject img { padding: 3px; border-radius: 4px; background: #eee8ff; }
+.theory-breadcrumb, .theory-topics { font-family: var(--mono); }
 .theory-breadcrumb a { font-weight: 650; }
 .theory-topics { margin: 1rem 0 0; }
 .teori-progress {
   padding: 1.4rem 1.55rem;
-  color: #fff;
-  border-radius: 14px;
-  background: #183143;
+  color: var(--text);
+  border: 1px solid var(--theory-control-line);
+  border-top: 2px solid var(--accent);
+  border-radius: 8px;
+  background: var(--panel);
 }
 .teori-progress h2 { margin: 0; font-size: 1.2rem; letter-spacing: -.02em; }
-.teori-progress-label { margin: .35rem 0 .6rem; color: #cfdddd; font-size: .93rem; }
-.teori-progress-track, .teori-lesson-progress { height: 5px; background: #506773; }
+.teori-progress-label { margin: .35rem 0 .6rem; color: var(--muted); font-size: .93rem; }
+.teori-progress-track, .teori-lesson-progress { height: 5px; background: var(--theory-control-line); }
 .teori-progress-track, .teori-progress-fill { border-radius: 5px; }
-.teori-progress-fill { width: 0; height: 100%; background: #7edac5; }
+.teori-progress-fill { width: 0; height: 100%; background: var(--accent); }
 .teori-progress .course-start {
   display: inline-flex;
   gap: .55rem;
   align-items: center;
   padding-top: .9rem;
   min-height: 44px;
-  color: #cbf8ec;
+  color: var(--accent);
   font-size: .95rem;
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: .22em;
 }
-.teori-progress .course-start:hover { color: #fff; }
+.teori-progress .course-start:hover { color: var(--text); }
 .course-layout { padding: 2rem 0; }
 .course-layout h2 {
   margin: 0 0 .35rem;
@@ -110,7 +141,7 @@
   margin: 0;
   list-style: none;
   counter-reset: lesson;
-  background: #fff;
+  background: var(--panel);
 }
 .teori-path-list li { counter-increment: lesson; }
 .teori-path-list li + li { border-top: 1px solid var(--line); }
@@ -131,15 +162,16 @@
   padding: .35rem .25rem;
   text-align: center;
   border-radius: 5px;
-  color: #416458;
-  background: #eaf3ef;
+  color: var(--accent);
+  background: var(--theory-selected);
   font-family: var(--mono);
   font-size: .8rem;
   font-weight: 650;
 }
-.teori-path-list a:hover, .teori-path-list a:focus-visible { background: #edf6f2; }
+.teori-path-list a:hover, .teori-path-list a:focus-visible { background: var(--theory-selected); }
 .teori-path-list strong { display: block; color: var(--text); font-size: 1.02rem; }
 .teori-path-list a div > span { display: block; margin-top: .12rem; color: var(--muted); font-size: .9rem; }
+.teori-path-list a.is-done::before { color: var(--theory-quiz-ok); }
 .teori-path-list .arrow { color: var(--accent); }
 .teori-path-list a.is-done .arrow { font-size: .76rem; font-weight: 650; }
 .course-notes { display: grid; gap: 1.65rem; }
@@ -167,15 +199,15 @@
 .teori-lesson-progress {
   position: sticky;
   z-index: 3;
-  top: 0;
+  top: 64px;
   height: 3px;
   background: var(--line);
 }
 .teori-lesson-progress .teori-progress-fill { background: var(--accent); }
 .theory-contents {
   position: sticky;
-  top: 1.5rem;
-  max-height: calc(100dvh - 3rem);
+  top: calc(64px + 1.5rem);
+  max-height: calc(100dvh - 64px - 3rem);
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -188,7 +220,7 @@
 .teori-toc { display: grid; gap: .1rem; margin-top: .4rem; }
 .theory-shell .teori-toc a {
   padding: .4rem .8rem;
-  border-left: 2px solid #d5dfdd;
+  border-left: 2px solid var(--line);
   font-size: .91rem;
   color: var(--muted);
   line-height: 1.4;
@@ -196,7 +228,7 @@
   overflow-wrap: anywhere;
 }
 .theory-shell .teori-toc a:is(:hover, .is-active) {
-  background: #e6f2ee;
+  background: var(--theory-selected);
   color: var(--accent);
   border-left-color: var(--accent);
 }
@@ -214,8 +246,8 @@
   border-radius: 4px;
   font-family: var(--mono);
   font-size: .86em;
-  color: #184a4b;
-  background: #e6eeed;
+  color: #b9edff;
+  background: var(--panel-2);
 }
 .teori-code {
   max-width: 100%;
@@ -223,13 +255,13 @@
   padding: 1.1rem 1.2rem;
   overflow: auto;
   white-space: pre;
-  background: #152a3a;
+  border: 1px solid var(--line);
+  background: var(--theory-deep);
   border-radius: 9px;
-  color: #e2edf4;
+  color: var(--text);
   font: .88rem/1.65 var(--mono);
 }
-.teori-code .token.comment, .teori-code .token.razor-comment { color: #a9bbab; }
-.teori-figure { margin: 1.25rem 0; padding: .75rem; background: white; border: 1px solid var(--line); border-radius: 10px; }
+.teori-figure { margin: 1.25rem 0; padding: .75rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
 .teori-figure img { display: block; max-width: 100%; height: auto; margin: auto; }
 .teori-figure figcaption { margin-top: .5rem; color: var(--muted); font-size: .88rem; }
 .teori-callout, .teori-check, .teori-ms, .teori-try, .teori-mission {
@@ -237,58 +269,54 @@
   padding: 1rem 1.2rem;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--panel);
 }
 .teori-lesson :is(.teori-check, .teori-mission, .teori-ms, .teori-try) h2 { margin: 0 0 .4rem; font-size: 1.18rem; }
 .teori-lesson :is(.teori-callout, .teori-check, .teori-ms, .teori-try, .teori-mission) > :last-child { margin-bottom: 0; }
-.teori-callout, .teori-check, .teori-mission { border-left: 3px solid #4d9283; background: #edf6f2; }
-.teori-pitfall { background: #fff6ec; border-left-color: #b17237; }
-.teori-pitfall::before { color: #825221; }
+.teori-callout, .teori-check, .teori-mission { border-left: 3px solid var(--accent); background: var(--theory-selected); }
+.teori-pitfall { background: #302e2a; border-left-color: #e6b15c; }
+.teori-pitfall::before { color: #ffdc80; }
 .teori-tags { display: flex; flex-wrap: wrap; gap: .3rem; }
-.teori-tag { font: .76rem/1.6 var(--mono); color: var(--muted); background: #eaf0ef; border-radius: 4px; padding: .12rem .45rem; }
+.teori-tag { font: .76rem/1.6 var(--mono); color: var(--muted); background: var(--panel-2); border-radius: 4px; padding: .12rem .45rem; }
 .teori-nav-lessons { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .65rem; margin-top: 2rem; }
 .teori-table-wrap { max-width: 100%; overflow-x: auto; margin: 1rem 0; border: 1px solid var(--line); border-radius: 9px; }
-.teori-table { border-collapse: collapse; width: 100%; font-size: .92rem; background: #fff; }
+.teori-table { border-collapse: collapse; width: 100%; font-size: .92rem; background: var(--panel); }
 .teori-table :is(td, th) { padding: .55rem .7rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-.teori-table th { background: #eaf0ee; }
+.teori-table th { background: var(--panel-2); }
 .teori-table tr:last-child td { border-bottom: 0; }
 .teori-attr { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1rem; color: var(--muted); font-size: .88rem; }
-.teori-quiz { background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.teori-quiz { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
 .teori-quiz h3 { margin-top: 0; }
-.quiz-options button { background: #f6f9f8; border-color: #cdd9d7; gap: .4rem; }
-.quiz-options button:hover:enabled { border-color: var(--accent); background: #edf6f2; }
-.quiz-options button:disabled { opacity: 1; cursor: default; }
+.quiz-options .btn { color: var(--text); background: var(--panel-2); border-color: var(--theory-control-line); gap: .4rem; }
+.quiz-options .btn:hover:enabled { border-color: var(--accent); background: var(--theory-selected); }
+.quiz-options .btn:disabled { opacity: 1; cursor: default; }
 .quiz-answer-result { margin-left: auto; padding-left: .35rem; font-size: .78rem; font-weight: 650; }
-.quiz-letter { background: #e2ece9; color: #32594e; }
-.quiz-options button.is-correct { background: #e2f5eb; border-color: #569f7f; }
-.quiz-options button.is-wrong { background: #fff0ef; border-color: #c76b65; }
-.quiz-options button.is-correct .quiz-letter, .quiz-feedback.ok { color: #126249; }
-.quiz-options button.is-wrong .quiz-letter, .quiz-feedback.bad { color: #922c32; }
+.quiz-letter { background: var(--theory-selected); color: var(--accent); }
+.quiz-options .btn.is-correct { background: #163f3d; border-color: #66aa8f; }
+.quiz-options .btn.is-wrong { background: #472f3b; border-color: #d68c92; }
+.quiz-options .btn.is-correct .quiz-letter, .quiz-feedback.ok { color: var(--theory-quiz-ok); }
+.quiz-options .btn.is-wrong .quiz-letter, .quiz-feedback.bad { color: var(--theory-quiz-error); }
 .teori-quiz .quiz-feedback:empty { display: none; }
 .teori-anim {
-  --text: #edf5f8;
-  --muted: #c1d0d9;
-  --accent: #91e3cf;
-  --ink: #173143;
-  --line: #49606e;
   color: var(--text);
-  background: #172f40;
-  border: 1px solid #213a4b;
-  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--theory-control-line);
+  border-radius: 10px;
 }
 .teori-anim .teori-anim-head h3 { margin: 0; }
-.teori-anim .btn { color: var(--text); background: #20394a; border: 1px solid #778f9b; }
-.teori-anim .btn:is(:hover,.active,.primary) { background: #a2edda; color: #122e36; border-color: #a2edda; }
-.teori-anim :is(button,input):focus-visible, .teori-progress a:focus-visible { outline-color: #a2edda; }
+.teori-anim .btn { color: var(--text); background: var(--panel-2); border: 1px solid var(--theory-control-line); }
+.teori-anim .btn:is(:hover,.active,.primary) { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+.teori-anim :is(button,input):focus-visible, .teori-progress a:focus-visible { outline-color: var(--accent); }
 .teori-anim button, .teori-anim input { font-family: inherit; }
 .teori-anim .event-flow-box { color: var(--text); }
-.teori-anim .tok-dim { color: #a1afbe; }
+.teori-anim .tok-dim { color: var(--muted); }
 .teori-anim .tree-list { padding: .55rem; margin: 0; }
 .teori-anim p { color: inherit; }
 .teori-anim .cs-log { overflow: auto; }
 @media (max-width: 860px) {
   .theory-reader { display: block; margin-top: 1.1rem; }
-  .theory-contents { position: static; max-height: none; padding: .3rem .8rem; margin-bottom: 1.3rem; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+  .theory-contents { position: static; max-height: none; padding: .3rem .8rem; margin-bottom: 1.3rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
   .theory-contents summary { padding: .65rem 0; }
   .teori-toc { margin: 0 0 .6rem; }
   .theory-shell .teori-toc a { padding: .65rem .75rem; }
@@ -302,6 +330,9 @@
   .teori-path-list a { padding: .8rem .7rem; gap: .6rem; }
   .teori-path-list a div > span { font-size: .86rem; }
   .teori-code { padding: .8rem; }
+}
+@media (max-width: 660px) {
+  .teori-lesson-progress { top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .theory-page { scroll-behavior: auto; }

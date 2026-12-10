@@ -20,11 +20,13 @@
   font: inherit;
   color: var(--text);
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: 1px solid var(--bp-line);
 }
 
-.catalog-fields select:disabled { opacity: .55; }
-#variants table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; }
+.catalog-fields select:hover:enabled { border-color: var(--accent); }
+.catalog-fields select:disabled { color: var(--muted); background: var(--canvas); border-color: var(--line); opacity: 1; }
+#variants table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; background: var(--panel); }
 #variants th, #variants td { padding: .45rem .6rem; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
-#variants th { color: var(--accent); }
+#variants th { color: var(--accent); background: var(--panel-2); }
+#variants td:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 [hidden] { display: none !important; }
