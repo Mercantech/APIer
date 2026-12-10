@@ -123,4 +123,18 @@ Ved udrulningen af FTP-rettelsen `2538b88` blev kun importcontaineren udskiftet.
 
 Dokploy udrullede efterfølgende rettelsen til partitionslåsene fra `c0f9f99`. Kun importcontaineren blev udskiftet. De otte øvrige containere beholdt deres ID, og forsiden, dokumentationen, datasætstatus og mærkeopslag svarede med HTTP 200 før og efter. Den nye importør afviste fortsat det fælles lager før download.
 
+### Første fulde import på det afgrænsede produktionslager
+
+Den 10. december 2026 kl. 19.33–20.27 dansk tid indlæste en separat PostgreSQL 16-instans på Dokploy-værten det fulde decemberudtræk. De to Docker-volumener delte et ext4-blokdevice på præcis 100.000.000.000 byte. Systemd rapporterede mountet som aktivt og aktiveret ved opstart. Importøren bekræftede loftet og anvendte en stopgrænse på 74.230.196.224 byte med den normale reserve på 24 GiB.
+
+| Måling | Resultat |
+| --- | ---: |
+| Importtid | 54 minutter og 9 sekunder |
+| Højeste målte forbrug for den nye database og arkivet | **24.826.419.200 byte** |
+| Målt diskforbrug for den eksisterende databases volumen og arkiv under kørslen | 8.511.111.168 byte |
+| Spidsforbrug på det nye lager plus den målte størrelse af de eksisterende volumener | 33.337.530.368 byte |
+| Offentlige HTTP-kontrolkald under importen med forventet svar | 312 af 312 |
+
+Kildearkivets SHA-256 matchede den lokale prøve. Den nye instans publicerede 14.204.872 kilderækker og 5.144.085 registrerede køretøjer. Opslagsprøven fandt ingen afvigelser for 236 køretøjer. Katalogets læserolle returnerede 6.125 mærker og 51.035 modeller og havde kun adgang til katalog og metadata. De offentlige HTTP-kald læste fortsat datasætstatus og Volvo fra stikprøven på 5.000 kilderækker. Den afgrænsede Compose-konfiguration blev valideret med de nye volumener før et fremtidigt skift af det offentlige katalog.
+
 Motorstyrelsen beskriver gratis adgang til udtrækkets offentlige tekniske oplysninger og en normalt ugentlig opdatering. Kildesiden angiver ingen udtrykkelig licens for skolens videreudstilling gennem et elev-API. Afklar vilkårene for den anvendelse før åbning af individuelle opslag. [Motorstyrelsens beskrivelse af statistikudtrækket](https://motorst.dk/erhverv/motorregistret-for-virksomheder/faa-adgang-til-motorregistret/andre-adgange)
