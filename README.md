@@ -162,6 +162,8 @@ API-billeder fra Pokémon, Rick and Morty, Countries og Minecraft spejles til de
 
 Synkroniseringen starter automatisk, medmindre `S3_SYNC_DEMO_IMAGES_ON_STARTUP=false`. Den genbruger eksisterende objekter, gemmer en status pr. datakilde og venter efter en upstream-ratebegrænsning. `GET /api/Status/demo-images` viser antal gemte billeder, filer der mangler ved kilden og filer der afventer synkronisering.
 
+Minecraft og Rick and Morty bruger versionslåste arkiver fra deres udgivere. Rick and Morty-arkivet indeholder samme portrætmappe som det offentlige avatar-endpoint.
+
 Lokale reserveillustrationer bruges, hvor datasættet ikke har et kildebillede. De oprindelige kilde-URL’er i de indlæste datasæt bruges ved senere synkroniseringer.
 
 ## Auth og API-nøgler

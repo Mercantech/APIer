@@ -18,14 +18,7 @@ internal static class MinecraftImageManifest
         Func<string, Stream, CancellationToken, Task> storeIfMissing,
         CancellationToken ct)
     {
-        var tempPath = Path.Combine(Path.GetTempPath(), $"minecraft-images-{Guid.NewGuid():N}.zip");
-        await using var zipFile = new FileStream(
-            tempPath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 65536,
-            FileOptions.Asynchronous | FileOptions.DeleteOnClose);
-
-        await FetchArchiveAsync(client, zipFile, ct);
-        zipFile.Position = 0;
-        using var archive = new ZipArchive(zipFile, ZipArchiveMode.Read, leaveOpen: true);
+        using var archive = await ImageArchive.OpenAsync(client, ArchiveUrl, MaxArchiveBytes, ct);
         var images = archive.Entries.Where(IsTexture).ToArray();
         if (images.Length != ExpectedFileCount ||
             images.Any(image => image.Length <= 0 || image.Length > MaxImageBytes) ||
@@ -56,26 +49,5 @@ internal static class MinecraftImageManifest
             parts[0] is "items" or "blocks" or "entity" &&
             parts.All(part => part.Length > 0 && part is not ("." or "..") &&
                 part.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.'));
-    }
-
-    private static async Task FetchArchiveAsync(HttpClient client, Stream destination, CancellationToken ct)
-    {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromMinutes(3));
-        using var response = await client.GetAsync(ArchiveUrl, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
-        response.EnsureSuccessStatusCode();
-        if (response.Content.Headers.ContentLength > MaxArchiveBytes)
-            throw new InvalidDataException("Minecraft-arkivet overskrider størrelsesgrænsen.");
-
-        await using var source = await response.Content.ReadAsStreamAsync(timeout.Token);
-        var buffer = new byte[65536];
-        int bytesRead;
-        while ((bytesRead = await source.ReadAsync(buffer, timeout.Token)) > 0)
-        {
-            if (destination.Position + bytesRead > MaxArchiveBytes)
-                throw new InvalidDataException("Minecraft-arkivet overskrider størrelsesgrænsen.");
-
-            await destination.WriteAsync(buffer.AsMemory(0, bytesRead), timeout.Token);
-        }
     }
 }

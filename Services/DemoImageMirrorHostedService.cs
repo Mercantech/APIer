@@ -29,6 +29,8 @@ public sealed class DemoImageMirrorHostedService(
     private sealed record Snapshot(
         string? Version, string[] Stored, string[] Missing, DateTimeOffset CheckedAt,
         DateTimeOffset? RetryAfter = null);
+    private delegate Task ArchiveImport(
+        HttpClient client, Func<string, Stream, CancellationToken, Task> storeIfMissing, CancellationToken ct);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -47,8 +49,10 @@ public sealed class DemoImageMirrorHostedService(
                 var passes = await Task.WhenAll(
                     RunDatasetAsync("countries", token => LoadCountriesAsync(token), client, storage, stoppingToken),
                     RunDatasetAsync("pokemon", token => LoadPokemonAsync(token), client, storage, stoppingToken),
-                    RunDatasetAsync("rickandmorty", token => LoadCharactersAsync(token), client, storage, stoppingToken),
-                    RunMinecraftAsync(client, storage, stoppingToken));
+                    RunArchiveAsync("rickandmorty", RickAndMortyImageManifest.Version,
+                        RickAndMortyImageManifest.SyncAsync, client, storage, stoppingToken),
+                    RunArchiveAsync("minecraft", MinecraftImageManifest.Version,
+                        MinecraftImageManifest.SyncAsync, client, storage, stoppingToken));
                 await Task.Delay(passes.All(complete => complete) ? Refresh : Retry, stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -177,18 +181,19 @@ public sealed class DemoImageMirrorHostedService(
         }
     }
 
-    private async Task<bool> RunMinecraftAsync(HttpClient client, ObjectStorageService storage, CancellationToken ct)
+    private async Task<bool> RunArchiveAsync(
+        string dataset, string version, ArchiveImport import,
+        HttpClient client, ObjectStorageService storage, CancellationToken ct)
     {
-        const string dataset = "minecraft";
         try
         {
             var snapshot = await LoadSnapshotAsync(dataset, storage, ct);
-            if (snapshot?.Version == MinecraftImageManifest.Version && snapshot.Stored.Length > 0)
+            if (snapshot?.Version == version && snapshot.Stored.Length > 0)
             {
                 availability.SetProgress(new(dataset, snapshot.Stored.Length, snapshot.Stored.Length, 0, 0, "complete"));
                 return true;
             }
-            if (snapshot?.RetryAfter is { } retryAfter && retryAfter > DateTimeOffset.UtcNow)
+            if (snapshot?.Version == version && snapshot.RetryAfter is { } retryAfter && retryAfter > DateTimeOffset.UtcNow)
             {
                 availability.SetProgress(new(dataset, 0, 0, 0, 0, "rate-limited", retryAfter));
                 return false;
@@ -196,7 +201,7 @@ public sealed class DemoImageMirrorHostedService(
 
             availability.SetProgress(new(dataset, 0, 0, 0, 0, "syncing"));
             var keys = new HashSet<string>(StringComparer.Ordinal);
-            await MinecraftImageManifest.SyncAsync(client, async (key, stream, token) =>
+            await import(client, async (key, stream, token) =>
             {
                 if (!availability.HasStoredAsset(key) && !await storage.ExistsAsync(key, token))
                     await StoreImageAsync(storage, key, stream, token);
@@ -206,18 +211,17 @@ public sealed class DemoImageMirrorHostedService(
                     availability.SetProgress(new(dataset, 0, keys.Count, 0, 0, "syncing"));
             }, ct);
             if (keys.Count == 0)
-                throw new InvalidDataException("Minecraft-arkivet indeholdt ingen billeder.");
+                throw new InvalidDataException("Arkivet indeholdt ingen billeder.");
             await SaveSnapshotAsync(dataset, storage, new Snapshot(
-                MinecraftImageManifest.Version, keys.Order(StringComparer.Ordinal).ToArray(), [], DateTimeOffset.UtcNow), ct);
+                version, keys.Order(StringComparer.Ordinal).ToArray(), [], DateTimeOffset.UtcNow), ct);
             availability.SetProgress(new(dataset, keys.Count, keys.Count, 0, 0, "complete"));
             logger.LogInformation("Billeder {Dataset}: {Stored} gemt", dataset, keys.Count);
             return true;
         }
-        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.TooManyRequests && !ct.IsCancellationRequested)
+        catch (ImageArchiveRateLimitedException ex) when (!ct.IsCancellationRequested)
         {
-            var retryAfter = DateTimeOffset.UtcNow.AddHours(1);
-            await SaveSnapshotAsync(dataset, storage, new Snapshot(null, [], [], DateTimeOffset.UtcNow, retryAfter), ct);
-            availability.SetProgress(new(dataset, 0, 0, 0, 0, "rate-limited", retryAfter));
+            await SaveSnapshotAsync(dataset, storage, new Snapshot(version, [], [], DateTimeOffset.UtcNow, ex.RetryAfter), ct);
+            availability.SetProgress(new(dataset, 0, 0, 0, 0, "rate-limited", ex.RetryAfter));
             return false;
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
@@ -277,8 +281,10 @@ public sealed class DemoImageMirrorHostedService(
             content.Position = 0;
             using var xml = XmlReader.Create(content, new XmlReaderSettings
             {
-                DtdProcessing = DtdProcessing.Ignore,
+                DtdProcessing = DtdProcessing.Parse,
                 XmlResolver = null,
+                MaxCharactersFromEntities = 32768,
+                MaxCharactersInDocument = MaxImageBytes,
             });
             if (xml.MoveToContent() == XmlNodeType.Element &&
                 xml.LocalName == "svg" && xml.NamespaceURI == "http://www.w3.org/2000/svg")
@@ -303,18 +309,6 @@ public sealed class DemoImageMirrorHostedService(
             Add(images, $"pokemon/shiny/{id}.png", reader.GetString(2), "raw.githubusercontent.com", "/PokeAPI/sprites/");
             Add(images, $"pokemon/artwork/{id}.png", reader.GetString(3), "raw.githubusercontent.com", "/PokeAPI/sprites/");
         }
-        return images;
-    }
-
-    private async Task<List<ImageFile>> LoadCharactersAsync(CancellationToken ct)
-    {
-        using var scope = scopes.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDBContext>();
-        var characters = await db.RickAndMortyCharacters.OrderBy(c => c.ApiId)
-            .Select(c => new { c.ApiId, c.Image }).ToListAsync(ct);
-        var images = new List<ImageFile>();
-        foreach (var character in characters)
-            Add(images, $"rickandmorty/{character.ApiId}.jpeg", character.Image, "rickandmortyapi.com", "/api/character/avatar/");
         return images;
     }
 
