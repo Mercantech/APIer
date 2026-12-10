@@ -1,0 +1,1823 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API-opgaver · Go",
+    "version": "1.0.0",
+    "description": "Offentlige læsekald til Pokémon, Minecraft og Go-tjenestens status. Driftsopgaver til indlæsning af data ligger uden for elevreferencen."
+  },
+  "servers": [
+    {
+      "url": "https://api-opgaver.mercantec.tech"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Pokémon",
+      "description": "Standardformer, typer, generationer og udviklingskæder."
+    },
+    {
+      "name": "Minecraft",
+      "description": "Genstande, blokke, væsner, biomer og crafting-opskrifter."
+    },
+    {
+      "name": "Go",
+      "description": "Ruteoversigt og processtatus for Go-tjenesten."
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/go/": {
+      "get": {
+        "tags": [
+          "Go"
+        ],
+        "operationId": "goService",
+        "summary": "Vis Go-tjenestens ruter",
+        "description": "Hent tjenestens navn og oversigten over de ruter, serveren kender.",
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoService"
+                },
+                "example": {
+                  "message": "Golang backend — Pokémon + Minecraft i Postgres",
+                  "routes": [
+                    "/go/health",
+                    "/go/seed",
+                    "/go/pokemon",
+                    "/go/pokemon?generation=1&type=fire&q=chu",
+                    "/go/pokemon/{id}",
+                    "/go/pokemon/types",
+                    "/go/pokemon/generations",
+                    "/go/pokemon/generation/{n}",
+                    "/go/pokemon/legendary",
+                    "/go/pokemon/type/{type}",
+                    "/go/pokemon/{id}/evolutions",
+                    "/go/minecraft/items",
+                    "/go/minecraft/blocks",
+                    "/go/minecraft/mobs",
+                    "/go/minecraft/biomes",
+                    "/go/minecraft/recipes",
+                    "/go/minecraft/recipes/{name}"
+                  ],
+                  "service": "go-api"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/go/health": {
+      "get": {
+        "tags": [
+          "Go"
+        ],
+        "operationId": "goHealth",
+        "summary": "Tjek Go-tjenestens status",
+        "description": "Hent processtatus og serverens aktuelle UTC-tid.",
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoHealth"
+                },
+                "example": {
+                  "service": "go-api",
+                  "status": "ok",
+                  "time": "2026-12-10T10:31:40.052699926Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/go/pokemon": {
+      "get": {
+        "tags": [
+          "Pokémon"
+        ],
+        "operationId": "listGoPokemon",
+        "summary": "Søg efter Pokémon",
+        "description": "Hent standardformer sorteret efter id. Filtrene kan kombineres. Uden træffere returneres en tom liste.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Søg efter en del af navnet eller artsbetegnelsen (genus).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "pikachu"
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "description": "Filtrér på en type, f.eks. electric.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "generation",
+            "required": false,
+            "description": "Filtrér på en bestemt generation.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "legendary",
+            "required": false,
+            "description": "Sæt til true for kun at hente legendariske Pokémon.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "in": "query",
+            "name": "mythical",
+            "required": false,
+            "description": "Sæt til true for kun at hente mytiske Pokémon.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Antal poster i svaret. Værdier over 2000 begrænses til 2000.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000,
+              "default": 151
+            },
+            "example": 1
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "description": "Antal poster, der springes over før første resultat.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GoPokemonSummary"
+                  }
+                },
+                "example": [
+                  {
+                    "abilities": [
+                      "static"
+                    ],
+                    "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+                    "baseExperience": 112,
+                    "evolutionChainId": 10,
+                    "evolvesFromId": 172,
+                    "generation": 1,
+                    "height": 4,
+                    "hiddenAbility": "lightning-rod",
+                    "id": 25,
+                    "isLegendary": false,
+                    "isMythical": false,
+                    "name": "pikachu",
+                    "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
+                    "stats": {
+                      "attack": 55,
+                      "defense": 40,
+                      "hp": 35,
+                      "specialAttack": 50,
+                      "specialDefense": 50,
+                      "speed": 90
+                    },
+                    "types": [
+                      "electric"
+                    ],
+                    "weight": 60
+                  }
+                ]
+              }
+            }
+          },
+          "500": {
+            "description": "Serveren kunne ikke gennemføre opslaget i databasen.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-example-path": "/go/pokemon?q=pikachu&limit=1"
+      }
+    },
+    "/go/pokemon/{idOrName}": {
+      "get": {
+        "tags": [
+          "Pokémon"
+        ],
+        "operationId": "getGoPokemon",
+        "summary": "Hent en Pokémon",
+        "description": "Hent hele profilen med grundværdier, evner, habitat og billeder.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "idOrName",
+            "required": true,
+            "description": "Numerisk id eller engelsk navn, f.eks. 25 eller pikachu. Store og små bogstaver behandles ens.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "25"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoPokemonProfile"
+                },
+                "example": {
+                  "abilities": [
+                    "static"
+                  ],
+                  "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+                  "baseExperience": 112,
+                  "baseHappiness": 70,
+                  "captureRate": 190,
+                  "color": "Yellow",
+                  "eggGroups": [
+                    "ground",
+                    "fairy"
+                  ],
+                  "evolutionChainId": 10,
+                  "evolvesFromId": 172,
+                  "flavorText": "When several of these POKéMON gather, their electricity could build and cause lightning storms.",
+                  "genderRate": 4,
+                  "generation": 1,
+                  "genus": "Mouse Pokémon",
+                  "habitat": "forest",
+                  "hatchCounter": 10,
+                  "height": 4,
+                  "hiddenAbility": "lightning-rod",
+                  "id": 25,
+                  "isBaby": false,
+                  "isDefault": true,
+                  "isLegendary": false,
+                  "isMythical": false,
+                  "name": "pikachu",
+                  "shape": "quadruped",
+                  "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/25.png",
+                  "speciesId": 25,
+                  "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
+                  "stats": {
+                    "attack": 55,
+                    "defense": 40,
+                    "hp": 35,
+                    "specialAttack": 50,
+                    "specialDefense": 50,
+                    "speed": 90
+                  },
+                  "types": [
+                    "electric"
+                  ],
+                  "weight": 60
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Intet resultat for den angivne sti.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/go/pokemon/{idOrName}/evolutions": {
+      "get": {
+        "tags": [
+          "Pokémon"
+        ],
+        "operationId": "getGoEvolutions",
+        "summary": "Hent udviklingskæden",
+        "description": "Hent standardformerne i hele kæden sorteret efter id. Feltet evolvesFromId peger på forgængeren. En kendt Pokémon uden kæde-id giver en tom kæde.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "idOrName",
+            "required": true,
+            "description": "Numerisk id eller engelsk navn, f.eks. 25 eller pikachu. Store og små bogstaver behandles ens.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "25"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoEvolutionChain"
+                },
+                "example": {
+                  "chain": [
+                    {
+                      "evolvesFromId": 172,
+                      "id": 25,
+                      "name": "pikachu",
+                      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
+                      "types": [
+                        "electric"
+                      ]
+                    },
+                    {
+                      "evolvesFromId": 25,
+                      "id": 26,
+                      "name": "raichu",
+                      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/26.png",
+                      "types": [
+                        "electric"
+                      ]
+                    },
+                    {
+                      "evolvesFromId": null,
+                      "id": 172,
+                      "name": "pichu",
+                      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/172.png",
+                      "types": [
+                        "electric"
+                      ]
+                    }
+                  ],
+                  "evolutionChainId": 10,
+                  "pokemonId": 25
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Intet resultat for den angivne sti.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Serveren kunne ikke gennemføre opslaget i databasen.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/go/pokemon/types": {
+      "get": {
+        "tags": [
+          "Pokémon"
+        ],
+        "operationId": "listGoPokemonTypes",
+        "summary": "Hent Pokémon-typer",
+        "description": "Hent de forskellige engelske typer for standardformer i alfabetisk rækkefølge.",
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "example": [
+                  "bug",
+                  "dark",
+                  "dragon",
+                  "electric",
+                  "fairy",
+                  "fighting",
+                  "fire",
+                  "flying",
+                  "ghost",
+                  "grass",
+                  "ground",
+                  "ice",
+                  "normal",
+                  "poison",
+                  "psychic",
+                  "rock",
+                  "steel",
+                  "water"
+                ]
+              }
+            }
+          },
+          "500": {
+            "description": "Serveren kunne ikke gennemføre opslaget i databasen.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/go/pokemon/type/{type}": {
+      "get": {
+        "tags": [
+          "Pokémon"
+        ],
+        "operationId": "listGoPokemonByType",
+        "summary": "Hent Pokémon med en given type",
+        "description": "Hent alle standardformer med den angivne type i id-rækkefølge. Eksempelsvaret viser første post.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "type",
+            "required": true,
+            "description": "Engelsk typenavn fra /go/pokemon/types.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "fire"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GoPokemonSummary"
+                  }
+                },
+                "example": [
+                  {
+                    "abilities": [
+                      "blaze"
+                    ],
+                    "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png",
+                    "baseExperience": 62,
+                    "evolutionChainId": 2,
+                    "evolvesFromId": null,
+                    "generation": 1,
+                    "height": 6,
+                    "hiddenAbility": "solar-power",
+                    "id": 4,
+                    "isLegendary": false,
+                    "isMythical": false,
+                    "name": "charmander",
+                    "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/4.png",
+                    "stats": {
+                      "attack": 52,
+                      "defense": 43,
+                      "hp": 39,
+                      "specialAttack": 60,
+                      "specialDefense": 50,
+                      "speed": 65
+                    },
+                    "types": [
+                      "fire"
+                    ],
+                    "weight": 85
+                  }
+                ]
+              }
+            }
+          },
+          "404": {
+            "description": "Intet resultat for den angivne sti.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Serveren kunne ikke gennemføre opslaget i databasen.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/go/pokemon/generations": {
+      "get": {
+        "tags": [
+          "Pokémon"
+        ],
+        "operationId": "listGoGenerations",
+        "summary": "Tæl Pokémon pr. generation",
+        "description": "Hent ét antal standardformer pr. generation, sorteret fra laveste til højeste generationsnummer.",
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GoGeneration"
+                  }
+                },
+                "example": [
+                  {
+                    "count": 151,
+                    "generation": 1
+                  },
+                  {
+                    "count": 100,
+                    "generation": 2
+                  },
+                  {
+                    "count": 135,
+                    "generation": 3
+                  },
+                  {
+                    "count": 107,
+                    "generation": 4
+                  },
+                  {
+                    "count": 156,
+                    "generation": 5
+                  },
+                  {
+                    "count": 72,
+                    "generation": 6
+                  },
+                  {
+                    "count": 88,
+                    "generation": 7
+                  },
+                  {
+                    "count": 96,
+                    "generation": 8
+                  },
+                  {
+                    "count": 120,
+                    "generation": 9
+                  }
+                ]
+              }
+            }
+          },
+          "500": {
+            "description": "Serveren kunne ikke gennemføre opslaget i databasen.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/go/pokemon/generation/{generation}": {
+      "get": {
+        "tags": [
+          "Pokémon"
+        ],
+        "operationId": "listGoPokemonByGeneration",
+        "summary": "Hent én generation",
+        "description": "Hent alle standardformer fra en generation i id-rækkefølge. Eksempelsvaret viser første post.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "generation",
+            "required": true,
+            "description": "Generationsnummer fra /go/pokemon/generations.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GoPokemonSummary"
+                  }
+                },
+                "example": [
+                  {
+                    "abilities": [
+                      "overgrow"
+                    ],
+                    "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png",
+                    "baseExperience": 64,
+                    "evolutionChainId": 1,
+                    "evolvesFromId": null,
+                    "generation": 1,
+                    "height": 7,
+                    "hiddenAbility": "chlorophyll",
+                    "id": 1,
+                    "isLegendary": false,
+                    "isMythical": false,
+                    "name": "bulbasaur",
+                    "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png",
+                    "stats": {
+                      "attack": 49,
+                      "defense": 49,
+                      "hp": 45,
+                      "specialAttack": 65,
+                      "specialDefense": 65,
+                      "speed": 45
+                    },
+                    "types": [
+                      "grass",
+                      "poison"
+                    ],
+                    "weight": 69
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "Generationen skal være et heltal på mindst 1.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Intet resultat for den angivne sti.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Serveren kunne ikke gennemføre opslaget i databasen.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/go/pokemon/legendary": {
+      "get": {
+        "tags": [
+          "Pokémon"
+        ],
+        "operationId": "listGoLegendary",
+        "summary": "Hent legendariske Pokémon",
+        "description": "Hent legendariske standardformer i id-rækkefølge. Du kan også medtage mytiske Pokémon. Eksempelsvaret viser første post.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "includeMythical",
+            "required": false,
+            "description": "Sæt til true for også at medtage mytiske Pokémon.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GoPokemonSummary"
+                  }
+                },
+                "example": [
+                  {
+                    "abilities": [
+                      "pressure"
+                    ],
+                    "artworkUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/144.png",
+                    "baseExperience": 261,
+                    "evolutionChainId": 73,
+                    "evolvesFromId": null,
+                    "generation": 1,
+                    "height": 17,
+                    "hiddenAbility": "snow-cloak",
+                    "id": 144,
+                    "isLegendary": true,
+                    "isMythical": false,
+                    "name": "articuno",
+                    "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/144.png",
+                    "stats": {
+                      "attack": 85,
+                      "defense": 100,
+                      "hp": 90,
+                      "specialAttack": 95,
+                      "specialDefense": 125,
+                      "speed": 85
+                    },
+                    "types": [
+                      "ice",
+                      "flying"
+                    ],
+                    "weight": 554
+                  }
+                ]
+              }
+            }
+          },
+          "500": {
+            "description": "Serveren kunne ikke gennemføre opslaget i databasen.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/go/minecraft/items": {
+      "get": {
+        "tags": [
+          "Minecraft"
+        ],
+        "operationId": "listGoMinecraftItems",
+        "summary": "Søg blandt genstande",
+        "description": "Hent Minecraft-genstande fra PrismarineJS-datasættet sorteret efter id. En søgning uden træffere giver en tom liste.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Søg i internt navn eller visningsnavn uden hensyn til store og små bogstaver.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "diamond_pickaxe"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Antal poster i svaret. Værdier over 5000 begrænses til 5000.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000,
+              "default": 100
+            },
+            "example": 1
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "description": "Antal poster, der springes over før første resultat.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeAir",
+            "required": false,
+            "description": "Sæt til true for at medtage poster med det interne navn air, hvis de findes.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "in": "query",
+            "name": "excludeBlocks",
+            "required": false,
+            "description": "Sæt til true for at udelade genstande, som også findes blandt blokkene.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GoMinecraftItem"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 836,
+                    "name": "diamond_pickaxe",
+                    "stackSize": 1,
+                    "displayName": "Diamond Pickaxe"
+                  }
+                ]
+              }
+            }
+          },
+          "500": {
+            "description": "Serveren kunne ikke gennemføre opslaget i databasen.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-example-path": "/go/minecraft/items?q=diamond_pickaxe&limit=1"
+      }
+    },
+    "/go/minecraft/blocks": {
+      "get": {
+        "tags": [
+          "Minecraft"
+        ],
+        "operationId": "listGoMinecraftBlocks",
+        "summary": "Søg blandt blokke",
+        "description": "Hent Minecraft-blokke fra PrismarineJS-datasættet sorteret efter id. En søgning uden træffere giver en tom liste.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Søg i internt navn eller visningsnavn uden hensyn til store og små bogstaver.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "stone"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Antal poster i svaret. Værdier over 5000 begrænses til 5000.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000,
+              "default": 100
+            },
+            "example": 1
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "description": "Antal poster, der springes over før første resultat.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeAir",
+            "required": false,
+            "description": "Sæt til true for at medtage poster med det interne navn air, hvis de findes.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GoMinecraftBlock"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "name": "stone",
+                    "diggable": true,
+                    "hardness": 1.5,
+                    "stackSize": 64,
+                    "displayName": "Stone"
+                  }
+                ]
+              }
+            }
+          },
+          "500": {
+            "description": "Serveren kunne ikke gennemføre opslaget i databasen.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-example-path": "/go/minecraft/blocks?q=stone&limit=1"
+      }
+    },
+    "/go/minecraft/mobs": {
+      "get": {
+        "tags": [
+          "Minecraft"
+        ],
+        "operationId": "listGoMinecraftMobs",
+        "summary": "Søg blandt væsner",
+        "description": "Hent Minecraft-væsner fra PrismarineJS-datasættet sorteret efter id. En søgning uden træffere giver en tom liste.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Søg i internt navn eller visningsnavn uden hensyn til store og små bogstaver.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "bee"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Antal poster i svaret. Værdier over 5000 begrænses til 5000.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000,
+              "default": 100
+            },
+            "example": 1
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "description": "Antal poster, der springes over før første resultat.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeAir",
+            "required": false,
+            "description": "Sæt til true for at medtage poster med det interne navn air, hvis de findes.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GoMinecraftMob"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 6,
+                    "name": "bee",
+                    "type": "animal",
+                    "width": 0.7,
+                    "height": 0.6,
+                    "category": "Passive mobs",
+                    "displayName": "Bee"
+                  }
+                ]
+              }
+            }
+          },
+          "500": {
+            "description": "Serveren kunne ikke gennemføre opslaget i databasen.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-example-path": "/go/minecraft/mobs?q=bee&limit=1"
+      }
+    },
+    "/go/minecraft/biomes": {
+      "get": {
+        "tags": [
+          "Minecraft"
+        ],
+        "operationId": "listGoMinecraftBiomes",
+        "summary": "Søg blandt biomer",
+        "description": "Hent Minecraft-biomer fra PrismarineJS-datasættet sorteret efter id. En søgning uden træffere giver en tom liste.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Søg i internt navn eller visningsnavn uden hensyn til store og små bogstaver.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "plains"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Antal poster i svaret. Værdier over 5000 begrænses til 5000.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000,
+              "default": 100
+            },
+            "example": 1
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "description": "Antal poster, der springes over før første resultat.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeAir",
+            "required": false,
+            "description": "Sæt til true for at medtage poster med det interne navn air, hvis de findes.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GoMinecraftBiome"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 39,
+                    "name": "plains",
+                    "rainfall": null,
+                    "displayName": "Plains",
+                    "temperature": 0.8
+                  }
+                ]
+              }
+            }
+          },
+          "500": {
+            "description": "Serveren kunne ikke gennemføre opslaget i databasen.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-example-path": "/go/minecraft/biomes?q=plains&limit=1"
+      }
+    },
+    "/go/minecraft/recipes": {
+      "get": {
+        "tags": [
+          "Minecraft"
+        ],
+        "operationId": "listGoRecipes",
+        "summary": "Hent crafting-opskrifter",
+        "description": "Hent opskrifter sorteret efter resultatets navn og opskriftens id.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Antal poster i svaret. Værdier over 5000 begrænses til 5000.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000,
+              "default": 100
+            },
+            "example": 1
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "description": "Antal poster, der springes over før første resultat.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GoMinecraftRecipe"
+                  }
+                },
+                "example": [
+                  {
+                    "id": "acacia_boat#0",
+                    "ingredients": [],
+                    "raw": {
+                      "result": {
+                        "id": 781,
+                        "count": 1
+                      },
+                      "inShape": [
+                        [
+                          40,
+                          null,
+                          40
+                        ],
+                        [
+                          40,
+                          40,
+                          40
+                        ]
+                      ]
+                    },
+                    "resultCount": 1,
+                    "resultName": "acacia_boat"
+                  }
+                ]
+              }
+            }
+          },
+          "500": {
+            "description": "Serveren kunne ikke gennemføre opslaget i databasen.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-example-path": "/go/minecraft/recipes?limit=1"
+      }
+    },
+    "/go/minecraft/recipes/{name}": {
+      "get": {
+        "tags": [
+          "Minecraft"
+        ],
+        "operationId": "getGoRecipe",
+        "summary": "Slå en opskrift op",
+        "description": "Hent alle opskrifter med præcis dette resultatnavn eller opskrifts-id. Et # i et id skrives som %23 i URL’en. Svaret er en liste, også ved ét match.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "description": "Resultatets interne navn eller et konkret opskrifts-id.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "diamond_pickaxe"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opslaget lykkedes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GoMinecraftRecipe"
+                  }
+                },
+                "example": [
+                  {
+                    "id": "diamond_pickaxe#0",
+                    "ingredients": [],
+                    "raw": {
+                      "result": {
+                        "id": 836,
+                        "count": 1
+                      },
+                      "inShape": [
+                        [
+                          801,
+                          801,
+                          801
+                        ],
+                        [
+                          null,
+                          844,
+                          null
+                        ],
+                        [
+                          null,
+                          844,
+                          null
+                        ]
+                      ]
+                    },
+                    "resultCount": 1,
+                    "resultName": "diamond_pickaxe"
+                  }
+                ]
+              }
+            }
+          },
+          "404": {
+            "description": "Intet resultat for den angivne sti.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Serveren kunne ikke gennemføre opslaget i databasen.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GoService": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "routes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "service",
+          "message",
+          "routes"
+        ]
+      },
+      "GoHealth": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "service",
+          "status",
+          "time"
+        ]
+      },
+      "GoPokemonStats": {
+        "type": "object",
+        "properties": {
+          "hp": {
+            "type": "integer"
+          },
+          "attack": {
+            "type": "integer"
+          },
+          "defense": {
+            "type": "integer"
+          },
+          "specialAttack": {
+            "type": "integer"
+          },
+          "specialDefense": {
+            "type": "integer"
+          },
+          "speed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hp",
+          "attack",
+          "defense",
+          "specialAttack",
+          "specialDefense",
+          "speed"
+        ]
+      },
+      "GoPokemonSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "generation": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer",
+            "description": "Højde i decimeter."
+          },
+          "weight": {
+            "type": "integer",
+            "description": "Vægt i hektogram."
+          },
+          "baseExperience": {
+            "type": "integer"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/GoPokemonStats"
+          },
+          "abilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hiddenAbility": {
+            "type": "string",
+            "nullable": true
+          },
+          "evolvesFromId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "evolutionChainId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "isLegendary": {
+            "type": "boolean"
+          },
+          "isMythical": {
+            "type": "boolean"
+          },
+          "spriteUrl": {
+            "type": "string"
+          },
+          "artworkUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "types",
+          "generation",
+          "height",
+          "weight",
+          "baseExperience",
+          "stats",
+          "abilities",
+          "hiddenAbility",
+          "evolvesFromId",
+          "evolutionChainId",
+          "isLegendary",
+          "isMythical",
+          "spriteUrl",
+          "artworkUrl"
+        ]
+      },
+      "GoPokemonProfile": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/GoPokemonSummary"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "speciesId": {
+                "type": "integer"
+              },
+              "genus": {
+                "type": "string"
+              },
+              "flavorText": {
+                "type": "string"
+              },
+              "color": {
+                "type": "string"
+              },
+              "shape": {
+                "type": "string"
+              },
+              "habitat": {
+                "type": "string",
+                "nullable": true
+              },
+              "eggGroups": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "captureRate": {
+                "type": "integer"
+              },
+              "baseHappiness": {
+                "type": "integer"
+              },
+              "genderRate": {
+                "type": "integer"
+              },
+              "hatchCounter": {
+                "type": "integer"
+              },
+              "isBaby": {
+                "type": "boolean"
+              },
+              "isDefault": {
+                "type": "boolean"
+              },
+              "shinySpriteUrl": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "speciesId",
+              "genus",
+              "flavorText",
+              "color",
+              "shape",
+              "habitat",
+              "eggGroups",
+              "captureRate",
+              "baseHappiness",
+              "genderRate",
+              "hatchCounter",
+              "isBaby",
+              "isDefault",
+              "shinySpriteUrl"
+            ]
+          }
+        ]
+      },
+      "GoGeneration": {
+        "type": "object",
+        "properties": {
+          "generation": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer",
+            "description": "Antal standardformer i generationen."
+          }
+        },
+        "required": [
+          "generation",
+          "count"
+        ]
+      },
+      "GoEvolution": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "evolvesFromId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "spriteUrl": {
+            "type": "string"
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "evolvesFromId",
+          "spriteUrl",
+          "types"
+        ]
+      },
+      "GoEvolutionChain": {
+        "type": "object",
+        "properties": {
+          "pokemonId": {
+            "type": "integer"
+          },
+          "evolutionChainId": {
+            "type": "integer",
+            "description": "Findes, når den valgte Pokémon har et kæde-id."
+          },
+          "chain": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoEvolution"
+            }
+          }
+        },
+        "required": [
+          "pokemonId",
+          "chain"
+        ]
+      },
+      "GoMinecraftItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "stackSize": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "displayName",
+          "stackSize"
+        ]
+      },
+      "GoMinecraftBlock": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "hardness": {
+            "type": "number",
+            "nullable": true
+          },
+          "diggable": {
+            "type": "boolean"
+          },
+          "stackSize": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "displayName",
+          "hardness",
+          "diggable",
+          "stackSize"
+        ]
+      },
+      "GoMinecraftMob": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "displayName",
+          "category",
+          "type",
+          "width",
+          "height"
+        ]
+      },
+      "GoMinecraftBiome": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "temperature": {
+            "type": "number",
+            "nullable": true
+          },
+          "rainfall": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "displayName",
+          "temperature",
+          "rainfall"
+        ]
+      },
+      "GoMinecraftRecipe": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Opskriftens unikke id, f.eks. diamond_pickaxe#0."
+          },
+          "resultName": {
+            "type": "string"
+          },
+          "resultCount": {
+            "type": "integer"
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {},
+            "description": "Rå ingrediensliste. Opskrifter med et mønster kan have en tom liste."
+          },
+          "raw": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Opskriften fra Minecraft-datasættet. Feltet inShape kan indeholde ingrediensernes placering i crafting-feltet."
+          }
+        },
+        "required": [
+          "id",
+          "resultName",
+          "resultCount",
+          "ingredients",
+          "raw"
+        ]
+      }
+    }
+  }
+}

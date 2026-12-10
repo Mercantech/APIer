@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using OpgaverAPI.Context;
+using OpgaverAPI.Documentation;
 using OpgaverAPI.Middleware;
 using OpgaverAPI.Services;
 using MongoDB.Driver;
@@ -54,11 +55,24 @@ namespace OpgaverAPI
             {
                 c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
-                    Description = "JWT Authorization header using the Bearer scheme. Example: 'Bearer {token}'",
-                    Name = "Authorization",
+                    Description = "OpgaverAPI’s ældre JWT til spil og brugeradministration.",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT"
+                });
+                c.AddSecurityDefinition("Mercantec", new OpenApiSecurityScheme
+                {
+                    Description = "Access-token fra Mercantec Auth til brugerens egne API-nøgler.",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT"
+                });
+                c.AddSecurityDefinition("QuizKey", new OpenApiSecurityScheme
+                {
+                    Description = "Quizredigering kræver en separat nøgle i headeren secret-key.",
+                    Name = "secret-key",
                     In = ParameterLocation.Header,
-                    Type = SecuritySchemeType.ApiKey,
-                    Scheme = "Bearer"
+                    Type = SecuritySchemeType.ApiKey
                 });
                 c.AddSecurityDefinition("SeedKey", new OpenApiSecurityScheme
                 {
@@ -75,20 +89,7 @@ namespace OpgaverAPI
                     Type = SecuritySchemeType.ApiKey
                 });
 
-                c.AddSecurityRequirement(new OpenApiSecurityRequirement
-                {
-                    {
-                        new OpenApiSecurityScheme
-                        {
-                            Reference = new OpenApiReference
-                            {
-                                Type = ReferenceType.SecurityScheme,
-                                Id = "Bearer"
-                            }
-                        },
-                        Array.Empty<string>()
-                    }
-                });
+                c.OperationFilter<EndpointAccessFilter>();
 
                 var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
                 var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -97,6 +98,7 @@ namespace OpgaverAPI
                     c.IncludeXmlComments(xmlPath);
                 }
             });
+            builder.Services.AddSwaggerGenNewtonsoftSupport();
 
             builder.Services.AddSingleton<IMongoClient>(sp =>
             {

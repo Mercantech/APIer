@@ -269,7 +269,7 @@ code, pre, kbd { font-family: var(--mono); }
   .resource-link small { display: none; }
   .catalog { padding-block: 1.65rem 2rem; }
 }
-@media (max-width: 540px) {
+@media (max-width: 660px) {
   html { scroll-padding-top: .75rem; }
   .site-masthead { position: relative; }
   .site-masthead-inner { flex-wrap: wrap; min-height: 0; gap: 0; padding-top: .65rem; }

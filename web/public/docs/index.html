@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dansk API-reference til Mercantecs undervisningsdata med endpoints, parametre, adgangskrav og eksempler på HTTP-kald og svar.">
+  <title>API-dokumentation · API-opgaver</title>
+  <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=20261210docs">
+  <link rel="stylesheet" href="/docs/reference.css?v=1">
+  <script defer src="/docs/dotnet.js?v=1"></script>
+  <script defer src="/docs/reference.js?v=1"></script>
+</head>
+<body class="reference-page">
+  <a class="skip-link" href="#introduction">Gå til dokumentationen</a>
+  <header class="site-masthead">
+    <div class="site-masthead-inner">
+      <a class="site-wordmark" href="/">API-opgaver</a>
+      <nav class="site-nav" aria-label="Hovednavigation">
+        <a href="/#katalog">Katalog</a>
+        <a href="/demo/">Demoer</a>
+        <a href="/teori/">Teori</a>
+        <a href="/docs/" aria-current="page">API-docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="ref-layout">
+    <aside class="ref-sidebar" aria-label="Indholdsoversigt">
+      <details id="docs-mobile-nav" open>
+        <summary>Indholdsoversigt</summary>
+        <div class="ref-sidebar-inner">
+          <label class="ref-search" for="docs-search">
+            <span class="ui-icon" style="--icon:url('/ui/icons/search.svg')" aria-hidden="true"></span>
+            <span class="sr-only">Søg i dokumentationen</span>
+            <input id="docs-search" type="search" placeholder="Søg i API-docs" autocomplete="off">
+          </label>
+          <p id="docs-search-status" role="status"></p>
+          <nav id="docs-nav" aria-label="Afsnit i API-dokumentationen">
+            <div data-guide-nav>
+              <p class="ref-nav-title">Vejledning</p>
+              <a href="#introduction">Introduktion</a>
+              <a href="#getting-started">Dit første kald</a>
+              <a href="#tokens">API-nøgler og tokens</a>
+              <a href="#pagination">Søgning og sideinddeling</a>
+              <a href="#responses">HTTP-statuskoder</a>
+            </div>
+          </nav>
+        </div>
+      </details>
+    </aside>
+
+    <main class="ref-main">
+      <section id="introduction" class="ref-row ref-intro" aria-labelledby="docs-title">
+        <div class="ref-body">
+          <h1 id="docs-title">API-dokumentation</h1>
+          <p class="ref-lead">Brug Mercantecs undervisningsdata i dit eget projekt. Her finder du adresser, parametre og svar for både .NET- og Go-API’erne.</p>
+          <p>Start med et opslag i Motorregistret, eller vælg en ressource i indholdsoversigten. I <a href="/#katalog">det interaktive katalog</a> kan du afprøve et kald direkte i browseren.</p>
+        </div>
+        <div class="ref-examples">
+          <div class="ref-example">
+            <div class="ref-code-head"><span>Base-URL</span><button type="button" class="ref-copy" data-copy-target="base-url">Kopiér</button></div>
+            <pre><code id="base-url">https://api-opgaver.mercantec.tech</code></pre>
+          </div>
+          <div class="ref-spec-links">
+            <span>OpenAPI</span> <a href="/swagger/v1/swagger.json">.NET (JSON)</a><a href="/docs/go-openapi.json">Go (JSON)</a><a href="/swagger/index.html">Swagger UI</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="getting-started" class="ref-row ref-guide" aria-labelledby="first-call-title">
+        <div class="ref-body">
+          <h2 id="first-call-title">Dit første kald</h2>
+          <p>Hent bilmærket Volvo med et offentligt <code>GET</code>-kald. Parameteren <code>q</code> søger i mærkets navn, og <code>limit=1</code> begrænser svaret til ét resultat.</p>
+          <p>Svaret er en JSON-liste. Gem mærkets <code>id</code> som tekst, og brug det som <code>makeId</code>, når du henter modeller.</p>
+          <div class="ref-inline-links"><a href="/api/v1/motorregister/makes?q=volvo&amp;limit=1">Åbn svaret i browseren</a><a href="#get-api-v1-motorregister-makes-makeid-models">Gå til modelopslaget</a></div>
+        </div>
+        <div class="ref-examples">
+          <div class="ref-example">
+            <div class="ref-code-head"><span>Forespørgsel · cURL</span><button type="button" class="ref-copy" data-copy-target="first-request">Kopiér</button></div>
+            <pre><code id="first-request">curl "https://api-opgaver.mercantec.tech/api/v1/motorregister/makes?q=volvo&amp;limit=1"</code></pre>
+          </div>
+          <div class="ref-example">
+            <div class="ref-code-head"><span>Svar · 200 OK</span><button type="button" class="ref-copy" data-copy-target="first-response">Kopiér</button></div>
+            <pre><code id="first-response">[
+  { <span class="ref-key">"id"</span>: <span class="ref-value">"10280"</span>, <span class="ref-key">"name"</span>: <span class="ref-value">"VOLVO"</span> }
+]</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="tokens" class="ref-row ref-guide" aria-labelledby="tokens-title">
+        <div class="ref-body">
+          <h2 id="tokens-title">API-nøgler og tokens</h2>
+          <p>Motorregistret, Pokémon og Minecraft kan læses uden login. For at hente League of Legends-data skal du sende en personlig nøgle med i headeren <code>X-Api-Key</code>.</p>
+          <ol>
+            <li>Åbn <a href="/">forsiden</a>, og vælg <strong>Log ind</strong> med Mercantec Auth.</li>
+            <li>Åbn din kontomenu, vælg <strong>API-nøgler</strong> og derefter <strong>Opret nøgle</strong>.</li>
+            <li>Kopiér nøglen med det samme. Gem den som <code>API_KEY</code> i dit backendmiljø.</li>
+          </ol>
+          <p>Hvis dit projekt administrerer brugerens egne nøgler via <code>/api/ApiKeys</code>, bruger disse kald et Mercantec-access-token i <code>Authorization</code>-headeren. Hvert beskyttet endpoint angiver den adgang, det kræver.</p>
+        </div>
+        <div class="ref-examples">
+          <div class="ref-example">
+            <div class="ref-code-head"><span>API-nøgle · Bash</span><button type="button" class="ref-copy" data-copy-target="api-key-request">Kopiér</button></div>
+            <pre><code id="api-key-request">curl -H "X-Api-Key: $API_KEY" \
+  "https://api-opgaver.mercantec.tech/LeagueOfLegends/classes"</code></pre>
+          </div>
+          <div class="ref-example">
+            <div class="ref-code-head"><span>Mercantec-access-token · Bash</span><button type="button" class="ref-copy" data-copy-target="token-request">Kopiér</button></div>
+            <pre><code id="token-request">curl -H "Authorization: Bearer $ACCESS_TOKEN" \
+  "https://api-opgaver.mercantec.tech/api/ApiKeys"</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="pagination" class="ref-row ref-guide" aria-labelledby="pagination-title">
+        <div class="ref-body">
+          <h2 id="pagination-title">Søgning og sideinddeling</h2>
+          <p>I Motorregistrets lister finder <code>q</code> navne, der indeholder søgeteksten, uanset store og små bogstaver. Brug <code>limit</code> til at vælge antal poster og <code>offset</code> til at springe poster over.</p>
+          <p>Start med <code>offset=0</code>. Hent de næste 25 poster med <code>offset=25</code>. Når en side indeholder færre end 25 poster, er du nået til slutningen.</p>
+          <p>Motorregistret bruger som standard 100 poster og tillader op til 1.000 pr. kald. Se parametrene under det enkelte endpoint for andre datasæt.</p>
+        </div>
+        <div class="ref-examples">
+          <div class="ref-example">
+            <div class="ref-code-head"><span>Første side · cURL</span><button type="button" class="ref-copy" data-copy-target="page-one">Kopiér</button></div>
+            <pre><code id="page-one">curl "https://api-opgaver.mercantec.tech/api/v1/motorregister/makes?limit=25&amp;offset=0"</code></pre>
+          </div>
+          <div class="ref-example">
+            <div class="ref-code-head"><span>Næste side · cURL</span><button type="button" class="ref-copy" data-copy-target="page-two">Kopiér</button></div>
+            <pre><code id="page-two">curl "https://api-opgaver.mercantec.tech/api/v1/motorregister/makes?limit=25&amp;offset=25"</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="responses" class="ref-row ref-guide" aria-labelledby="responses-title">
+        <div class="ref-body">
+          <h2 id="responses-title">HTTP-statuskoder</h2>
+          <dl class="ref-status-list">
+            <dt>200 / 201 / 204</dt><dd>Kaldet lykkedes. 201 angiver oprettelse. 204 har ingen svartekst.</dd>
+            <dt>400</dt><dd>En parameter eller anmodningens indhold er ugyldig.</dd>
+            <dt>401 / 403</dt><dd>401 betyder manglende eller ugyldig adgang. 403 betyder, at din konto mangler en rettighed.</dd>
+            <dt>404</dt><dd>Den efterspurgte ressource findes ikke.</dd>
+            <dt>503</dt><dd>Tjenesten eller datakilden er midlertidigt utilgængelig.</dd>
+          </dl>
+        </div>
+        <div class="ref-examples">
+          <div class="ref-example">
+            <div class="ref-code-head"><span>Vis status og headere · cURL</span><button type="button" class="ref-copy" data-copy-target="status-request">Kopiér</button></div>
+            <pre><code id="status-request">curl -i "https://api-opgaver.mercantec.tech/LeagueOfLegends/classes"</code></pre>
+          </div>
+          <div class="ref-example">
+            <div class="ref-code-head"><span>Uden API-nøgle · 401 Unauthorized</span></div>
+            <pre><code>"Header X-Api-Key mangler. Log ind på kataloget og opret en API-nøgle."</code></pre>
+          </div>
+        </div>
+      </section>
+      <noscript><p>Aktivér JavaScript for at læse endpointreferencen, eller åbn en af OpenAPI-filerne under Introduktion.</p></noscript>
+      <div id="docs-resources"></div>
+      <footer class="ref-footer"><a href="#introduction">Til introduktionen ↑</a><a href="/#katalog">Åbn det interaktive katalog</a></footer>
+    </main>
+  </div>
+</body>
+</html>

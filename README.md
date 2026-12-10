@@ -4,6 +4,8 @@ API’er med data til elevopgaver på tværs af hovedforløb.
 
 **Host:** [https://api-opgaver.mercantec.tech](https://api-opgaver.mercantec.tech)
 
+Den danske [API-reference](https://api-opgaver.mercantec.tech/docs/) samler vejledninger, parametre og kodeeksempler for begge backends. .NET-ruterne læses fra Swagger ved sidevisning. Ved ændringer i Go-ruterne opdateres deres [OpenAPI-fil](web/public/docs/go-openapi.json).
+
 ## Arkitektur
 
 ```text
