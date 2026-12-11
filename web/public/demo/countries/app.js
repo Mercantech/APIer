@@ -167,6 +167,7 @@ import { countryFlag } from "/ui/country-flags.js?v=2";
         <div>API-kald</div>
         <code data-code-language="http">GET /api/Countries/name/${encodeURIComponent(commonName(c))}</code><br />
         <code data-code-language="http">GET /api/Countries/borders/${encodeURIComponent(commonName(c))}</code>
+        <p><a href="/demo/logging/?view=timelines&amp;kind=country">Se nylige landeopslag i C#</a> <small>Mercantec-login</small></p>
       </div>
       <h3 style="margin:1.25rem 0 0.35rem;font-size:1rem">Nabolande</h3>
       <div class="border-row">

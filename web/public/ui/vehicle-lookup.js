@@ -44,7 +44,8 @@
       <div class="vl-result" hidden>
         <div class="vl-result-bar"><strong></strong><button type="button" class="vl-copy">Kopiér JSON</button></div>
         <pre tabindex="0" aria-label="Hele svaret fra Motorregistret"></pre>
-      </div>`;
+      </div>
+      <a class="vl-timelines" href="/demo/logging/?view=timelines&amp;kind=vehicle" hidden>Se nylige køretøjsopslag i C#</a>`;
     container.replaceChildren(form);
 
     const types = form.elements.kind;
@@ -53,6 +54,7 @@
     const submit = form.querySelector(".vl-submit");
     const status = form.querySelector(".vl-status");
     const result = form.querySelector(".vl-result");
+    const timelines = form.querySelector(".vl-timelines");
     const output = result.querySelector("pre");
     const copy = form.querySelector(".vl-copy");
     const resultHeading = result.querySelector(".vl-result-bar strong");
@@ -93,6 +95,7 @@
       profile?.replaceChildren();
       if (rawView) rawView.open = false;
       result.hidden = true;
+      timelines.hidden = true;
       announce("");
       showAccess();
     }
@@ -179,6 +182,7 @@
           return;
         }
         const elapsed = Math.round(performance.now() - start);
+        timelines.hidden = false;
         const message = response.ok ? "Køretøj fundet" : errors[response.status] || "Opslaget mislykkedes.";
         announce(`HTTP ${response.status} · ${elapsed} ms · ${message}`, !response.ok);
         if (!raw || !response.headers.get("content-type")?.includes("json")) return;

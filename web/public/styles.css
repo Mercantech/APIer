@@ -212,7 +212,7 @@ code, pre, kbd { font-family: var(--mono); }
 .copy-request { background: transparent; color: var(--muted); border: 0; padding: .35rem .2rem; }
 .copy-request:hover { color: #fff; text-decoration: underline; }
 .resource-band { background: var(--panel); border-bottom: 1px solid var(--line); }
-.resource-list { display: grid; grid-template-columns: repeat(3, 1fr); padding-block: 1.05rem; }
+.resource-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 1.05rem; }
 .resource-link {
   display: flex; align-items: center; gap: .83rem; padding: .35rem clamp(.8rem, 2.2vw, 2rem);
   color: var(--text); text-decoration: none;
@@ -224,6 +224,21 @@ code, pre, kbd { font-family: var(--mono); }
 .demos-icon { background: #1a4858; color: var(--accent); }
 .games-icon { background: #4a3e2d; color: var(--accent-2); }
 .theory-icon { background: #343659; color: #c3bdff; }
+.logging-icon { background: var(--ink); color: var(--bp-positive); }
+.console-choices { display: flex; flex-wrap: wrap; gap: .3rem; padding: .6rem 1.25rem 0; border: 0; margin: 0; }
+.console-choices label { position: relative; display: inline-flex; align-items: center; min-height: 36px; padding: .35rem .65rem; border: 1px solid transparent; border-radius: .4rem; color: var(--muted); font-size: .85rem; font-weight: 650; cursor: pointer; }
+.console-choices input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.console-choices label:has(:checked) { color: var(--accent); background: var(--panel); border-color: var(--line); }
+.console-choices label:hover { color: var(--text); }
+.console-choices label:has(:focus-visible) { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.console-trace { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .4rem; border-top: 1px solid var(--line); padding: .65rem 1.25rem; font-size: .85rem; }
+.console-trace small { color: var(--muted); }
+.request-console .run-request { background: var(--accent); color: var(--ink); border-color: var(--accent); min-height: 40px; }
+.request-console .copy-request { min-height: 40px; }
+@media (max-width: 860px) {
+  .resource-link .resource-arrow { display: none; }
+  .console-choices { padding-inline: .85rem; }
+}
 .resource-link strong, .resource-link small { display: block; }
 .resource-link strong { font-size: 1rem; font-weight: 700; }
 .resource-link small { font-size: .85rem; color: var(--muted); }

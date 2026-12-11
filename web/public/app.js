@@ -15,6 +15,8 @@
     json: "JSON-fil",
     mongodb: "MongoDB",
     postgres: "PostgreSQL",
+    prometheus: "Prometheus",
+    loki: "Loki",
     memory: "Memory",
     runtime: "Runtime",
     docs: "Docs",
@@ -592,7 +594,7 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
         </fieldset>` : ""}
         ${names.length ? `<div class="cat-params">${names.map(name => `
           <label><span>${escapeHtml(name)}</span>
-            <input data-path-param="${escapeHtml(name)}" required pattern="(?![.]{1,2}$).+" value="${escapeHtml(draft?.params[name] ?? paramDefaults[name] ?? "")}" autocomplete="off" placeholder="Indtast ${escapeHtml(name)}" />
+            <input data-path-param="${escapeHtml(name)}" required pattern="(?![.]{1,2}$).+" value="${escapeHtml(draft?.params[name] ?? ep.paramDefaults?.[name] ?? paramDefaults[name] ?? "")}" autocomplete="off" placeholder="Indtast ${escapeHtml(name)}" />
           </label>`).join("")}</div>` : ""}
         <details class="cat-query"${draft?.query ? " open" : ""}><summary>Redigér query-parametre</summary>
           <label>Parametre i URL’en <input id="demoQuery" type="text" spellcheck="false" value="${escapeHtml(draft?.query || "")}" /></label>
@@ -672,7 +674,10 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
     }
     if (restore) restore.onclick = () => {
       const saved = requestDrafts.get(ep);
-      for (const input of params) input.value = saved?.params[input.dataset.pathParam] ?? paramDefaults[input.dataset.pathParam] ?? "";
+      for (const input of params) {
+        const name = input.dataset.pathParam;
+        input.value = saved?.params[name] ?? ep.paramDefaults?.[name] ?? paramDefaults[name] ?? "";
+      }
       query.value = saved?.query || "";
       form.querySelector(".cat-query").open = true;
       selectExample(null);
@@ -927,6 +932,10 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
   renderAuthBar();
   if (backendsEl) renderBackends();
   renderCatalogShell();
+  document.getElementById("findEndpoint")?.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    requestAnimationFrame(() => listEl.querySelector("#catalogSearch").focus());
+  });
   if (!showLinkedEndpoint()) renderGroups();
   window.addEventListener("apier:vehicle-lookup", loadCallStats);
   loadCallStats();

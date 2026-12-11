@@ -4,13 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#061c30">
-  <meta name="description" content="Udforsk C#-tjenesternes målinger, hændelser og kode med Mercantec-login.">
+  <meta name="description" content="Følg API-opgavers egne kald fra svartid til C#-kode med Mercantec-login.">
   <title>Struktureret logging · API-opgaver</title>
   <link rel="icon" href="/favicon.ico?v=1">
   <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css?v=20261211stats">
   <link rel="stylesheet" href="/ui/code-format.css">
   <link rel="stylesheet" href="./logging.css">
+  <link rel="stylesheet" href="./chart.css">
+  <link rel="stylesheet" href="./events.css">
   <script defer src="/auth.js?v=20261211activity"></script>
   <script defer src="/ui/code-format.js"></script>
   <script type="module" src="./logging.js"></script>
@@ -24,56 +26,100 @@
   <main id="logging">
     <header class="log-hero"><div class="page-width">
       <nav class="crumb" aria-label="Brødkrummesti"><a href="/demo/">Demoer</a><span aria-hidden="true">/</span><span>Logging</span></nav>
-      <div class="hero-row"><div><h1>Struktureret logging</h1><p>Følg et API-kald fra grafen til hændelserne i C#.</p></div>
-        <div id="session-actions" class="actions" hidden><button type="button" class="btn ghost" id="refresh">Opdatér data</button><button type="button" class="plain" id="logout">Log ud</button></div>
+      <div class="hero-layout">
+        <div class="hero-copy"><h1>Struktureret logging</h1>
+          <p>Følg et kald gennem platformen, fra rutens svartid til den C#-kode, der skrev hændelsen.</p>
+          <div id="gate">
+            <button type="button" class="btn primary" id="login" hidden><span>Log ind med Mercantec</span></button>
+            <p id="gate-msg" role="status">Dashboardet kræver Mercantec-login.</p>
+            <noscript>Aktivér JavaScript for at åbne dashboardet.</noscript>
+          </div>
+        </div>
+        <figure id="pipeline" class="pipeline" aria-labelledby="pipeline-title">
+          <figcaption id="pipeline-title">Fra kode til dashboard</figcaption>
+          <div class="pipeline-source"><span class="glyph terminal" aria-hidden="true"></span><span>C#-tjenester</span></div>
+          <div class="pipeline-collector">OpenTelemetry Collector</div>
+          <div class="pipeline-outputs">
+            <div><strong>Prometheus</strong><span>90 dages målinger</span></div>
+            <div><strong>Loki</strong><span>30 dages tidslinjer</span></div>
+          </div>
+        </figure>
+        <div id="session-actions" class="actions" hidden>
+          <button type="button" class="btn ghost" id="refresh">Opdatér data</button>
+          <button type="button" class="plain" id="logout">Log ud</button>
+        </div>
       </div>
     </div></header>
-    <section class="page-width" id="gate" aria-labelledby="gate-title">
-      <div class="access-sheet"><img src="/ui/icons/terminal.svg" width="40" height="40" alt="">
-        <div><h2 id="gate-title">Adgang med Mercantec-login</h2><p id="gate-msg" role="status">Log ind for at åbne platformens egne målinger og tidslinjer.</p>
-          <button type="button" class="btn" id="login" hidden>Log ind med Mercantec</button>
-          <noscript>Aktivér JavaScript for at logge ind og åbne dashboardet.</noscript>
-        </div></div>
+    <section id="public-examples" class="page-width public-examples" aria-labelledby="public-examples-title">
+      <h2 id="public-examples-title">Vælg et forløb at undersøge</h2>
+      <div>
+        <a data-entry="country" href="?view=timelines&amp;kind=country"><span class="glyph earth" aria-hidden="true"></span><span><strong>Landeopslag</strong><small>Fra HTTP-kald til MongoDB</small></span></a>
+        <a data-entry="vehicle" href="?view=timelines&amp;kind=vehicle"><span class="glyph car" aria-hidden="true"></span><span><strong>Køretøjsopslag</strong><small>Validering og svar fra Motorregistret</small></span></a>
+        <a data-entry="job" href="?view=timelines&amp;kind=job"><span class="glyph blocks" aria-hidden="true"></span><span><strong>Billedsynkronisering</strong><small>Delresultater og genforsøg</small></span></a>
+      </div>
     </section>
-    <div id="workspace" class="page-width" hidden>
-      <section id="metrics" aria-labelledby="metrics-title">
-        <div class="section-bar"><div><h2 id="metrics-title">Trafik og svartid</h2><p class="hint">Alle afsluttede kald til C#-tjenesterne.</p></div>
-          <div class="toolbar"><label>Tjeneste<select id="service"><option value="">Begge tjenester</option><option value="opgaver-api">Hoved-API</option><option value="opgaver-dmr-http">Motorregistret</option></select></label>
-          <label>Periode<select id="days"><option value="1">24 timer</option><option value="7">7 dage</option><option value="30">30 dage</option><option value="90">90 dage</option></select></label></div>
-        </div>
-        <div id="metrics-msg" role="status" class="notice" hidden></div>
-        <div id="metrics-content" hidden>
-          <div class="scope" id="scope" hidden><span id="scope-name"></span><button type="button" class="plain" id="route-timelines" hidden>Åbn rutens forløb</button><button type="button" class="plain" id="clear-route">Vis alle ruter</button></div>
-          <div class="metrics-strip" id="metric-picker" role="group" aria-label="Vælg en måling til grafen"></div>
-          <figure class="chart-sheet">
-            <figcaption class="chart-head"><div><h3 id="chart-title"></h3><span id="chart-note"></span></div><output id="chart-value"></output></figcaption>
-            <div class="plot-box"><canvas id="chart" role="img"></canvas><p class="plot-empty" id="chart-empty" hidden>Ingen målepunkter i denne periode.</p></div>
-            <div class="chart-foot"><span id="chart-from"></span><span id="chart-to"></span></div>
-            <details class="chart-data"><summary>Se datapunkter som tabel</summary><div id="data-table"></div></details>
-          </figure>
-          <div class="source-grid">
-            <section aria-labelledby="status-title"><h3 id="status-title">HTTP-status</h3><div id="statuses"></div></section>
-            <section aria-labelledby="job-title"><h3 id="job-title">Billedsynkronisering</h3><div id="job-outcomes"></div></section>
+    <div id="workspace" hidden>
+      <div class="workspace-nav"><div class="page-width">
+        <nav aria-label="Dashboardets visninger">
+          <a data-view="overview" href="?view=overview"><span class="glyph chart-icon" aria-hidden="true"></span>Overblik</a>
+          <a data-view="timelines" href="?view=timelines"><span class="glyph activity" aria-hidden="true"></span>Tidslinjer</a>
+        </nav>
+        <span class="last-sync" id="last-sync"></span>
+      </div></div>
+      <div class="page-width work-area">
+        <section id="metrics" aria-labelledby="metrics-title">
+          <header class="section-bar"><div><h2 id="metrics-title">Trafik og svartid</h2><p class="hint">Afsluttede kald til platformens C#-tjenester.</p></div>
+            <div class="toolbar"><label>Tjeneste<select id="service"><option value="">Begge tjenester</option><option value="opgaver-api">Hoved-API</option><option value="opgaver-dmr-http">Motorregistret</option></select></label>
+            <label>Periode<select id="days"><option value="1">24 timer</option><option value="7">7 dage</option><option value="30">30 dage</option><option value="90">90 dage</option></select></label></div>
+          </header>
+          <p id="metrics-msg" role="status" class="notice" hidden></p>
+          <div class="overview-grid">
+            <div class="metric-column">
+              <div id="metrics-content" hidden>
+                <div class="scope" id="scope" hidden><code id="scope-name"></code><button type="button" class="plain" id="route-timelines" hidden>Åbn rutens forløb</button><button type="button" class="plain" id="clear-route">Vis alle ruter</button></div>
+                <div class="metrics-strip" id="metric-picker" role="group" aria-label="Vælg en måling til grafen"></div>
+                <figure class="chart-sheet">
+                  <figcaption class="chart-head"><div><h3 id="chart-title"></h3><span id="chart-note"></span></div><output id="chart-value"></output></figcaption>
+                  <div class="plot-box"><canvas id="chart" role="img"></canvas><p class="plot-empty" id="chart-empty" hidden>Ingen målepunkter i denne periode.</p></div>
+                  <div class="chart-foot"><span id="chart-from"></span><span id="chart-to"></span></div>
+                  <details class="chart-data"><summary>Se datapunkter som tabel</summary><div id="data-table"></div></details>
+                </figure>
+              </div>
+            </div>
+            <aside class="examples" aria-labelledby="examples-title">
+              <h3 id="examples-title">Åbn et eksempel</h3>
+              <a data-example="country" href="?view=timelines&amp;kind=country"><span class="glyph earth" aria-hidden="true"></span><span><strong>Landeopslag</strong><small>Følg en søgning i MongoDB</small></span><span class="direction" aria-hidden="true">›</span></a>
+              <a data-example="vehicle" href="?view=timelines&amp;kind=vehicle"><span class="glyph car" aria-hidden="true"></span><span><strong>Køretøjsopslag</strong><small>Nummerplade eller stelnummer</small></span><span class="direction" aria-hidden="true">›</span></a>
+              <a data-example="job" href="?view=timelines&amp;kind=job"><span class="glyph blocks" aria-hidden="true"></span><span><strong>Billedsynkronisering</strong><small>Se et baggrundsjob pr. datasæt</small></span><span class="direction" aria-hidden="true">›</span></a>
+            </aside>
           </div>
-          <details class="route-sheet" id="routes-sheet"><summary>Ruter i perioden <span id="route-count"></span></summary>
-            <label class="route-filter">Find en rute<input id="route-search" type="search" placeholder="Søg på rute, metode eller tjeneste"></label>
-            <div class="table-wrap" id="routes-table"></div>
-          </details>
-        </div>
-      </section>
-      <section id="timelines" aria-labelledby="timelines-title">
-        <div class="section-bar"><div><h2 id="timelines-title">Hændelsesforløb</h2><p class="hint">Åbn et gemt forløb fra de seneste 30 dage.</p></div>
-          <label>Vis forløb<select id="kind"><option value="">API-kald og job</option><option value="country">Landeopslag</option><option value="vehicle">Nummerplade og stelnummer</option><option value="http">Alle typer API-kald</option><option value="job">Billedsynkronisering</option></select></label>
-        </div>
-        <div class="inspector">
-          <div class="timeline-index"><h3>Seneste forløb</h3><p id="list-msg" class="hint" role="status"></p><ul id="timeline-list"></ul></div>
-          <section aria-labelledby="detail-title" class="detail" id="detail" tabindex="-1">
-            <div class="detail-head"><h3 id="detail-title">Tidslinje</h3><button type="button" id="copy" class="plain" hidden>Kopiér link</button></div>
-            <p id="detail-msg" class="hint" role="status">Vælg et forløb for at se hændelser, kode og JSON-felter.</p>
-            <div id="detail-content"></div>
-          </section>
-        </div>
-      </section>
+          <div id="metrics-tables" hidden>
+            <div class="source-grid">
+              <section aria-labelledby="status-title"><h3 id="status-title">HTTP-status</h3><div id="statuses"></div></section>
+              <section aria-labelledby="job-title"><h3 id="job-title">Billedsynkronisering</h3><div id="job-outcomes"></div></section>
+            </div>
+            <details class="route-sheet" id="routes-sheet"><summary>Udforsk ruter <span id="route-count"></span></summary>
+              <label class="route-filter">Find en rute<input id="route-search" type="search" placeholder="Søg på rute, metode eller tjeneste"></label>
+              <div class="table-wrap" id="routes-table"></div>
+            </details>
+          </div>
+        </section>
+        <section id="timelines" aria-labelledby="timelines-title" hidden>
+          <header class="section-bar"><div><h2 id="timelines-title">Hændelsesforløb</h2><p class="hint">Vælg et kald eller et job fra de seneste 30 dage.</p></div>
+            <label>Vis forløb<select id="kind"><option value="">Alle forløb</option><option value="country">Landeopslag</option><option value="vehicle">Nummerplade og stelnummer</option><option value="job">Billedsynkronisering</option><option value="http">Alle API-kald</option></select></label>
+          </header>
+          <div class="inspector" id="inspector">
+            <div class="timeline-index"><h3 id="list-title" tabindex="-1">Seneste forløb</h3><p id="list-msg" class="hint" role="status"></p><ul id="timeline-list" aria-labelledby="list-title"></ul></div>
+            <section aria-labelledby="detail-title" class="detail" id="detail" tabindex="-1">
+              <button type="button" id="back-to-list" class="plain">Tilbage til forløbene</button>
+              <div class="detail-head"><h3 id="detail-title">Tidslinje</h3><button type="button" id="copy" class="btn ghost" hidden>Kopiér link</button></div>
+              <p id="detail-msg" class="notice" role="status">Vælg et forløb for at se hændelser, kode og JSON-felter.</p>
+              <button id="retry-detail" class="btn ghost" type="button" hidden>Hent hændelser igen</button>
+              <div id="detail-content"></div>
+            </section>
+          </div>
+        </section>
+      </div>
     </div>
   </main>
   <footer class="log-footer"><div class="page-width"><span>Mercantec API-opgaver</span><a href="/demo/stats/">Platformen i tal</a></div></footer>

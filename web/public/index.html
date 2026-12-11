@@ -8,7 +8,7 @@
   <title>API-opgaver · Mercantec</title>
   <link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48" type="image/x-icon">
   <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=20261211stats">
+  <link rel="stylesheet" href="/styles.css?v=20261211logux">
   <link rel="stylesheet" href="/catalog-ui.css?v=20261211a">
   <link rel="stylesheet" href="/ui/code-format.css">
   <link rel="stylesheet" href="/ui/vehicle-lookup.css?v=20261211a">
@@ -49,14 +49,20 @@
           <p class="intro-source">Mercantec <span aria-hidden="true">/</span> Programmering</p>
           <h1 id="intro-title">API’er til dit<br><em>næste projekt.</em></h1>
           <p class="intro-lede">Byg med data fra Motorregistret, Pokémon og meget mere. Find et endpoint, prøv et kald, og tag koden med ind i dit projekt.</p>
-          <a class="btn primary intro-cta" href="#katalog">Udforsk kataloget <span class="ui-icon" style="--icon:url('/ui/icons/arrow-right.svg')" aria-hidden="true"></span></a>
+          <a class="btn primary intro-cta" href="#katalog" id="findEndpoint"><span class="ui-icon" style="--icon:url('/ui/icons/search.svg')" aria-hidden="true"></span> Find et endpoint</a>
         </section>
 
         <section class="request-console" aria-labelledby="console-title">
           <div class="console-heading">
             <h2 id="console-title"><span class="ui-icon" style="--icon:url('/ui/icons/terminal.svg')" aria-hidden="true"></span> API-konsol</h2>
-            <a href="/demo/motorregister/">Motorregistret <span class="ui-icon" style="--icon:url('/ui/icons/arrow-up-right.svg')" aria-hidden="true"></span></a>
+            <a id="sampleDemo" href="/demo/motorregister/">Åbn demo <span class="ui-icon" style="--icon:url('/ui/icons/arrow-up-right.svg')" aria-hidden="true"></span></a>
           </div>
+          <fieldset id="sampleChoices" class="console-choices" hidden>
+            <legend class="sr-only">Vælg et API-kald</legend>
+            <label><input type="radio" name="sample" value="makes" checked> Bilmærker</label>
+            <label><input type="radio" name="sample" value="country"> Landeopslag</label>
+            <label><input type="radio" name="sample" value="pokemon"> Pokémon</label>
+          </fieldset>
           <div class="console-request">
             <span class="request-method">GET</span>
             <code data-code-language="url">/api/v1/motorregister/makes?kindId=1&amp;q=volvo&amp;limit=1</code>
@@ -75,6 +81,7 @@
             <button class="copy-request" type="button" id="copySample"><span class="ui-icon" style="--icon:url('/ui/icons/copy.svg')" aria-hidden="true"></span><span>Kopiér URL</span></button>
             <span class="sr-only" role="status" id="copyStatus"></span>
           </div>
+          <a href="/demo/logging/?view=timelines&amp;kind=country" id="sampleTimelines" class="console-trace" hidden>Se nylige landeopslag i C# <small>Mercantec-login</small></a>
         </section>
       </div>
     </div>
@@ -93,6 +100,10 @@
           <span class="resource-icon theory-icon"><span class="ui-icon" style="--icon:url('/ui/icons/book-open.svg')" aria-hidden="true"></span></span>
           <span><strong>Teori</strong><small>Lær at bruge API’er i Blazor</small></span><span class="resource-arrow" aria-hidden="true"></span>
         </a>
+        <a href="/demo/logging/" class="resource-link">
+          <span class="resource-icon logging-icon"><span class="ui-icon" style="--icon:url('/ui/icons/activity.svg')" aria-hidden="true"></span></span>
+          <span><strong>Logging</strong><small>Følg et kald i C#</small></span><span class="resource-arrow" aria-hidden="true"></span>
+        </a>
       </div>
     </nav>
 
@@ -100,7 +111,6 @@
       <header class="catalog-intro">
         <div><h2 id="catalog-title">Endpoint-katalog</h2><p>Vælg et emne, eller søg efter det kald, du vil prøve.</p></div>
         <div class="catalog-links">
-          <a class="docs-link" href="/demo/logging/"><span class="ui-icon" style="--icon:url('/ui/icons/terminal.svg')" aria-hidden="true"></span> Struktureret logging</a>
           <a class="docs-link" href="/stats/"><span class="ui-icon" style="--icon:url('/ui/icons/activity.svg')" aria-hidden="true"></span> Se kaldsstatistik</a>
           <a class="docs-link" href="/swagger"><span class="ui-icon" style="--icon:url('/ui/icons/braces.svg')" aria-hidden="true"></span> Swagger <span class="ui-icon" style="--icon:url('/ui/icons/arrow-up-right.svg')" aria-hidden="true"></span></a>
         </div>
@@ -142,10 +152,10 @@
   </aside>
 
   <script src="/ui/code-format.js?v=20261211a"></script>
-  <script src="/data.js?v=20261211stats"></script>
+  <script src="/data.js?v=20261211logux"></script>
   <script src="/auth.js?v=20261211stats"></script>
-  <script src="/ui/vehicle-lookup.js?v=20261211stats"></script>
-  <script src="/app.js?v=20261211stats"></script>
-  <script src="/home.js?v=20261210json"></script>
+  <script src="/ui/vehicle-lookup.js?v=20261211logux"></script>
+  <script src="/app.js?v=20261211logux"></script>
+  <script src="/home.js?v=20261211logux"></script>
 </body>
 </html>

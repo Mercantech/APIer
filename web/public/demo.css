@@ -108,6 +108,10 @@
 }
 .feature-symbol .ui-icon { width: 1.55rem; height: 1.55rem; }
 .library-feature strong, .library-feature small { display: block; }
+.library-feature-list { display: grid; gap: .55rem; }
+.library-feature-list .library-feature { padding: .85rem 1rem; }
+.library-logging { border-left-color: var(--accent-2); }
+.library-logging .feature-symbol { color: var(--accent-2); background: var(--ink); }
 .library-feature strong { font-size: 1rem; }
 .library-feature small { margin-top: .2rem; color: var(--muted); font-size: .86rem; line-height: 1.5; }
 .library-feature > .ui-icon, .library-random > .ui-icon:last-child { width: 1rem; height: 1rem; }

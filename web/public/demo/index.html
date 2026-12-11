@@ -6,7 +6,7 @@
     <title>Demoer · API-opgaver</title>
     <meta name="description" content="Udforsk datasæt fra API-kataloget, prøv demoerne og spil med data." />
     <link rel="stylesheet" href="/styles.css?v=20261210blueprint" />
-    <link rel="stylesheet" href="/demo.css?v=20261210blueprint" />
+    <link rel="stylesheet" href="/demo.css?v=20261211logux" />
     <link rel="stylesheet" href="/ui/code-format.css" />
     <script defer src="/ui/code-format.js"></script>
     <script defer src="/demo/library.js?v=20261210ux"></script>
@@ -30,11 +30,18 @@
           <h1 class="brand">Demoer</h1>
           <p class="lede">Se, hvad du kan bygge med et API-kald. Vælg et datasæt, og gå på opdagelse i de data, dit eget projekt kan hente.</p>
         </header>
+        <div class="library-feature-list">
+        <a class="library-feature library-logging" href="/demo/logging/">
+          <span class="feature-symbol"><span class="ui-icon" style="--icon:url('/ui/icons/activity.svg')" aria-hidden="true"></span></span>
+          <span><strong>Følg et kald i C#</strong><small>Åbn grafen, se hændelserne, og læs koden. Kræver Mercantec-login.</small></span>
+          <span class="ui-icon" style="--icon:url('/ui/icons/arrow-right.svg')" aria-hidden="true"></span>
+        </a>
         <a class="library-feature" href="/demo/spil/">
           <span class="feature-symbol"><span class="ui-icon" style="--icon:url('/ui/icons/gamepad-2.svg')" aria-hidden="true"></span></span>
           <span><strong>Spil med API-data</strong><small>Gæt flag, genkend Pokémon, eller test din viden om Minecraft.</small></span>
           <span class="ui-icon" style="--icon:url('/ui/icons/arrow-right.svg')" aria-hidden="true"></span>
         </a>
+        </div>
       </div>
       <div class="library-tools" hidden>
         <label class="library-search"><span class="ui-icon" style="--icon:url('/ui/icons/search.svg')" aria-hidden="true"></span><span class="demo-sr">Søg efter demoer</span>
@@ -125,7 +132,7 @@
       <section class="library-group" data-topic="drift" aria-labelledby="topic-drift">
         <h2 id="topic-drift">Drift</h2>
         <div class="library-grid">
-          <a class="library-card" href="/demo/logging/" data-keywords="logging logs hændelser tidslinjer C# OpenTelemetry Prometheus Loki">
+          <a class="library-card" href="/demo/logging/" data-keywords="logging logs hændelser tidslinjer landeopslag nummerplade stelnummer billedsynkronisering C# OpenTelemetry Prometheus Loki">
             <span class="library-symbol"><span class="ui-icon" style="--icon:url('/ui/icons/terminal.svg')" aria-hidden="true"></span></span>
             <h3>Struktureret logging</h3>
             <p>Følg C#-kald og billedsynkronisering fra måling til loghændelse med Mercantec-login.</p>
