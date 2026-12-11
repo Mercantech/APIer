@@ -17,7 +17,7 @@
     503: "Motorregistret er midlertidigt utilgængeligt."
   };
 
-  function mount(container, { returnTo, onKindChange }) {
+  function mount(container, { returnTo, onKindChange, renderProfile }) {
     const auth = window.ApierAuth;
     const choiceKey = "apier_lookup_kind:" + returnTo;
     const form = document.createElement("form");
@@ -54,6 +54,18 @@
     const result = form.querySelector(".vl-result");
     const output = result.querySelector("pre");
     const copy = form.querySelector(".vl-copy");
+    const resultHeading = result.querySelector(".vl-result-bar strong");
+    let profile;
+    let rawView;
+    if (renderProfile) {
+      profile = document.createElement("section");
+      rawView = document.createElement("details");
+      rawView.className = "vl-raw-view";
+      const summary = document.createElement("summary");
+      summary.textContent = "Vis hele JSON-svaret";
+      rawView.append(summary, ...result.childNodes);
+      result.append(profile, rawView);
+    }
     let active;
     let copyTimer;
     let example;
@@ -76,7 +88,9 @@
       clearTimeout(copyTimer);
       copy.textContent = "Kopiér JSON";
       output.replaceChildren();
-      result.querySelector("strong").textContent = "";
+      resultHeading.textContent = "";
+      profile?.replaceChildren();
+      if (rawView) rawView.open = false;
       result.hidden = true;
       announce("");
       showAccess();
@@ -167,9 +181,13 @@
         announce(`HTTP ${response.status} · ${elapsed} ms · ${message}`, !response.ok);
         if (!raw || !response.headers.get("content-type")?.includes("json")) return;
         const data = JSON.parse(raw);
-        result.querySelector("strong").textContent = response.ok
-          ? [data.make, data.model, data.variant].filter(Boolean).join(" ") || "Svar"
-          : "Fejlsvar";
+        const vehicleTitle = [data.make, data.model, data.variant].filter(Boolean).join(" ") || "Svar";
+        resultHeading.textContent = response.ok ? vehicleTitle : "Fejlsvar";
+        if (profile) {
+          if (response.ok) profile.replaceChildren(renderProfile(data));
+          rawView.open = !response.ok;
+          resultHeading.textContent = response.ok ? "JSON" : "Fejlsvar";
+        }
         // Full responses contain hundreds of nested technical fields. Keep the
         // complete reply copyable even above the syntax-highlighting limit.
         window.ApierCode.render(output, raw, "json", 12000);

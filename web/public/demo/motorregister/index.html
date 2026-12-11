@@ -1,87 +1,133 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="da">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Motorregistret | API-opgaver</title>
-  <link rel="stylesheet" href="/styles.css?v=20261210blueprint" />
-  <link rel="stylesheet" href="/demo.css?v=20261210blueprint" />
-  <link rel="stylesheet" href="/ui/code-format.css" />
-  <link rel="stylesheet" href="/demo/motorregister/catalog.css?v=20261210lookup" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Udforsk Danmarks registrerede køretøjer. Se fordelingen af mærker og køretøjsarter, find modelvarianter og slå nummerplader og stelnumre op med Mercantec-login.">
+  <title>Motorregistret · Danmark på hjul | API-opgaver</title>
+  <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./bus-blueprint.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="/styles.css?v=20261210blueprint">
+  <link rel="stylesheet" href="/ui/code-format.css">
+  <link rel="stylesheet" href="/ui/vehicle-lookup.css?v=20261211a">
+  <link rel="stylesheet" href="./catalog.css?v=20261211atlas">
+  <link rel="stylesheet" href="./figures.css?v=20261211atlas">
+  <link rel="stylesheet" href="./lookup.css?v=20261211atlas">
+  <link rel="stylesheet" href="./explorer.css?v=20261211atlas">
+  <script defer src="/ui/code-format.js?v=20261211a"></script>
+  <script defer src="/auth.js?v=20261211a"></script>
+  <script defer src="/ui/vehicle-lookup.js?v=20261211demo"></script>
+  <script defer src="./diagram.js?v=20261211atlas"></script>
+  <script defer src="./figures.js?v=20261211atlas"></script>
+  <script defer src="./lookup.js?v=20261211atlas"></script>
+  <script defer src="./app.js?v=20261211atlas"></script>
 </head>
-<body>
-    <a href="#demo-content" class="demo-skip">Gå til indhold</a>
-    <header class="site-masthead">
-      <div class="site-masthead-inner">
-        <a class="site-wordmark" href="/">API-opgaver</a>
-        <nav class="site-nav" aria-label="Hovednavigation">
-          <a href="/#katalog">Katalog</a>
-          <a href="/demo/" aria-current="location">Demoer</a>
-          <a href="/teori/">Teori</a>
-          <a href="/docs/">API-docs</a>
-        </nav>
-      </div>
-    </header>
-  <main id="demo-content" class="demo-shell">
-    <div class="demo-context">
-      <nav class="demo-trail" aria-label="Brødkrummesti">
-        <a href="/demo/">Demoer</a>
-        <span aria-current="page">Motorregistret</span>
+<body class="register-page">
+  <a class="skip-link" href="#demo-content">Gå til indhold</a>
+  <header class="site-masthead">
+    <div class="site-masthead-inner">
+      <a class="site-wordmark" href="/">API-opgaver</a>
+      <nav class="site-nav" aria-label="Hovednavigation">
+        <a href="/#katalog">Katalog</a><a href="/demo/" aria-current="location">Demoer</a><a href="/teori/">Teori</a><a href="/docs/">API-docs</a>
       </nav>
-      <a class="demo-context-link" href="/#cat-motorregister">Se endpoints <span class="ui-icon" style="--icon:url('/ui/icons/arrow-up-right.svg')" aria-hidden="true"></span></a>
     </div>
-    <header class="demo-hero">
-      <h1 class="brand">Motorregistret</h1>
-      <p class="lede">Slå et køretøj op, eller find mærker, modeller og varianter i Motorstyrelsens udtræk.</p>
-      <p class="demo-meta-line" id="dataset"></p>
-    </header>
-    <section class="vehicle-lookup" aria-labelledby="lookup-title">
-      <h2 id="lookup-title">Slå et køretøj op</h2>
-      <p id="lookup-sign-in-text">Log ind med Mercantec for at søge efter nummerplade eller stelnummer.</p>
-      <button id="lookup-sign-in" class="btn primary" type="button" hidden>Log ind med Mercantec</button>
-      <form id="lookup-form" class="catalog-fields lookup-fields" hidden>
-        <label>Søg efter
-          <select id="lookup-kind" name="kind">
-            <option value="plate">Nummerplade</option>
-            <option value="vin">Stelnummer (VIN)</option>
-          </select>
-        </label>
-        <label><span id="lookup-key-label">Nummerplade</span>
-          <input id="lookup-value" name="value" maxlength="64" required
-                 autocomplete="off" autocapitalize="characters" spellcheck="false" />
-        </label>
-        <button id="lookup-submit" type="submit" class="btn primary">Søg</button>
-      </form>
-      <p id="lookup-status" class="demo-status" role="status" hidden></p>
-      <section id="lookup-result" aria-labelledby="lookup-result-title" hidden>
-        <h3 id="lookup-result-title"></h3>
-        <p id="lookup-source" class="demo-meta-line"></p>
-        <div id="lookup-technical"></div>
-      </section>
-    </section>
-    <section aria-labelledby="catalog-title">
-      <h2 id="catalog-title">Mærker og modeller</h2>
-      <div class="catalog-fields">
-        <label>Køretøjsart<select id="kind" disabled><option value="">Vælg køretøjsart</option></select></label>
-        <label>Mærke<select id="make" disabled><option value="">Vælg mærke</option></select></label>
-        <label>Model<select id="model" disabled><option value="">Vælg model</option></select></label>
+  </header>
+  <main id="demo-content">
+    <div class="register-spread">
+      <div class="register-wrap">
+        <div class="register-path">
+          <nav aria-label="Brødkrummesti"><a href="/demo/">Demoer</a><span aria-hidden="true">/</span><strong aria-current="page">Motorregistret</strong></nav>
+          <a class="register-docs" href="/docs/#post-api-v1-motorregister-lookup">API-reference <span class="ui-icon" aria-hidden="true" style="--icon:url('/ui/icons/arrow-up-right.svg')"></span></a>
+        </div>
+        <div class="register-hero">
+          <header class="register-cover">
+            <h1><span class="sr-only">Motorregistret. </span>Danmark<br><em>på hjul.</em></h1>
+            <p>Udforsk Motorstyrelsens data fra landets mest udbredte mærker til motoreffekten på ét køretøj.</p>
+            <div class="register-actions">
+              <a class="register-action" href="#opslag"><span class="ui-icon" aria-hidden="true" style="--icon:url('/ui/icons/search.svg')"></span>Slå et køretøj op</a>
+              <a class="register-secondary" href="#dmr-distribution">Udforsk tallene</a>
+            </div>
+          </header>
+          <figure class="register-drawing">
+            <div class="register-view">
+              <img src="./bus-blueprint.webp" width="1380" height="920" fetchpriority="high" alt="Teknisk illustration af en elbus, set skråt forfra.">
+              <div class="register-points" role="group" aria-label="Vælg et teknisk felt på bussen">
+                <button type="button" class="register-point point-motor" aria-pressed="true" aria-controls="data-annotation" data-field="motor">Motor</button>
+                <button type="button" class="register-point point-seats" aria-pressed="false" aria-controls="data-annotation" data-field="seats">Sæder</button>
+                <button type="button" class="register-point point-weight" aria-pressed="false" aria-controls="data-annotation" data-field="weight">Vægt</button>
+              </div>
+            </div>
+            <figcaption class="register-annotation" id="data-annotation" aria-live="polite">
+              <div><strong id="annotation-title">Største motoreffekt</strong><code id="annotation-field">KoeretoejMotorStoersteEffekt</code></div>
+              <span id="annotation-unit" title="Enhed">kW</span>
+            </figcaption>
+          </figure>
+        </div>
       </div>
-      <p id="status" class="demo-status" role="status">Henter datasæt …</p>
-      <button id="retry" class="btn ghost sm" type="button" hidden>Prøv igen</button>
-      <section id="variants" hidden aria-labelledby="variant-title">
-        <h2 id="variant-title">Varianter</h2>
-        <table>
-          <thead><tr><th scope="col">Variant</th><th scope="col">DMR-kode</th></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
-        <button id="more" class="btn ghost sm" type="button" hidden>Vis flere varianter</button>
-      </section>
-      <p class="call-box"><a id="api-call" href="/api/v1/motorregister/dataset"><code data-code-language="http">GET /api/v1/motorregister/dataset</code></a></p>
+    </div>
+    <div class="register-metrics">
+      <div class="register-wrap" id="dmr-scale" aria-label="Nøgletal fra Motorregistret"><p>Henter registrets nøgletal …</p></div>
+    </div>
+    <div class="register-wrap register-body">
+      <nav class="register-contents" aria-label="På denne side">
+        <a href="#dmr-distribution">Fordeling</a><a href="#opslag">Køretøjsopslag</a><a href="#katalog">Mærker og modeller</a>
+      </nav>
+      <section id="dmr-distribution" aria-label="Fordeling af køretøjer"></section>
+    <section id="opslag" class="dmr-lookup" aria-labelledby="lookup-title">
+      <div class="dmr-lookup-intro">
+        <h2 id="lookup-title">Slå et køretøj op</h2>
+        <p>Brug dit Mercantec-login til at se motor, vægt og registrering. Prøv rutebussens nummer, eller indtast dit eget.</p>
+      </div>
+      <div id="lookup-workbench"></div>
+      <noscript><p>Aktivér JavaScript for at logge ind og slå et køretøj op.</p></noscript>
     </section>
+    <section class="mr-explorer" id="katalog" aria-labelledby="catalog-title">
+      <header class="mx-heading">
+        <h2 id="catalog-title">Mærker og modeller</h2>
+        <p>Følg en model fra køretøjsart til den enkelte variant i Motorregistret.</p>
+      </header>
+      <div class="mx-workbench">
+        <div class="mx-selectors">
+          <h3>Vælg en model</h3>
+          <div class="mx-presets" role="group" aria-label="Prøv en model">
+            <button type="button" data-preset="volvo" aria-pressed="false" disabled>Volvo C40</button>
+            <button type="button" data-preset="honda" aria-pressed="false" disabled>Honda CB 500</button>
+          </div>
+          <div class="mx-fields">
+            <label for="kind">Køretøjsart</label>
+            <select id="kind" disabled><option value="">Vælg køretøjsart</option></select>
+            <label for="make">Mærke</label>
+            <select id="make" disabled><option value="">Vælg mærke</option></select>
+            <label for="model">Model</label>
+            <select id="model" disabled><option value="">Vælg model</option></select>
+          </div>
+        </div>
+        <div class="mx-results">
+          <div class="mx-result-head">
+            <div>
+              <p class="mx-caption">Varianter</p>
+              <h3 id="variant-title">Vælg en model</h3>
+            </div>
+            <span class="mx-model-code" id="model-code" hidden></span>
+          </div>
+          <p id="status" role="status">Henter kataloget …</p>
+          <button id="retry" class="mx-more" type="button" hidden>Prøv igen</button>
+          <div id="variants" hidden>
+            <table aria-labelledby="variant-title">
+              <thead><tr><th scope="col">Variantbetegnelse</th><th scope="col">DMR-kode</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+            <button id="more" class="mx-more" type="button" hidden>Vis flere varianter</button>
+          </div>
+        </div>
+      </div>
+      <div class="mx-request">
+        <a id="api-call" href="/api/v1/motorregister/kinds" target="_blank" rel="noopener noreferrer"><code data-code-language="http">GET /api/v1/motorregister/kinds</code><span class="ui-icon" style="--icon:url('/ui/icons/arrow-up-right.svg')" aria-hidden="true"></span></a>
+      </div>
+    </section>
+      <noscript><p>Aktivér JavaScript for at udforske diagrammet og modelkataloget. <a href="./figures.json">Åbn registerets nøgletal som JSON</a>.</p></noscript>
+    </div>
   </main>
-  <script src="/ui/code-format.js"></script>
-  <script src="/demo/motorregister/app.js" defer></script>
-  <script src="/auth.js?v=20261210lookup" defer></script>
-  <script src="/demo/motorregister/lookup.js?v=20261210lookup" defer></script>
+  <footer class="register-footer"><div class="register-wrap"><a href="/demo/">Alle demoer</a><a href="/#cat-motorregister">Motorregistret i API-kataloget <span class="ui-icon" aria-hidden="true" style="--icon:url('/ui/icons/arrow-up-right.svg')"></span></a></div></footer>
 </body>
 </html>

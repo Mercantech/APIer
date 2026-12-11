@@ -1,0 +1,67 @@
+.mr-explorer { min-width: 0; scroll-margin-block-start: 5.2rem; }
+.mx-heading { margin-block-end: 1.4rem; }
+.mx-heading h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.75rem, 3.8vw, 2.85rem);
+  letter-spacing: -.05em;
+  line-height: 1.1;
+}
+.mx-heading p { max-width: 58ch; margin: .55rem 0 0; color: var(--muted); }
+.mx-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.45fr);
+  border: 1px solid var(--line);
+  background: var(--ink);
+  overflow: hidden;
+  border-radius: .65rem .65rem 0 0;
+}
+.mx-selectors, .mx-results { padding: clamp(1.15rem, 2.7vw, 2rem); min-width: 0; }
+.mx-selectors { background: var(--panel); border-inline-end: 1px solid var(--line); }
+.mx-selectors h3 { margin: 0; font-size: 1.1rem; letter-spacing: -.025em; }
+.mx-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .85rem 1.6rem; }
+.mx-presets button, .mx-more {
+  display: inline-flex; align-items: center; justify-content: center;
+  font: 650 .85rem/1.35 var(--font); min-height: 2.5rem; border: 1px solid var(--line);
+  border-radius: 5px; background: var(--ink); color: var(--text); padding: .45rem .8rem;
+}
+.mx-presets button:hover:enabled, .mx-more:hover:enabled { color: var(--accent); border-color: var(--accent); }
+.mx-presets button[aria-pressed="true"] { color: var(--accent); background: var(--panel-2); border-color: var(--accent); }
+.mx-fields { display: grid; align-content: start; gap: .38rem; }
+.mx-fields label { font-size: .87rem; font-weight: 650; color: var(--muted); }
+.mx-fields label:not(:first-child) { margin-top: .65rem; }
+.mx-fields select {
+  display: block; min-width: 0; width: 100%; max-width: 100%; min-height: 2.85rem;
+  font: 550 1rem/1.35 var(--font); padding: .5rem .65rem; border-radius: 5px;
+  color: var(--text); background: var(--ink); border: 1px solid var(--bp-line);
+}
+.mx-fields select:enabled:hover { border-color: var(--accent); }
+.mx-fields select:disabled, .mx-presets button:disabled, .mx-more:disabled { border-color: var(--line); color: var(--muted); opacity: .8; }
+.mx-result-head { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .55rem 1rem; }
+.mx-caption { color: var(--muted); font-size: .86rem; font-weight: 600; margin: 0 0 .25rem; }
+.mx-results h3 { color: var(--text); font-size: clamp(1.4rem,3vw,2.1rem); line-height: 1.1; letter-spacing: -.04em; margin: 0; overflow-wrap: anywhere; }
+.mx-model-code { color: var(--muted); font: .79rem/1.45 var(--mono); overflow-wrap: anywhere; }
+.mx-results [role="status"] { color: var(--muted); font-size: .89rem; margin: .5rem 0 1.1rem; }
+.mx-results [role="status"].mx-error { color: var(--danger); }
+.mx-results table { width: 100%; border-collapse: collapse; }
+.mx-results th, .mx-results td { padding: .55rem .1rem; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--line); }
+.mx-results th { color: var(--muted); font-size: .78rem; font-weight: 650; border-top: 1px solid var(--line); }
+.mx-results td { font-size: .94rem; overflow-wrap: anywhere; }
+.mx-results td:first-child { padding-inline-end: .7rem; }
+.mx-results th:last-child, .mx-results td:last-child { text-align: right; }
+.mx-results td:last-child { color: var(--accent); font: .83rem/1.4 var(--mono); }
+.mx-more { margin-top: .9rem; }
+.mx-request {
+  padding: .7rem clamp(1.15rem, 2.7vw, 2rem);
+  background: var(--ink); border: 1px solid var(--line); border-top: 0;
+  border-radius: 0 0 .65rem .65rem;
+}
+.mx-request a { display: flex; gap: .7rem; justify-content: space-between; align-items: center; text-decoration: none; }
+.mx-request a:hover { text-decoration: underline; }
+.mx-request code { min-width: 0; overflow-wrap: anywhere; font: .82rem/1.5 var(--mono); }
+.mr-explorer :is(button, select, a):focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+@media (max-width: 42rem) {
+  .mx-workbench { grid-template-columns: minmax(0, 1fr); }
+  .mx-selectors { border-inline-end: none; border-bottom: 1px solid var(--line); }
+  .mx-presets { margin-block-end: 1.1rem; }
+}

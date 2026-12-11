@@ -1,0 +1,135 @@
+.dmr-lookup {
+  scroll-margin-top: 6rem;
+  display: grid;
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+  align-items: start;
+  gap: clamp(1.25rem, 4vw, 4.5rem);
+  border-top: 1px solid var(--line);
+  padding-block: clamp(2.5rem, 5vw, 5rem);
+}
+.dmr-lookup-intro h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.75rem, 3.2vw, 2.8rem);
+  line-height: 1.08;
+  letter-spacing: -.05em;
+}
+.dmr-lookup-intro p {
+  margin: .9rem 0 0;
+  color: var(--muted);
+  max-width: 33ch;
+}
+#lookup-workbench { min-width: 0; }
+#lookup-workbench .vehicle-lookup {
+  margin: 0;
+  border: none;
+  padding: 0;
+  gap: .85rem;
+  background: transparent;
+}
+#lookup-workbench .vl-types { width: fit-content; max-width: 100%; }
+#lookup-workbench .vl-types span { padding-inline: clamp(.85rem, 2vw, 1.6rem); }
+#lookup-workbench .vl-value {
+  letter-spacing: .035em;
+  font-weight: 650;
+}
+#lookup-workbench .vl-submit { padding-inline: 1.2rem; }
+#lookup-workbench .vl-result {
+  overflow: visible;
+  border-radius: 0;
+  border: 0;
+}
+.dmr-profile {
+  min-width: 0;
+  padding-block: 1.1rem .75rem;
+  border-top: 1px solid var(--line);
+}
+.dmr-profile-heading { margin: 0 0 1.25rem; }
+.dmr-profile-heading h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+  line-height: 1.1;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+.dmr-profile-heading p { margin: .3rem 0 0; font-size: 1.04rem; color: var(--text); }
+.dmr-profile-heading small { display: block; margin-top: .5rem; color: var(--muted); }
+.dmr-profile-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+  margin: 0;
+}
+.dmr-profile-facts div { min-width: 0; padding: 1rem; border: 1px solid var(--line); border-width: 0 1px 1px 0; }
+.dmr-profile-facts dt { color: var(--muted); font-size: .85rem; }
+.dmr-profile-facts dd {
+  margin: .35rem 0 0;
+  font: 650 clamp(1rem, 1.7vw, 1.4rem)/1.25 var(--font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.dmr-profile h4 { margin: 1.8rem 0 .65rem; font-size: 1.05rem; }
+.dmr-profile-groups { border-top: 1px solid var(--line); }
+.dmr-profile-groups details { border-bottom: 1px solid var(--line); }
+.dmr-profile-groups summary, #lookup-workbench .vl-raw-view > summary {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .8rem 0;
+  font-weight: 600;
+  color: var(--text);
+  list-style: none;
+}
+.dmr-profile-groups summary::-webkit-details-marker, #lookup-workbench .vl-raw-view > summary::-webkit-details-marker { display: none; }
+.dmr-profile-groups summary::before, #lookup-workbench .vl-raw-view > summary::before {
+  content: "";
+  flex: none;
+  width: .43rem;
+  height: .43rem;
+  border: solid var(--accent);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+.dmr-profile-groups [open] > summary::before, #lookup-workbench .vl-raw-view[open] > summary::before { transform: rotate(45deg); }
+.dmr-profile-groups summary small {
+  margin-left: auto;
+  font: 500 .75rem/1.35 var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.dmr-profile-groups summary:hover, #lookup-workbench .vl-raw-view > summary:hover { color: var(--accent); }
+.dmr-profile-rows { margin: .1rem 0 .85rem; }
+.dmr-profile-rows > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: .45rem .8rem;
+  padding: .5rem .75rem;
+  background: var(--ink);
+  overflow-wrap: anywhere;
+  border-left: 2px solid var(--line);
+}
+.dmr-profile-rows > div + div { border-top: 1px solid var(--line); }
+.dmr-profile-rows dt, .dmr-profile-rows dd { margin: 0; font-size: .86rem; }
+.dmr-profile-rows dt { color: var(--muted); }
+.dmr-profile-rows dd { color: var(--text); font-family: var(--mono); white-space: pre-wrap; }
+.dmr-profile-rows small { display: block; font-size: .76rem; color: var(--muted); }
+#lookup-workbench .vl-raw-view > summary {
+  color: var(--accent);
+  font-size: .9rem;
+  padding: .8rem .85rem;
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+}
+#lookup-workbench pre { max-width: 100%; }
+@media (max-width: 48rem) {
+  .dmr-lookup { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .dmr-lookup-intro p { max-width: 55ch; }
+  .dmr-profile-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dmr-profile-facts div { padding: .85rem .65rem; }
+}

@@ -1,0 +1,63 @@
+{
+    "kinds": 16,
+    "makes": 6125,
+    "models": 51035,
+    "topKinds": [
+        {
+            "name": "Personbil",
+            "vehicles": 2979342
+        },
+        {
+            "name": "Påhængsvogn",
+            "vehicles": 1219259
+        },
+        {
+            "name": "Varebil",
+            "vehicles": 339187
+        },
+        {
+            "name": "Motorcykel",
+            "vehicles": 176137
+        },
+        {
+            "name": "Campingvogn",
+            "vehicles": 97878
+        },
+        {
+            "name": "Traktor",
+            "vehicles": 83643
+        }
+    ],
+    "topMakes": [
+        {
+            "name": "VOLKSWAGEN",
+            "vehicles": 444527
+        },
+        {
+            "name": "VA",
+            "vehicles": 437947
+        },
+        {
+            "name": "BRENDERUP",
+            "vehicles": 378741
+        },
+        {
+            "name": "TOYOTA",
+            "vehicles": 254615
+        },
+        {
+            "name": "FORD",
+            "vehicles": 244251
+        },
+        {
+            "name": "PEUGEOT",
+            "vehicles": 230303
+        }
+    ],
+    "variants": 154377,
+    "registered": 5144085,
+    "sourceName": "ESStatistikListeModtag-20261206-193857.zip",
+    "sourceTime": "2026-12-06T18:38:57+00:00",
+    "sourceRecords": 14204872,
+    "classifiedPopulation": 5143215
+}
