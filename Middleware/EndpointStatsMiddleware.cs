@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc.Controllers;
 using OpgaverAPI.Services;
 
 namespace OpgaverAPI.Middleware;
@@ -10,7 +9,6 @@ public sealed class EndpointStatsMiddleware(RequestDelegate next, IConfiguration
     public Task InvokeAsync(HttpContext context, IEndpointStatsService stats)
     {
         if (context.GetEndpoint() is RouteEndpoint endpoint
-            && endpoint.Metadata.GetMetadata<ControllerActionDescriptor>() != null
             && endpoint.Metadata.GetMetadata<HttpMethodMetadata>() is { } methods)
         {
             var method = methods.HttpMethods.FirstOrDefault(m => m.Equals(context.Request.Method, StringComparison.OrdinalIgnoreCase));

@@ -49,6 +49,7 @@ namespace OpgaverAPI.Services
         public static string Resolve(string path)
         {
             path = EndpointStatsService.NormalizePath(path);
+            if (path == "/") return "platform";
             foreach (var (prefix, id) in PrefixRules)
             {
                 if (path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
