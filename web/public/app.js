@@ -152,6 +152,14 @@
     renderAuthBar();
     refreshEndpointAuth(true);
   });
+  window.addEventListener("pagehide", () => refreshEndpointAuth(true));
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) {
+      renderAuthBar();
+      refreshEndpointAuth();
+      loadCallStats();
+    }
+  });
   btnAccount.addEventListener("click", (e) => {
     e.stopPropagation();
     toggleAccountMenu();
