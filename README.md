@@ -26,6 +26,30 @@ Browser → Cloudflare → Traefik → gateway (nginx)
 | rod (C#) | `opgaver-api` | OpgaverAPI .NET 10 |
 | `DmrImport/`, `Dmr/` og `ops/dmr-sync.py` | `opgaver-dmr-import` og `opgaver-dmr-db` | Motorstyrelsens ugeudtræk og et normaliseret PostgreSQL-katalog |
 
+## Struktureret logging i C#
+
+[Logging-dashboardet](https://api-opgaver.mercantec.tech/demo/logging/) viser egne data efter Mercantec-login. Vælg en rute for at se trafik, HTTP-status og p95-svartid. I et gemt forløb kan du åbne en hændelse og sammenligne dens C#-skabelon med de felter, koden skrev. Et link til tidslinjen kan genåbnes i 30 dage.
+
+| Del | Ansvar |
+|---|---|
+| `Middleware/TeachingRequestMiddleware.cs` og `Telemetry/` | Måler kald til registrerede ruter i begge C#-tjenester. Strukturerede hændelser fra landeopslag, Motorregister og billedsynkronisering kommer fra en særskilt logger. |
+| `ops/telemetry/collector/` | Modtager OTLP på det private Compose-net. Filtrerer på tjeneste og instrumenteringsnavn og videresender i begrænsede køer. |
+| `ops/telemetry/prometheus/` | Gemmer målinger i 90 dage. Timetotaler gør det muligt at vise de lange perioder. |
+| `ops/telemetry/loki/` | Gemmer hændelser i 30 dage. Tjenestenavnet er indeksfelt. Hvert forløbs id og hændelsens øvrige felter er strukturerede metadata. |
+| `/api/v1/logging/overview`, `/timelines` og `/timelines/{id}` under samme præfiks | C#-API med Mercantec-login, faste forespørgsler og et begrænset antal svar pr. minut. |
+
+Alle afsluttede kald til de målte endpoints bidrager til histogrammet. De faste eksempler er `GET /api/Countries/name/{commonName}` og `POST /api/v1/motorregister/lookup`. Opslagene kan vise udfald som `missing` eller `ambiguous` uden at skrive søgeværdi, nummerplade, stelnummer eller brugeridentitet til undervisningsloggen. Billedsynkroniseringen har en fælles tidslinje pr. kørsel med delresultater og eventuelle genforsøg.
+
+Standardgrænserne er 60 eksempler pr. rute pr. time. Øvrige svar med 5xx eller mindst 1.000 ms kan få en tidslinje, op til 12 ekstra pr. rute og 120 ekstra pr. tjeneste pr. time. Justér i Dokploy med `TELEMETRY_EXAMPLES_PER_ROUTE_HOUR`, `TELEMETRY_SLOW_MS`, `TELEMETRY_EXTRAS_PER_ROUTE_HOUR` og `TELEMETRY_EXTRAS_PER_SERVICE_HOUR`. Grænserne gælder pr. proces.
+
+### Drift og lager
+
+Dokploy starter de tre interne tjenester via `docker-compose.dmr-live.yml`. API-kald kan fortsætte, når et telemetrilager er nede. Længere afbrydelser kan give huller, når køerne er fyldt. Dashboardet viser en fejl, hvis et lager ikke kan læses. Nye grafer opbygges fra første eksport.
+
+Prometheus og Loki har hver sin persistente Docker-volume, adskilt fra Motorregistrets kvote. Mål faktisk allokeret plads på Docker-værten med `python ops/telemetry/measure-storage.py <compose-projekt>`. Kommandoen skriver én JSON-linje med UTC-tid og bytes for hvert lager. Sammenlign målinger på samme tidspunkt over flere døgn med både normal trafik og billedsynkronisering. Dimensionér ud fra vækst efter komprimering og med ledig plads til WAL og komprimering. Sletning af udløbne blokke og chunks sker i baggrunden.
+
+Kør `python ops/telemetry/check-retention.py` på en maskine med Docker for at efterprøve tidsgrænserne med daterede testdata i særskilte lagre. Testen for Prometheus-reglerne ligger i `ops/telemetry/prometheus/rollups.test.yml` og dækker bl.a. procesgenstart og huller i indsamlingen.
+
 ## Motorregistret
 
 Afprøv [mærker, modeller og varianter](https://api-opgaver.mercantec.tech/demo/motorregister/) eller brug API'et direkte. De offentlige katalogsvar indeholder koder og betegnelser. Swagger findes på `/swagger`.

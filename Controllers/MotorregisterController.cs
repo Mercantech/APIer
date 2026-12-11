@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Npgsql;
 using NpgsqlTypes;
 using OpgaverAPI.Services;
+using OpgaverAPI.Telemetry;
 
 namespace OpgaverAPI.Controllers;
 
@@ -58,18 +59,27 @@ public sealed class MotorregisterController(IConfiguration configuration, ILogge
     [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
     public async Task<ActionResult<VehicleResult>> Lookup(LookupRequest input, CancellationToken ct)
     {
+        var timeline = LookupTimeline.From(HttpContext);
         if (input.Kind is not ("plate" or "vin"))
+        {
+            timeline?.VehicleValidate("invalid", false);
             return BadRequest(new { message = "Vælg nummerplade eller stelnummer." });
+        }
 
         var key = input.Value.Trim().ToUpperInvariant();
         if (input.Kind == "plate")
             key = Regex.Replace(key, @"[\s-]+", "");
         if (key.Length == 0 || key.Any(char.IsControl))
+        {
+            timeline?.VehicleValidate(input.Kind, false);
             return BadRequest(new { message = "Indtast et gyldigt nummerplade- eller stelnummer." });
+        }
+        timeline?.VehicleValidate(input.Kind, true);
 
         VehicleResult result;
         try
         {
+            timeline?.VehicleQuery(input.Kind);
             await using var db = new NpgsqlConnection(_connectionString);
             await db.OpenAsync(ct);
             await using var command = new NpgsqlCommand("SELECT * FROM dmr.lookup_vehicle(@kind,@key)", db)
@@ -79,25 +89,36 @@ public sealed class MotorregisterController(IConfiguration configuration, ILogge
             command.Parameters.AddWithValue("kind", input.Kind);
             command.Parameters.AddWithValue("key", key);
             await using var row = await command.ExecuteReaderAsync(ct);
-            if (!await row.ReadAsync(ct)) return LookupUnavailable();
-            var status = row.GetString(0);
-            if (status != "found") return status switch
+            if (!await row.ReadAsync(ct))
             {
-                "ambiguous" => Conflict(new { message = "Motorregistret har flere aktuelle oplysninger til dette opslag." }),
-                "missing" => NotFound(new { message = "Ingen registrerede køretøjer matcher i det seneste udtræk." }),
-                _ => LookupUnavailable()
-            };
+                timeline?.VehicleResult(input.Kind, "unavailable");
+                return LookupUnavailable();
+            }
+            var status = row.GetString(0);
+            if (status != "found")
+            {
+                timeline?.VehicleResult(input.Kind, status);
+                return status switch
+                {
+                    "ambiguous" => Conflict(new { message = "Motorregistret har flere aktuelle oplysninger til dette opslag." }),
+                    "missing" => NotFound(new { message = "Ingen registrerede køretøjer matcher i det seneste udtræk." }),
+                    _ => LookupUnavailable()
+                };
+            }
             result = new VehicleResult(row.GetDateTime(1), OptionalText(row, 2), OptionalText(row, 3),
                 OptionalText(row, 4), TechnicalField.FromXml(XElement.Parse(row.GetString(5))));
         }
         catch (PostgresException ex) when (IsMissingSchema(ex) || ex.SqlState == PostgresErrorCodes.UndefinedFunction)
         {
+            timeline?.VehicleResult(input.Kind, "unavailable");
             return LookupUnavailable();
         }
         catch (NpgsqlException ex) when (ex.IsTransient)
         {
+            timeline?.VehicleResult(input.Kind, "unavailable");
             return LookupUnavailable();
         }
+        timeline?.VehicleResult(input.Kind, "found");
         if (Request.Headers["X-Mercantec-Demo"] == "1")
             await _recent.RecordAsync(input.Kind, result.Make, result.Model, ct);
         return result;

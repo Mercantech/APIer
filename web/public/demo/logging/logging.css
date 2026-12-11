@@ -1,0 +1,123 @@
+/* Hallmark · shape: telemetry inspector · theme: Mercantec blueprint (by request) · genre: modern-minimal · signature: one event from HTTP to C# · material: measured data */
+/* Hallmark · pre-emit critique: kept the paper graph on a dark technical drawing, with the selected event and its C# in one reading order. */
+:root {
+  --log-blue: #0a3458; --log-grid: #164368; --log-paper: #e4eff1; --log-paper-rule: #b6cdd1;
+  --log-paper-ink: #143945; --log-paper-note: #365762; --log-plot: #0c6474; --log-wash: #9dc5c9;
+  --log-signal: #ffd883; --log-clear: transparent; --log-row: #11334e; --log-gap: clamp(1.05rem,3vw,2.1rem);
+}
+html,body {overflow-x:clip}
+.logging-demo :is(h1,h2,h3,h4,p,ol,ul,figure,dl,dd) {margin:0}
+.logging-demo :is(h1,h2,h3,h4) {min-width:0;overflow-wrap:break-word}
+.logging-demo :is(h1,h2) {letter-spacing:-.045em;text-wrap:balance}
+.logging-demo :focus-visible {outline:3px solid var(--accent-2);outline-offset:3px}
+.logging-demo :is(output,dd,time,td) {font-variant-numeric:tabular-nums}
+.log-hero {color:var(--text);background-color:var(--log-blue);background-image:linear-gradient(90deg,var(--log-grid) 1px,var(--log-clear) 1px),linear-gradient(var(--log-grid) 1px,var(--log-clear) 1px);background-size:27px 27px;border-bottom:1px solid var(--bp-line)}
+.log-hero .page-width {padding-block:1.15rem clamp(1.5rem,4vw,2.8rem)}
+.crumb,.actions,.hero-row,.section-bar,.toolbar,.detail-head,.chart-head,.chart-foot,.scope,.log-footer .page-width {display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.crumb {font-size:.85rem;color:var(--muted);gap:.5rem;margin-bottom:1.25rem}
+.crumb a,.log-footer a {color:var(--text)}
+.hero-row,.section-bar,.detail-head,.chart-head,.chart-foot,.log-footer .page-width {justify-content:space-between}
+.log-hero h1 {font-size:clamp(2.2rem,4.4vw,4rem);line-height:1.06;font-weight:650}
+.log-hero p {color:var(--text);margin-top:.55rem;font-size:clamp(1rem,1.35vw,1.16rem)}
+.logging-demo :is(.btn,.plain,select,input) {min-height:40px}
+.plain {padding:.25rem .25rem;background:none;border:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:.2em}
+.plain:hover {color:var(--text)}
+.access-sheet {display:flex;align-items:flex-start;gap:1.4rem;max-width:45rem;padding:clamp(1.4rem,4vw,3rem);margin-block:clamp(2rem,7vw,5rem);border:1px solid var(--line);background:var(--ink)}
+.access-sheet img {padding:8px;border-radius:4px;background:var(--log-paper)}
+.access-sheet p {color:var(--muted);margin:.5rem 0 1.15rem}
+#workspace {padding-block:var(--log-gap) 3rem}
+.section-bar {align-items:flex-end;margin-bottom:1rem}
+.section-bar h2,.access-sheet h2 {font-size:clamp(1.4rem,2.7vw,2.15rem);font-weight:650}
+.hint,.route-filter,.toolbar label,.section-bar>label,.chart-head span {color:var(--muted);font-size:.9rem}
+.section-bar .hint {margin:.3rem 0 0}
+.toolbar {align-items:flex-end}
+.logging-demo label {display:grid;gap:.2rem;font-size:.86rem}
+.logging-demo :is(input,select) {border:1px solid var(--line);background:var(--ink);border-radius:4px;color:var(--text);padding:.35rem .7rem}
+.logging-demo :is(select,input):hover {border-color:var(--accent)}
+.logging-demo button:active {box-shadow:inset 0 0 0 1px currentColor}
+.logging-demo button:disabled {color:var(--muted);background:var(--panel);cursor:progress}
+.scope {margin:0 0 .7rem;color:var(--accent-2);overflow-wrap:anywhere}
+.scope span {font-family:var(--mono)}
+.metrics-strip {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--ink)}
+.metric {text-align:left;color:var(--muted);padding:clamp(.65rem,1.8vw,1.2rem);background:none;border:0;border-bottom:3px solid var(--log-clear)}
+.metric + .metric {border-left:1px solid var(--line)}
+.metric[aria-pressed=true] {border-bottom-color:var(--accent);background:var(--log-row);color:var(--accent)}
+.metric:hover {background:var(--panel)}
+.metric strong,.metric small {display:block}
+.metric strong {color:var(--text);font-size:clamp(1.25rem,3.8vw,2.6rem);font-weight:630;line-height:1.25;font-variant-numeric:tabular-nums}
+.metric small {font-size:.85rem}
+.chart-sheet {background:var(--log-paper);color:var(--log-paper-ink);padding:clamp(1rem,2vw,1.5rem);border-radius:0 0 4px 4px}
+.chart-head {align-items:flex-start;min-height:3.3rem}
+.chart-head h3 {font-size:1.16rem}
+.chart-head :is(span,output),.chart-foot,.chart-data {color:var(--log-paper-note);font-size:.8rem}
+.chart-head output {font-weight:650;text-align:right}
+.plot-box {height:clamp(130px,17vw,195px);position:relative}
+.plot-box canvas {width:100%;height:100%;display:block}
+.plot-empty {position:absolute;inset:30% .5rem auto auto;padding:.25rem .5rem;background:var(--log-paper);color:var(--log-paper-note)}
+.chart-foot {margin-top:.3rem;padding-left:2.8rem}
+.chart-data {margin-top:.65rem}
+.chart-data summary {width:fit-content;padding:.15rem}
+.chart-sheet :focus-visible {outline-color:var(--log-plot)}
+#data-table {max-height:17rem;overflow:auto}
+.source-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--log-gap);padding-block:1.5rem;border-bottom:1px solid var(--line)}
+.source-grid h3 {font-size:1.1rem;margin-bottom:.6rem}
+.breakdown {display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;align-items:center;gap:.3rem .85rem;font-size:.9rem}
+.bar-track {display:block;height:7px;background:var(--line)}
+.bar-fill {display:block;height:100%;background:var(--accent)}
+.job-distribution .bar-fill {background:var(--log-signal)}
+.route-sheet {border-bottom:1px solid var(--line);padding:.4rem 0}
+.route-sheet summary {padding:.55rem 0;font-weight:650}
+.route-sheet summary span {color:var(--muted);font-weight:400}
+.route-filter {margin:.5rem 0;max-width:30rem}
+.table-wrap {overflow:auto}
+.logging-demo table {width:100%;border-collapse:collapse;font-size:.84rem;text-align:left;font-variant-numeric:tabular-nums}
+.logging-demo :is(td,th) {border-bottom:1px solid var(--line);padding:.45rem .55rem;vertical-align:top}
+.chart-sheet :is(td,th) {border-color:var(--log-paper-rule)}
+.route-button {color:var(--accent);background:none;border:0;text-align:left;padding:.1rem 0;overflow-wrap:anywhere;font-family:var(--mono)}
+.route-button:hover {text-decoration:underline}
+#timelines {margin-top:clamp(2rem,5vw,3.2rem)}
+.inspector {border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1.34fr);background:var(--ink)}
+.timeline-index,.detail {min-width:0;padding:clamp(1rem,2vw,1.6rem)}
+.timeline-index {border-right:1px solid var(--line)}
+.timeline-index h3,.detail-head h3 {font-size:1.13rem}
+#timeline-list {list-style:none;padding:0;max-height:39rem;overflow:auto;margin-top:.7rem}
+#timeline-list a {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.6rem;text-decoration:none;color:var(--text);border-top:1px solid var(--line);padding:.65rem .6rem;border-left:3px solid var(--log-clear)}
+#timeline-list a:hover,#timeline-list a[aria-current=true] {background:var(--log-row);border-left-color:var(--accent)}
+#timeline-list a:focus-visible {outline-offset:-3px}
+.run-route {overflow-wrap:anywhere;line-height:1.35;font-size:.85rem;font-weight:650}
+.run-meta {grid-column:1/-1;color:var(--muted);font-size:.78rem}
+.tag {color:var(--accent-2);font:600 .8rem/1.35 var(--font);font-variant-numeric:tabular-nums}
+.detail-head {margin-bottom:.55rem}
+.detail-head h3 {overflow-wrap:anywhere}
+.detail .plain {min-height:34px}
+.event-log {list-style:none;padding:0;border-left:1px solid var(--line);margin-left:.4rem!important}
+.event-log>li {position:relative;padding:.05rem 0 .65rem 1rem}
+.event-log>li::before {content:"";position:absolute;top:.8rem;left:-4px;width:7px;height:7px;background:var(--accent);border:1px solid var(--ink)}
+.event-log details {border-bottom:1px solid var(--line)}
+.event-log summary {padding:.3rem 0 .6rem;color:var(--text);font-weight:580;overflow-wrap:anywhere}
+.event-log time {padding-left:.5rem;font:normal .78rem var(--mono);color:var(--muted)}
+.event-log small {margin-left:.5rem;color:var(--accent-2);font-size:.77rem}
+.event-log h4 {font-size:.85rem;color:var(--muted);margin:.8rem 0 .35rem}
+.event-log p {font-size:.89rem;color:var(--muted)}
+.event-log pre {background:var(--canvas);padding:.7rem;border:1px solid var(--line);margin:0 0 .8rem;border-radius:4px;font-size:.82rem}
+.detail-meta {color:var(--muted);font-size:.85rem;margin:.5rem 0 .8rem!important;overflow-wrap:anywhere}
+.notice {padding:.65rem .85rem;border:1px solid var(--line);color:var(--muted);margin-bottom:.7rem}
+.log-footer {border-top:1px solid var(--line);color:var(--muted);background:var(--ink);font-size:.85rem}
+.log-footer .page-width {padding-block:1rem}
+@media (max-width:760px) {
+  .logging-demo .site-nav {gap:.6rem;flex-wrap:wrap}
+  .inspector {grid-template-columns:minmax(0,1fr)}
+  .timeline-index {border:0;border-bottom:1px solid var(--line)}
+  #timeline-list {max-height:15rem}
+  .toolbar {gap:.5rem}
+}
+@media (max-width:520px) {
+  .metrics-strip {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metric:nth-child(3) {border-left:0}
+  .metric:nth-child(-n+2) {border-bottom-width:2px}
+  .source-grid {grid-template-columns:minmax(0,1fr)}
+  .access-sheet {display:block}
+  .access-sheet img {margin-bottom:.75rem}
+  .chart-head output {text-align:left}
+  .route-button {min-width:10rem}
+}

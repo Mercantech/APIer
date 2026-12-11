@@ -32,6 +32,18 @@ services:
     extends:
       file: ./docker-compose.yml
       service: opgaver-api
+  opgaver-collector:
+    extends:
+      file: ./docker-compose.yml
+      service: opgaver-collector
+  opgaver-prometheus:
+    extends:
+      file: ./docker-compose.yml
+      service: opgaver-prometheus
+  opgaver-loki:
+    extends:
+      file: ./docker-compose.yml
+      service: opgaver-loki
   opgaver-dmr-db:
     extends:
       file: ./docker-compose.yml
@@ -85,6 +97,12 @@ services:
         condition: service_healthy
     environment:
       MotorregisterOnly: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://opgaver-collector:4317
+      OTEL_METRIC_EXPORT_INTERVAL: "15000"
+      Telemetry__SlowMilliseconds: ${TELEMETRY_SLOW_MS:-1000}
+      Telemetry__ExamplesPerRoutePerHour: ${TELEMETRY_EXAMPLES_PER_ROUTE_HOUR:-60}
+      Telemetry__ExtrasPerRoutePerHour: ${TELEMETRY_EXTRAS_PER_ROUTE_HOUR:-12}
+      Telemetry__ExtrasPerServicePerHour: ${TELEMETRY_EXTRAS_PER_SERVICE_HOUR:-120}
       ConnectionStrings__Stats: Host=opgaver-db;Port=5432;Database=${POSTGRES_DB:-opgaver};Username=${POSTGRES_USER:-opgaver};Password=${POSTGRES_PASSWORD};Timeout=5
       ConnectionStrings__Dmr: Host=opgaver-dmr-full-db;Database=motorregister;Username=dmr_reader;Passfile=/run/dmr-reader/pgpass;Timeout=5
       Auth__Issuer: ${AUTH_ISSUER:-https://auth.mercantec.tech}
@@ -107,6 +125,8 @@ networks:
     external: true
 
 volumes:
+  opgaver_metrics:
+  opgaver_logs:
   opgaver_dmr_archives:
   opgaver_dmr_pgdata:
   opgaver_dmr_reader:

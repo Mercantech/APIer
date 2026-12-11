@@ -112,6 +112,14 @@ services:
       opgaver-minio:
         condition: service_started
     environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://opgaver-collector:4317
+      OTEL_METRIC_EXPORT_INTERVAL: "15000"
+      Telemetry__SlowMilliseconds: ${TELEMETRY_SLOW_MS:-1000}
+      Telemetry__ExamplesPerRoutePerHour: ${TELEMETRY_EXAMPLES_PER_ROUTE_HOUR:-60}
+      Telemetry__ExtrasPerRoutePerHour: ${TELEMETRY_EXTRAS_PER_ROUTE_HOUR:-12}
+      Telemetry__ExtrasPerServicePerHour: ${TELEMETRY_EXTRAS_PER_SERVICE_HOUR:-120}
+      LoggingDashboard__PrometheusUrl: http://opgaver-prometheus:9090
+      LoggingDashboard__LokiUrl: http://opgaver-loki:3100
       ASPNETCORE_URLS: http://+:5104
       ConnectionStrings__DefaultConnection: Host=opgaver-db;Port=5432;Database=${POSTGRES_DB:-opgaver};Username=${POSTGRES_USER:-opgaver};Password=${POSTGRES_PASSWORD}
       ConnectionStrings__Dmr: Host=opgaver-dmr-db;Database=motorregister;Username=dmr_reader;Passfile=/run/dmr-reader/pgpass
@@ -135,6 +143,28 @@ services:
       S3__InsecureDdragon: ${S3_INSECURE_DDRAGON:-true}
     volumes:
       - opgaver_dmr_reader:/run/dmr-reader:ro
+
+  opgaver-collector:
+    build: ./ops/telemetry/collector
+    restart: unless-stopped
+    mem_limit: 256m
+    logging: *dmr-logging
+
+  opgaver-prometheus:
+    build: ./ops/telemetry/prometheus
+    restart: unless-stopped
+    mem_limit: 1536m
+    logging: *dmr-logging
+    volumes:
+      - opgaver_metrics:/prometheus
+
+  opgaver-loki:
+    build: ./ops/telemetry/loki
+    restart: unless-stopped
+    mem_limit: 1g
+    logging: *dmr-logging
+    volumes:
+      - opgaver_logs:/loki
 
   opgaver-dmr-db:
     build:
@@ -195,6 +225,8 @@ networks:
     external: true
 
 volumes:
+  opgaver_metrics:
+  opgaver_logs:
   opgaver_dmr_archives:
   opgaver_dmr_pgdata:
   opgaver_dmr_reader:

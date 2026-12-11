@@ -1,0 +1,14 @@
+storage:
+  tsdb:
+    retention:
+      time: 90d
+    out_of_order_time_window: 5m
+
+otlp:
+  translation_strategy: UnderscoreEscapingWithSuffixes
+  promote_resource_attributes: [service.name]
+
+scrape_configs: []
+
+rule_files:
+  - /etc/prometheus/rollups.yml

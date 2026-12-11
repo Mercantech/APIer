@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using OpgaverAPI.Context;
 using OpgaverAPI.Documentation;
 using OpgaverAPI.Middleware;
+using OpgaverAPI.Telemetry;
 using OpgaverAPI.Services;
 using MongoDB.Driver;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -25,6 +26,7 @@ namespace OpgaverAPI
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            builder.Services.AddTeachingTelemetry(builder.Configuration);
             builder.Services.AddSingleton<IEndpointStatsService, EndpointStatsService>();
             builder.Services.AddHostedService<EndpointStatsFlushHostedService>();
             AddMotorregisterRateLimit(builder.Services);
@@ -35,6 +37,7 @@ namespace OpgaverAPI
                 AddMercantecBearer(builder.Services.AddAuthentication(), builder.Configuration);
                 var motorregister = builder.Build();
                 motorregister.UseRouting();
+                motorregister.UseMiddleware<TeachingRequestMiddleware>();
                 motorregister.UseMiddleware<EndpointStatsMiddleware>();
                 motorregister.UseAuthentication();
                 motorregister.UseRateLimiter();
@@ -45,6 +48,7 @@ namespace OpgaverAPI
             }
 
             var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
+            builder.Services.AddLoggingDashboard(builder.Configuration);
 
             builder.Services.AddCors(options =>
             {
@@ -256,6 +260,7 @@ namespace OpgaverAPI
 
             app.UseForwardedHeaders();
             app.UseRouting();
+            app.UseMiddleware<TeachingRequestMiddleware>();
             app.UseMiddleware<EndpointStatsMiddleware>();
 
             app.UseSwagger();

@@ -1,0 +1,39 @@
+# Store hourly deltas after combining process instances. Preserve status on counts and le on latency buckets.
+# For a restarted process, a newly observed series legitimately starts at zero. After a collection
+# gap in an older process, use the earliest available counter as baseline to avoid double counting.
+groups:
+  - name: apier-teaching-hourly
+    interval: 1h
+    rules:
+      - record: apier:http_requests:hour
+        expr: |
+          sum by (service,method,route,status) (
+            clamp_min(last_over_time(apier_http_duration_milliseconds_count[1h]) - (
+              last_over_time(apier_http_duration_milliseconds_count[5m] offset 1h)
+              or ((0 * last_over_time(apier_http_duration_milliseconds_count[1h])) and ignoring(le)
+                  (last_over_time(apier_http_first_observed_seconds[1h]) >= time() - 3600))
+              or min_over_time(apier_http_duration_milliseconds_count[1h])
+            ), 0)
+          )
+      - record: apier:http_latency:hour
+        expr: |
+          sum by (service,method,route,le) (
+            clamp_min(last_over_time(apier_http_duration_milliseconds_bucket[1h]) - (
+              last_over_time(apier_http_duration_milliseconds_bucket[5m] offset 1h)
+              or ((0 * last_over_time(apier_http_duration_milliseconds_bucket[1h])) and ignoring(le)
+                  (last_over_time(apier_http_first_observed_seconds[1h]) >= time() - 3600))
+              or min_over_time(apier_http_duration_milliseconds_bucket[1h])
+            ), 0)
+          )
+      - record: apier:image_runs:hour
+        expr: |
+          sum by (service,outcome) (
+            clamp_min(last_over_time(apier_image_sync_duration_seconds_count[1h]) - (
+              last_over_time(apier_image_sync_duration_seconds_count[5m] offset 1h)
+              or ((0 * last_over_time(apier_image_sync_duration_seconds_count[1h])) and ignoring(le)
+                  (last_over_time(apier_image_sync_first_observed_seconds[1h]) >= time() - 3600))
+              or min_over_time(apier_image_sync_duration_seconds_count[1h])
+            ), 0)
+          )
+      - record: apier:rollup:clock
+        expr: vector(time())

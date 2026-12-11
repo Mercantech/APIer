@@ -4,6 +4,7 @@ using MongoDB.Bson;
 using OpgaverAPI.Models;
 using OpgaverAPI.Attributes;
 using OpgaverAPI.Services;
+using OpgaverAPI.Telemetry;
 using Microsoft.AspNetCore.Authorization;
 namespace OpgaverAPI.Controllers
 {
@@ -103,20 +104,21 @@ namespace OpgaverAPI.Controllers
         [HttpGet("name/{commonName}")]
         public async Task<IActionResult> GetByCommonName(string commonName)
         {
+            var timeline = LookupTimeline.From(HttpContext);
             try
             {
-                Console.WriteLine($"Searching for country: {commonName}"); // Debug log
+                timeline?.CountryQuery();
                 var filter = Builders<Country>.Filter.Eq("name.common", commonName);
                 var country = await _countries.Find(filter).FirstOrDefaultAsync();
-                Console.WriteLine($"Found country: {country?.Name.Common ?? "Not found"}"); // Debug log
+                timeline?.CountryResult(country == null ? "missing" : "found");
                 if (country == null)
                     return NotFound();
                 return Ok(PublicImages(country));
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                Console.WriteLine($"Error: {ex.Message}"); // Debug log
-                return StatusCode(500, ex.Message);
+                timeline?.CountryResult("error");
+                return StatusCode(500, "Landeopslaget kunne ikke gennemføres.");
             }
         }
 

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061c30">
+  <meta name="description" content="Udforsk C#-tjenesternes målinger, hændelser og kode med Mercantec-login.">
+  <title>Struktureret logging · API-opgaver</title>
+  <link rel="icon" href="/favicon.ico?v=1">
+  <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=20261211stats">
+  <link rel="stylesheet" href="/ui/code-format.css">
+  <link rel="stylesheet" href="./logging.css">
+  <script defer src="/auth.js?v=20261211activity"></script>
+  <script defer src="/ui/code-format.js"></script>
+  <script type="module" src="./logging.js"></script>
+</head>
+<body class="logging-demo">
+  <a class="skip-link" href="#logging">Gå til logging</a>
+  <header class="site-masthead"><div class="site-masthead-inner">
+    <a class="site-wordmark" href="/">API-opgaver</a>
+    <nav class="site-nav" aria-label="Hovednavigation"><a href="/#katalog">Katalog</a><a href="/demo/" aria-current="location">Demoer</a><a href="/teori/">Teori</a><a href="/docs/">API-docs</a><a href="/stats/">Statistik</a></nav>
+  </div></header>
+  <main id="logging">
+    <header class="log-hero"><div class="page-width">
+      <nav class="crumb" aria-label="Brødkrummesti"><a href="/demo/">Demoer</a><span aria-hidden="true">/</span><span>Logging</span></nav>
+      <div class="hero-row"><div><h1>Struktureret logging</h1><p>Følg et API-kald fra grafen til hændelserne i C#.</p></div>
+        <div id="session-actions" class="actions" hidden><button type="button" class="btn ghost" id="refresh">Opdatér data</button><button type="button" class="plain" id="logout">Log ud</button></div>
+      </div>
+    </div></header>
+    <section class="page-width" id="gate" aria-labelledby="gate-title">
+      <div class="access-sheet"><img src="/ui/icons/terminal.svg" width="40" height="40" alt="">
+        <div><h2 id="gate-title">Adgang med Mercantec-login</h2><p id="gate-msg" role="status">Log ind for at åbne platformens egne målinger og tidslinjer.</p>
+          <button type="button" class="btn" id="login" hidden>Log ind med Mercantec</button>
+          <noscript>Aktivér JavaScript for at logge ind og åbne dashboardet.</noscript>
+        </div></div>
+    </section>
+    <div id="workspace" class="page-width" hidden>
+      <section id="metrics" aria-labelledby="metrics-title">
+        <div class="section-bar"><div><h2 id="metrics-title">Trafik og svartid</h2><p class="hint">Alle afsluttede kald til C#-tjenesterne.</p></div>
+          <div class="toolbar"><label>Tjeneste<select id="service"><option value="">Begge tjenester</option><option value="opgaver-api">Hoved-API</option><option value="opgaver-dmr-http">Motorregistret</option></select></label>
+          <label>Periode<select id="days"><option value="1">24 timer</option><option value="7">7 dage</option><option value="30">30 dage</option><option value="90">90 dage</option></select></label></div>
+        </div>
+        <div id="metrics-msg" role="status" class="notice" hidden></div>
+        <div id="metrics-content" hidden>
+          <div class="scope" id="scope" hidden><span id="scope-name"></span><button type="button" class="plain" id="route-timelines" hidden>Åbn rutens forløb</button><button type="button" class="plain" id="clear-route">Vis alle ruter</button></div>
+          <div class="metrics-strip" id="metric-picker" role="group" aria-label="Vælg en måling til grafen"></div>
+          <figure class="chart-sheet">
+            <figcaption class="chart-head"><div><h3 id="chart-title"></h3><span id="chart-note"></span></div><output id="chart-value"></output></figcaption>
+            <div class="plot-box"><canvas id="chart" role="img"></canvas><p class="plot-empty" id="chart-empty" hidden>Ingen målepunkter i denne periode.</p></div>
+            <div class="chart-foot"><span id="chart-from"></span><span id="chart-to"></span></div>
+            <details class="chart-data"><summary>Se datapunkter som tabel</summary><div id="data-table"></div></details>
+          </figure>
+          <div class="source-grid">
+            <section aria-labelledby="status-title"><h3 id="status-title">HTTP-status</h3><div id="statuses"></div></section>
+            <section aria-labelledby="job-title"><h3 id="job-title">Billedsynkronisering</h3><div id="job-outcomes"></div></section>
+          </div>
+          <details class="route-sheet" id="routes-sheet"><summary>Ruter i perioden <span id="route-count"></span></summary>
+            <label class="route-filter">Find en rute<input id="route-search" type="search" placeholder="Søg på rute, metode eller tjeneste"></label>
+            <div class="table-wrap" id="routes-table"></div>
+          </details>
+        </div>
+      </section>
+      <section id="timelines" aria-labelledby="timelines-title">
+        <div class="section-bar"><div><h2 id="timelines-title">Hændelsesforløb</h2><p class="hint">Åbn et gemt forløb fra de seneste 30 dage.</p></div>
+          <label>Vis forløb<select id="kind"><option value="">API-kald og job</option><option value="country">Landeopslag</option><option value="vehicle">Nummerplade og stelnummer</option><option value="http">Alle typer API-kald</option><option value="job">Billedsynkronisering</option></select></label>
+        </div>
+        <div class="inspector">
+          <div class="timeline-index"><h3>Seneste forløb</h3><p id="list-msg" class="hint" role="status"></p><ul id="timeline-list"></ul></div>
+          <section aria-labelledby="detail-title" class="detail" id="detail" tabindex="-1">
+            <div class="detail-head"><h3 id="detail-title">Tidslinje</h3><button type="button" id="copy" class="plain" hidden>Kopiér link</button></div>
+            <p id="detail-msg" class="hint" role="status">Vælg et forløb for at se hændelser, kode og JSON-felter.</p>
+            <div id="detail-content"></div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="log-footer"><div class="page-width"><span>Mercantec API-opgaver</span><a href="/demo/stats/">Platformen i tal</a></div></footer>
+</body>
+</html>

@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using OpgaverAPI.Context;
 using OpgaverAPI.Models;
+using OpgaverAPI.Telemetry;
 
 namespace OpgaverAPI.Services;
 
@@ -16,6 +17,7 @@ public sealed class DemoImageMirrorHostedService(
     IOptions<S3Options> options,
     IConfiguration config,
     DemoImageAvailability availability,
+    TeachingTelemetry telemetry,
     ILogger<DemoImageMirrorHostedService> logger) : BackgroundService
 {
     public const string HttpClientName = "demo-image-mirror";
@@ -40,37 +42,48 @@ public sealed class DemoImageMirrorHostedService(
         using var scope = scopes.CreateScope();
         var storage = scope.ServiceProvider.GetRequiredService<ObjectStorageService>();
         await Task.Delay(TimeSpan.FromSeconds(3), stoppingToken);
+        string? retryOf = null;
         while (!stoppingToken.IsCancellationRequested)
         {
+            var run = new ImageSyncTimeline(telemetry, retryOf);
+            TimeSpan delay;
             try
             {
                 await storage.EnsureBucketAsync(stoppingToken);
                 using var client = clients.CreateClient(HttpClientName);
                 var passes = await Task.WhenAll(
-                    RunDatasetAsync("countries", token => LoadCountriesAsync(token), client, storage, stoppingToken),
-                    RunDatasetAsync("pokemon", token => LoadPokemonAsync(token), client, storage, stoppingToken),
-                    RunArchiveAsync("rickandmorty", RickAndMortyImageManifest.Version,
+                    RunDatasetAsync(run, "countries", token => LoadCountriesAsync(token), client, storage, stoppingToken),
+                    RunDatasetAsync(run, "pokemon", token => LoadPokemonAsync(token), client, storage, stoppingToken),
+                    RunArchiveAsync(run, "rickandmorty", RickAndMortyImageManifest.Version,
                         RickAndMortyImageManifest.SyncAsync, client, storage, stoppingToken),
-                    RunArchiveAsync("minecraft", MinecraftImageManifest.Version,
+                    RunArchiveAsync(run, "minecraft", MinecraftImageManifest.Version,
                         MinecraftImageManifest.SyncAsync, client, storage, stoppingToken));
-                await Task.Delay(passes.All(complete => complete) ? Refresh : Retry, stoppingToken);
+                var complete = passes.All(done => done);
+                delay = complete ? Refresh : Retry;
+                retryOf = complete ? null : run.Id;
+                run.Finish(complete ? "complete" : "pending", complete ? null : DateTimeOffset.UtcNow.Add(delay));
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
+                run.Finish("cancelled");
                 return;
             }
             catch (Exception ex)
             {
+                delay = Retry;
+                retryOf = run.Id;
+                run.Finish("failed", DateTimeOffset.UtcNow.Add(delay));
                 logger.LogError(ex, "Billedspejlet kunne ikke starte en synkronisering");
-                await Task.Delay(Retry, stoppingToken);
             }
+            await Task.Delay(delay, stoppingToken);
         }
     }
 
     private async Task<bool> RunDatasetAsync(
-        string dataset, Func<CancellationToken, Task<List<ImageFile>>> load,
+        ImageSyncTimeline run, string dataset, Func<CancellationToken, Task<List<ImageFile>>> load,
         HttpClient client, ObjectStorageService storage, CancellationToken ct)
     {
+        run.StartDataset(dataset);
         try
         {
             var snapshot = await LoadSnapshotAsync(dataset, storage, ct);
@@ -168,7 +181,7 @@ public sealed class DemoImageMirrorHostedService(
             await SaveSnapshotAsync(dataset, storage, new Snapshot(
                 null, stored.Keys.Order(StringComparer.Ordinal).ToArray(), missing.Keys.Order(StringComparer.Ordinal).ToArray(),
                 rememberedMissing.Count != 0 && snapshot != null ? snapshot.CheckedAt : DateTimeOffset.UtcNow, waitUntil), ct);
-            availability.SetProgress(current);
+            RecordDataset(run, current);
             logger.LogInformation("Billeder {Dataset}: {Stored}/{Expected} gemt, {Missing} mangler ved kilden, {Pending} afventer",
                 dataset, current.Stored, current.Expected, current.SourceMissing, current.Pending);
             return current.State == "complete";
@@ -177,25 +190,27 @@ public sealed class DemoImageMirrorHostedService(
         {
             logger.LogWarning(ex, "Billedsynkronisering for {Dataset} afventer et nyt forsøg", dataset);
             availability.SetProgress(new(dataset, 0, 0, 0, 0, "pending"));
+            run.Dataset(new(dataset, 0, 0, 0, 0, "failed"));
             return false;
         }
     }
 
     private async Task<bool> RunArchiveAsync(
-        string dataset, string version, ArchiveImport import,
+        ImageSyncTimeline run, string dataset, string version, ArchiveImport import,
         HttpClient client, ObjectStorageService storage, CancellationToken ct)
     {
+        run.StartDataset(dataset);
         try
         {
             var snapshot = await LoadSnapshotAsync(dataset, storage, ct);
             if (snapshot?.Version == version && snapshot.Stored.Length > 0)
             {
-                availability.SetProgress(new(dataset, snapshot.Stored.Length, snapshot.Stored.Length, 0, 0, "complete"));
+                RecordDataset(run, new(dataset, snapshot.Stored.Length, snapshot.Stored.Length, 0, 0, "complete"));
                 return true;
             }
             if (snapshot?.Version == version && snapshot.RetryAfter is { } retryAfter && retryAfter > DateTimeOffset.UtcNow)
             {
-                availability.SetProgress(new(dataset, 0, 0, 0, 0, "rate-limited", retryAfter));
+                RecordDataset(run, new(dataset, 0, 0, 0, 0, "rate-limited", retryAfter));
                 return false;
             }
 
@@ -214,22 +229,29 @@ public sealed class DemoImageMirrorHostedService(
                 throw new InvalidDataException("Arkivet indeholdt ingen billeder.");
             await SaveSnapshotAsync(dataset, storage, new Snapshot(
                 version, keys.Order(StringComparer.Ordinal).ToArray(), [], DateTimeOffset.UtcNow), ct);
-            availability.SetProgress(new(dataset, keys.Count, keys.Count, 0, 0, "complete"));
+            RecordDataset(run, new(dataset, keys.Count, keys.Count, 0, 0, "complete"));
             logger.LogInformation("Billeder {Dataset}: {Stored} gemt", dataset, keys.Count);
             return true;
         }
         catch (ImageArchiveRateLimitedException ex) when (!ct.IsCancellationRequested)
         {
             await SaveSnapshotAsync(dataset, storage, new Snapshot(version, [], [], DateTimeOffset.UtcNow, ex.RetryAfter), ct);
-            availability.SetProgress(new(dataset, 0, 0, 0, 0, "rate-limited", ex.RetryAfter));
+            RecordDataset(run, new(dataset, 0, 0, 0, 0, "rate-limited", ex.RetryAfter));
             return false;
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             logger.LogWarning(ex, "Billedsynkronisering for {Dataset} afventer et nyt forsøg", dataset);
             availability.SetProgress(new(dataset, 0, 0, 0, 0, "pending"));
+            run.Dataset(new(dataset, 0, 0, 0, 0, "failed"));
             return false;
         }
+    }
+
+    private void RecordDataset(ImageSyncTimeline run, DemoImageProgress progress)
+    {
+        availability.SetProgress(progress);
+        run.Dataset(progress);
     }
 
     private async Task<Snapshot?> LoadSnapshotAsync(string dataset, ObjectStorageService storage, CancellationToken ct)

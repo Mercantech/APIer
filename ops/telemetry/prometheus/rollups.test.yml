@@ -1,0 +1,51 @@
+rule_files:
+  - rollups.yml
+evaluation_interval: 1h
+
+tests:
+  - name: first observation, restart and collector gap
+    interval: 5m
+    input_series:
+      - series: 'apier_http_duration_milliseconds_count{service="opgaver-api",method="GET",route="/api/Countries/name/{commonName}",status="200",instance="a"}'
+        values: '_ 1 1 1 1 1 1 2 2 3 3 3 3 3 4 4 5 5 6 6 7 7 7 _ _ _ _ _ _ _ 20 20 20 21 21 21 21'
+      - series: 'apier_http_duration_milliseconds_bucket{service="opgaver-api",method="GET",route="/api/Countries/name/{commonName}",status="200",instance="a",le="+Inf"}'
+        values: '_ 1 1 1 1 1 1 2 2 3 3 3 3 3 4 4 5 5 6 6 7 7 7 _ _ _ _ _ _ _ 20 20 20 21 21 21 21'
+      - series: 'apier_http_first_observed_seconds{service="opgaver-api",method="GET",route="/api/Countries/name/{commonName}",status="200",instance="a"}'
+        values: '_ 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 300 _ _ _ _ _ _ _ 300 300 300 300 300 300 300'
+      - series: 'apier_http_duration_milliseconds_count{service="opgaver-api",method="GET",route="/api/Countries/name/{commonName}",status="200",instance="b"}'
+        values: '_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2'
+      - series: 'apier_http_duration_milliseconds_bucket{service="opgaver-api",method="GET",route="/api/Countries/name/{commonName}",status="200",instance="b",le="+Inf"}'
+        values: '_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2'
+      - series: 'apier_http_first_observed_seconds{service="opgaver-api",method="GET",route="/api/Countries/name/{commonName}",status="200",instance="b"}'
+        values: '_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 4500 4500 4500 4500 4500 4500 4500 4500 4500 4500 4500 4500 4500 4500 4500 4500 4500 4500 4500 4500 4500 4500'
+    promql_expr_test:
+      - expr: 'apier:http_requests:hour'
+        eval_time: 1h
+        exp_samples:
+          - labels: 'apier:http_requests:hour{service="opgaver-api",method="GET",route="/api/Countries/name/{commonName}",status="200"}'
+            value: 3
+      - expr: 'apier:http_latency:hour'
+        eval_time: 1h
+        exp_samples:
+          - labels: 'apier:http_latency:hour{service="opgaver-api",method="GET",route="/api/Countries/name/{commonName}",le="+Inf"}'
+            value: 3
+      - expr: 'apier:http_requests:hour'
+        eval_time: 2h
+        exp_samples:
+          - labels: 'apier:http_requests:hour{service="opgaver-api",method="GET",route="/api/Countries/name/{commonName}",status="200"}'
+            value: 6
+      - expr: 'apier:http_latency:hour'
+        eval_time: 2h
+        exp_samples:
+          - labels: 'apier:http_latency:hour{service="opgaver-api",method="GET",route="/api/Countries/name/{commonName}",le="+Inf"}'
+            value: 6
+      - expr: 'apier:http_requests:hour'
+        eval_time: 3h
+        exp_samples:
+          - labels: 'apier:http_requests:hour{service="opgaver-api",method="GET",route="/api/Countries/name/{commonName}",status="200"}'
+            value: 1
+      - expr: 'apier:http_latency:hour'
+        eval_time: 3h
+        exp_samples:
+          - labels: 'apier:http_latency:hour{service="opgaver-api",method="GET",route="/api/Countries/name/{commonName}",le="+Inf"}'
+            value: 1
