@@ -8,7 +8,7 @@
   <title>API-opgaver · Mercantec</title>
   <link rel="icon" href="/favicon.ico?v=1" sizes="16x16 32x32 48x48" type="image/x-icon">
   <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=20261210json">
+  <link rel="stylesheet" href="/styles.css?v=20261211stats">
   <link rel="stylesheet" href="/catalog-ui.css?v=20261211a">
   <link rel="stylesheet" href="/ui/code-format.css">
   <link rel="stylesheet" href="/ui/vehicle-lookup.css?v=20261211a">
@@ -23,6 +23,7 @@
         <a href="/demo/">Demoer</a>
         <a href="/teori/">Teori</a>
         <a href="/docs/">API-docs</a>
+        <a href="/stats/">Statistik</a>
       </nav>
       <div class="account-tools" id="authBar">
         <button type="button" class="btn ghost sm" id="btnLogin">
@@ -98,7 +99,10 @@
     <section class="catalog page-width" id="katalog" aria-labelledby="catalog-title" tabindex="-1">
       <header class="catalog-intro">
         <div><h2 id="catalog-title">Endpoint-katalog</h2><p>Vælg et emne, eller søg efter det kald, du vil prøve.</p></div>
-        <a class="docs-link" href="/swagger"><span class="ui-icon" style="--icon:url('/ui/icons/braces.svg')" aria-hidden="true"></span> Swagger <span class="ui-icon" style="--icon:url('/ui/icons/arrow-up-right.svg')" aria-hidden="true"></span></a>
+        <div class="catalog-links">
+          <a class="docs-link" href="/stats/"><span class="ui-icon" style="--icon:url('/ui/icons/activity.svg')" aria-hidden="true"></span> Se kaldsstatistik</a>
+          <a class="docs-link" href="/swagger"><span class="ui-icon" style="--icon:url('/ui/icons/braces.svg')" aria-hidden="true"></span> Swagger <span class="ui-icon" style="--icon:url('/ui/icons/arrow-up-right.svg')" aria-hidden="true"></span></a>
+        </div>
       </header>
       <noscript>Aktivér JavaScript for at søge og afprøve endpoints. Du kan også åbne demoerne via navigationen.</noscript>
       <div class="catalog-workspace">
@@ -137,10 +141,10 @@
   </aside>
 
   <script src="/ui/code-format.js?v=20261211a"></script>
-  <script src="/data.js?v=20261211a"></script>
-  <script src="/auth.js?v=20261211a"></script>
-  <script src="/ui/vehicle-lookup.js?v=20261211a"></script>
-  <script src="/app.js?v=20261211a"></script>
+  <script src="/data.js?v=20261211stats"></script>
+  <script src="/auth.js?v=20261211stats"></script>
+  <script src="/ui/vehicle-lookup.js?v=20261211stats"></script>
+  <script src="/app.js?v=20261211stats"></script>
   <script src="/home.js?v=20261210json"></script>
 </body>
 </html>

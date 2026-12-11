@@ -106,6 +106,14 @@
 
   function registryOperation(relativePath, operation) {
     if (relativePath === "/lookup") return vehicleLookup(operation);
+    if (relativePath === "/recent") {
+      operation.summary = "Seneste køretøjsopslag";
+      operation.description = "Hent op til ti gennemførte opslag fra sidens formularer, med det nyeste først. Hver post viser opslagstypen (plate eller vin), mærke, model og tidspunkt i UTC. Listen er tom før første fund.";
+      operation.responses["200"].content["application/json"].example = [];
+      operation.responses["401"] = { description: "Log ind med Mercantec for at hente listen." };
+      operation.responses["503"] = { description: "Seneste opslag er midlertidigt utilgængelige." };
+      return;
+    }
     const doc = registryRoutes[relativePath];
     if (!doc) return;
     operation.summary = doc.title;
@@ -207,6 +215,11 @@
       if (schema) result.content = { "application/json": { schema, ...(example !== undefined && { example }) } };
     }
     if (path.startsWith(registry + "/")) registryOperation(path.slice(registry.length), operation);
+    if (key === "GET /Opgaver/Stats") {
+      operation.summary = "Statistik for alle endpoints";
+      operation.description = "Antal kald og seneste kald for hver kombination af HTTP-metode og rute i .NET og Go. En rute med nul kald har lastCalledAt sat til null.";
+      operation.responses["503"] = { description: "Statistikken er midlertidigt utilgængelig." };
+    }
     if (method === "get" && Object.hasOwn(filteredExamples, path)) {
       const filter = filteredExamples[path];
       operation["x-example-path"] = path + "?" + filter.query;

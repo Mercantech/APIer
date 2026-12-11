@@ -6,17 +6,10 @@ import (
 	"encoding/hex"
 	"log"
 	"net/http"
-	"regexp"
-	"strings"
 	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-)
-
-var (
-	uuidRe = regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
-	numRe  = regexp.MustCompile(`^\d+$`)
 )
 
 type goStatKey struct {
@@ -33,19 +26,23 @@ type goStatsTracker struct {
 	db      *pgxpool.Pool
 	mu      sync.Mutex
 	pending map[goStatKey]*goStatEntry
+	stop    chan struct{}
+	done    chan struct{}
 }
 
 func newGoStatsTracker(db *pgxpool.Pool) *goStatsTracker {
 	t := &goStatsTracker{
 		db:      db,
 		pending: make(map[goStatKey]*goStatEntry),
+		stop:    make(chan struct{}),
+		done:    make(chan struct{}),
 	}
 	go t.loop()
 	return t
 }
 
 func (t *goStatsTracker) track(method, path string) {
-	key := goStatKey{Method: strings.ToUpper(method), Path: normalizeGoPath(path)}
+	key := goStatKey{Method: method, Path: path}
 	t.mu.Lock()
 	e := t.pending[key]
 	if e == nil {
@@ -60,19 +57,30 @@ func (t *goStatsTracker) track(method, path string) {
 func (t *goStatsTracker) middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		next.ServeHTTP(w, r)
-		if r.URL.Path == "/go/health" {
-			return
+		if path := goStatsPath(r.Method, r.URL.Path); path != "" {
+			t.track(r.Method, path)
 		}
-		t.track(r.Method, templateGoPath(r.URL.Path))
 	})
 }
 
 func (t *goStatsTracker) loop() {
+	defer close(t.done)
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
-	for range ticker.C {
-		t.flush()
+	for {
+		select {
+		case <-ticker.C:
+			t.flush()
+		case <-t.stop:
+			t.flush()
+			return
+		}
 	}
+}
+
+func (t *goStatsTracker) close() {
+	close(t.stop)
+	<-t.done
 }
 
 func (t *goStatsTracker) flush() {
@@ -123,39 +131,4 @@ func newStatID() string {
 		return hex.EncodeToString([]byte(time.Now().UTC().Format(time.RFC3339Nano)))
 	}
 	return hex.EncodeToString(b)
-}
-
-func normalizeGoPath(path string) string {
-	if path == "" {
-		return "/"
-	}
-	if !strings.HasPrefix(path, "/") {
-		path = "/" + path
-	}
-	if len(path) > 1 {
-		path = strings.TrimRight(path, "/")
-	}
-	return path
-}
-
-func templateGoPath(path string) string {
-	path = normalizeGoPath(path)
-	parts := strings.Split(path, "/")
-	for i, p := range parts {
-		if p == "" {
-			continue
-		}
-		if numRe.MatchString(p) || uuidRe.MatchString(p) {
-			parts[i] = "{id}"
-		}
-	}
-	// Kendte Go-mønstre
-	out := strings.Join(parts, "/")
-	out = strings.Replace(out, "/go/pokemon/type/{id}", "/go/pokemon/type/{type}", 1)
-	out = strings.Replace(out, "/go/pokemon/generation/{id}", "/go/pokemon/generation/{n}", 1)
-	out = strings.Replace(out, "/go/minecraft/recipes/{id}", "/go/minecraft/recipes/{name}", 1)
-	if strings.HasSuffix(out, "/evolutions") {
-		out = strings.Replace(out, "/{id}/evolutions", "/{id}/evolutions", 1)
-	}
-	return out
 }

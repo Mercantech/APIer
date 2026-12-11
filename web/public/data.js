@@ -91,7 +91,17 @@ window.APIER_CATALOG = {
       source: { type: "postgres", detail: "Registrerede køretøjer i Motorregistret" },
       backend: "dotnet",
       category: "motorregister",
-      trackCalls: false,
+    },
+    {
+      id: "motorregister-seneste-opslag",
+      method: "GET",
+      path: "/api/v1/motorregister/recent",
+      title: "Seneste køretøjsopslag",
+      summary: "Hent de ti seneste fund fra sidens opslagsformularer. Hvert fund viser tidspunkt, opslagstype, mærke og model. Det nyeste står øverst.",
+      auth: "Mercantec-login",
+      source: { type: "postgres", detail: "Seneste opslag fra API-opgaver" },
+      backend: "dotnet",
+      category: "motorregister",
     },
     {
       method: "GET",
@@ -199,10 +209,9 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/Opgaver/Stats",
-      trackCalls: false,
-      title: "API-kaldestatistik (alle kategorier)",
-      summary: "Hybrid memory+Postgres. Tracker Opgaver, Countries, Pokémon, Minecraft, LoL, R&M, Star Wars, Terraria og platform.",
-      source: { type: "postgres", detail: "EndpointCallStats — grupperet i categories[]" },
+      title: "Statistik for alle endpoints",
+      summary: "Hent antal kald og seneste kald for hver metode og rute i både .NET- og Go-API’et. Endpoints med nul kald er også med.",
+      source: { type: "postgres", detail: "EndpointCallStats" },
       backend: "dotnet",
       category: "platform",
     },
@@ -539,7 +548,6 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/swagger",
-      trackCalls: false,
       title: "Swagger UI",
       summary: "Interaktiv OpenAPI for .NET-endpoints.",
       source: { type: "docs", detail: "Swashbuckle i OpgaverAPI" },
@@ -558,7 +566,6 @@ window.APIER_CATALOG = {
     {
       method: "GET",
       path: "/go/health",
-      trackCalls: false,
       title: "Go health",
       summary: "Healthcheck for Golang-backend.",
       source: { type: "runtime", detail: "go-api proces" },

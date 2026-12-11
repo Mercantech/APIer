@@ -39,6 +39,7 @@
         <input type="text" class="vl-value" maxlength="64" required autocomplete="off" autocapitalize="characters" spellcheck="false">
         <button class="vl-submit" type="submit">Log ind med Mercantec</button>
       </div>
+      <small>Ved et fund kan andre med Mercantec-login se mærke, model, opslagstype og tidspunkt under <a href="/demo/motorregister/#seneste-opslag">seneste opslag</a>.</small>
       <div class="vl-status" role="status"></div>
       <div class="vl-result" hidden>
         <div class="vl-result-bar"><strong></strong><button type="button" class="vl-copy">Kopiér JSON</button></div>
@@ -165,6 +166,7 @@
       try {
         const response = await auth.apiFetch(endpoint, {
           method: "POST",
+          headers: { "X-Mercantec-Demo": "1" },
           body: JSON.stringify({ kind: example.kind, value }),
           cache: "no-store",
           signal: request.signal
@@ -181,6 +183,7 @@
         announce(`HTTP ${response.status} · ${elapsed} ms · ${message}`, !response.ok);
         if (!raw || !response.headers.get("content-type")?.includes("json")) return;
         const data = JSON.parse(raw);
+        if (response.ok) window.dispatchEvent(new Event("apier:vehicle-lookup"));
         const vehicleTitle = [data.make, data.model, data.variant].filter(Boolean).join(" ") || "Svar";
         resultHeading.textContent = response.ok ? vehicleTitle : "Fejlsvar";
         if (profile) {

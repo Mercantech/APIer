@@ -6,15 +6,15 @@
   <meta name="description" content="Dansk API-reference til Mercantecs undervisningsdata med endpoints, parametre, adgangskrav og eksempler på HTTP-kald og svar.">
   <title>API-dokumentation · API-opgaver</title>
   <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=20261210blueprint">
+  <link rel="stylesheet" href="/styles.css?v=20261211stats">
   <link rel="stylesheet" href="/docs/reference.css?v=20261211a">
   <link rel="stylesheet" href="/ui/code-format.css">
   <link rel="stylesheet" href="/ui/vehicle-lookup.css?v=20261211a">
   <script defer src="/ui/code-format.js?v=20261211a"></script>
-  <script defer src="/auth.js?v=20261211a"></script>
-  <script defer src="/ui/vehicle-lookup.js?v=20261211a"></script>
-  <script defer src="/docs/dotnet.js?v=20261211a"></script>
-  <script defer src="/docs/reference.js?v=20261211a"></script>
+  <script defer src="/auth.js?v=20261211stats"></script>
+  <script defer src="/ui/vehicle-lookup.js?v=20261211stats"></script>
+  <script defer src="/docs/dotnet.js?v=20261211stats"></script>
+  <script defer src="/docs/reference.js?v=20261211stats"></script>
 </head>
 <body class="reference-page">
   <a class="skip-link" href="#introduction">Gå til dokumentationen</a>
@@ -26,6 +26,7 @@
         <a href="/demo/">Demoer</a>
         <a href="/teori/">Teori</a>
         <a href="/docs/" aria-current="page">API-docs</a>
+        <a href="/stats/">Statistik</a>
       </nav>
     </div>
   </header>
@@ -100,8 +101,9 @@
       <section id="tokens" class="ref-row ref-guide" aria-labelledby="tokens-title">
         <div class="ref-body">
           <h2 id="tokens-title">API-nøgler og tokens</h2>
-          <p>Du kan hente mærker og modeller i Motorregistret samt data om Pokémon og Minecraft uden login.</p>
+          <p>Du kan hente mærker og modeller i Motorregistret, data om Pokémon og Minecraft samt <a href="#get-opgaver-stats">statistik for alle endpoints</a> uden login.</p>
           <p><a href="#post-api-v1-motorregister-lookup">Opslag på nummerplade eller stelnummer</a> kræver Mercantec-login. Her i dokumentationen sender browseren dit access-token med i kaldet. I cURL bruger du dit eget token i miljøvariablen <code>ACCESS_TOKEN</code>.</p>
+          <p><a href="#get-api-v1-motorregister-recent">Seneste køretøjsopslag</a> kræver også Mercantec-login. Svaret viser opslagstype, mærke, model og tidspunkt.</p>
           <p>League of Legends kræver en personlig API-nøgle i headeren <code>X-Api-Key</code>.</p>
           <ol>
             <li>Åbn <a href="/">forsiden</a>, og vælg <strong>Log ind</strong> med Mercantec Auth.</li>

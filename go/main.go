@@ -6,7 +6,9 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -24,6 +26,7 @@ func main() {
 
 	api := &api{db: pool}
 	stats := newGoStatsTracker(pool)
+	defer stats.close()
 	go refreshPokemonImages(ctx, os.Getenv("POKEMON_IMAGE_MANIFEST_URL"))
 
 	// Baggrunds-seed hvis tom (første start)
@@ -153,7 +156,23 @@ func main() {
 		addr = ":" + p
 	}
 	log.Printf("go-api listening on %s", addr)
-	log.Fatal(http.ListenAndServe(addr, stats.middleware(mux)))
+	server := &http.Server{Addr: addr, Handler: stats.middleware(mux)}
+	stop, cancel := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	stopped := make(chan struct{})
+	go func() {
+		defer close(stopped)
+		<-stop.Done()
+		shutdown, done := context.WithTimeout(context.Background(), 8*time.Second)
+		defer done()
+		if err := server.Shutdown(shutdown); err != nil {
+			log.Printf("stop go-api: %v", err)
+		}
+	}()
+	if err := server.ListenAndServe(); err != http.ErrServerClosed {
+		log.Fatalf("listen go-api: %v", err)
+	}
+	<-stopped
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

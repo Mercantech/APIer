@@ -13,13 +13,15 @@
   <link rel="stylesheet" href="./catalog.css?v=20261211atlas">
   <link rel="stylesheet" href="./figures.css?v=20261211atlas">
   <link rel="stylesheet" href="./lookup.css?v=20261211atlas">
+  <link rel="stylesheet" href="./recent.css?v=20261211activity">
   <link rel="stylesheet" href="./explorer.css?v=20261211atlas">
   <script defer src="/ui/code-format.js?v=20261211a"></script>
-  <script defer src="/auth.js?v=20261211a"></script>
-  <script defer src="/ui/vehicle-lookup.js?v=20261211demo"></script>
+  <script defer src="/auth.js?v=20261211activity"></script>
+  <script defer src="/ui/vehicle-lookup.js?v=20261211activity"></script>
   <script defer src="./diagram.js?v=20261211atlas"></script>
   <script defer src="./figures.js?v=20261211atlas"></script>
   <script defer src="./lookup.js?v=20261211atlas"></script>
+  <script defer src="./recent.js?v=20261211activity"></script>
   <script defer src="./app.js?v=20261211atlas"></script>
 </head>
 <body class="register-page">
@@ -70,7 +72,7 @@
     </div>
     <div class="register-wrap register-body">
       <nav class="register-contents" aria-label="På denne side">
-        <a href="#dmr-distribution">Fordeling</a><a href="#opslag">Køretøjsopslag</a><a href="#katalog">Mærker og modeller</a>
+        <a href="#dmr-distribution">Fordeling</a><a href="#opslag">Køretøjsopslag</a><a href="#seneste-opslag">Seneste opslag</a><a href="#katalog">Mærker og modeller</a><a href="/stats/?category=motorregister">API-statistik</a>
       </nav>
       <section id="dmr-distribution" aria-label="Fordeling af køretøjer"></section>
     <section id="opslag" class="dmr-lookup" aria-labelledby="lookup-title">
@@ -80,6 +82,20 @@
       </div>
       <div id="lookup-workbench"></div>
       <noscript><p>Aktivér JavaScript for at logge ind og slå et køretøj op.</p></noscript>
+    </section>
+    <section id="seneste-opslag" class="dmr-recent" aria-labelledby="recent-title">
+      <header class="dmr-lookup-intro">
+        <h2 id="recent-title">Seneste opslag</h2>
+        <p>Se de seneste ti køretøjer, nogen har fundet via demoen, API-kataloget eller API-docs. Alle med Mercantec-login kan se mærke, model, opslagstype og tidspunkt.</p>
+      </header>
+      <div class="recent-panel">
+        <div class="recent-toolbar">
+          <p id="recent-status" role="status">Henter seneste opslag …</p>
+          <button id="recent-action" type="button" hidden>Opdatér</button>
+        </div>
+        <ol id="recent-list" aria-labelledby="recent-title" hidden></ol>
+        <noscript>Aktivér JavaScript for at se de seneste opslag.</noscript>
+      </div>
     </section>
     <section class="mr-explorer" id="katalog" aria-labelledby="catalog-title">
       <header class="mx-heading">

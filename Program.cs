@@ -25,6 +25,8 @@ namespace OpgaverAPI
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            builder.Services.AddSingleton<IEndpointStatsService, EndpointStatsService>();
+            builder.Services.AddHostedService<EndpointStatsFlushHostedService>();
             AddMotorregisterRateLimit(builder.Services);
             if (builder.Configuration.GetValue<bool>("MotorregisterOnly"))
             {
@@ -32,6 +34,8 @@ namespace OpgaverAPI
                 mvc.ConfigureApplicationPartManager(parts => parts.FeatureProviders.Add(new MotorregisterControllers()));
                 AddMercantecBearer(builder.Services.AddAuthentication(), builder.Configuration);
                 var motorregister = builder.Build();
+                motorregister.UseRouting();
+                motorregister.UseMiddleware<EndpointStatsMiddleware>();
                 motorregister.UseAuthentication();
                 motorregister.UseRateLimiter();
                 motorregister.UseAuthorization();
@@ -142,8 +146,6 @@ namespace OpgaverAPI
             builder.Services.AddScoped<RickAndMortySeedService>();
             builder.Services.AddScoped<StarWarsSeedService>();
             builder.Services.AddScoped<TerrariaSeedService>();
-            builder.Services.AddSingleton<IEndpointStatsService, EndpointStatsService>();
-            builder.Services.AddHostedService<EndpointStatsFlushHostedService>();
 
             builder.Services.Configure<OpgaverAPI.Services.S3Options>(
                 builder.Configuration.GetSection(OpgaverAPI.Services.S3Options.Section));
@@ -253,6 +255,8 @@ namespace OpgaverAPI
             });
 
             app.UseForwardedHeaders();
+            app.UseRouting();
+            app.UseMiddleware<EndpointStatsMiddleware>();
 
             app.UseSwagger();
             app.UseSwaggerUI();
@@ -264,8 +268,6 @@ namespace OpgaverAPI
             app.UseAuthentication();
             app.UseRateLimiter();
             app.UseAuthorization();
-
-            app.UseMiddleware<EndpointStatsMiddleware>();
 
             app.MapControllers();
 

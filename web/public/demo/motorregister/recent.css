@@ -1,0 +1,35 @@
+.dmr-recent {
+  display: grid;
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+  align-items: start;
+  gap: clamp(1.25rem, 4vw, 4.5rem);
+  scroll-margin-top: 6rem;
+}
+.recent-panel { border-block: 1px solid var(--register-edge); }
+.recent-toolbar {
+  display: flex; justify-content: space-between; align-items: center; gap: .8rem;
+  padding: .8rem 1rem; background: var(--register-band);
+}
+.recent-toolbar p { margin: 0; color: var(--muted); font-size: .9rem; }
+.recent-toolbar button {
+  min-height: 36px; flex: none; padding: .35rem .7rem; border: 1px solid var(--register-edge);
+  border-radius: 4px; background: var(--register-sheet); color: var(--accent); font: 650 .85rem var(--font); cursor: pointer;
+}
+.recent-toolbar button:hover { border-color: var(--accent); }
+.recent-toolbar button:disabled { opacity: .6; cursor: progress; }
+#recent-list { margin: 0; padding: 0; list-style: none; }
+#recent-list li {
+  display: grid; grid-template-columns: minmax(0, 1fr) 7rem auto; align-items: baseline;
+  gap: .25rem .75rem; border-top: 1px solid var(--line); padding: .85rem 1rem;
+}
+#recent-list strong { overflow-wrap: anywhere; color: var(--text); font-weight: 650; }
+.recent-kind { color: var(--accent); font-size: .83rem; }
+#recent-list time { color: var(--muted); font: .76rem/1.5 var(--mono); }
+@media (max-width: 860px) {
+  .dmr-recent { grid-template-columns: minmax(0, 1fr); }
+  .dmr-recent header p { max-width: 58ch; }
+}
+@media (max-width: 540px) {
+  #recent-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  #recent-list time { grid-column: 1 / -1; }
+}

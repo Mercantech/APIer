@@ -267,6 +267,16 @@
     const roles = op["x-required-roles"];
     if (roles?.length) access.append(document.createTextNode(" · Rolle " + roles.join(", ")));
     body.append(access);
+    if (verb === "GET" && path === "/api/v1/motorregister/recent") {
+      const link = el("a", "", "Prøv med Mercantec-login i kataloget");
+      link.href = "/#motorregister-seneste-opslag";
+      body.append(link);
+    }
+    if (verb === "GET" && path === "/Opgaver/Stats") {
+      const link = el("a", "", "Åbn statistik for alle endpoints");
+      link.href = "/stats/";
+      body.append(link);
+    }
     if (verb === "POST" && path === "/api/v1/motorregister/lookup") {
       const tester = el("div", "ref-vehicle-lookup");
       body.append(tester);

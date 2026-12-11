@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061c30">
+  <meta name="description" content="Se antal kald og seneste aktivitet for alle endpoints på Mercantecs API-opgaver.">
+  <title>API-statistik · API-opgaver · Mercantec</title>
+  <link rel="icon" href="/favicon.ico?v=1">
+  <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=20261211stats">
+  <link rel="stylesheet" href="/stats/stats.css?v=20261211a">
+  <script defer src="/stats/stats.js?v=20261211a"></script>
+</head>
+<body>
+  <a class="skip-link" href="#endpoints">Gå til endpoints</a>
+  <header class="site-masthead">
+    <div class="site-masthead-inner">
+      <a class="site-wordmark" href="/">API-opgaver</a>
+      <nav class="site-nav" aria-label="Hovednavigation">
+        <a href="/#katalog">Katalog</a><a href="/demo/">Demoer</a><a href="/teori/">Teori</a>
+        <a href="/docs/">API-docs</a><a href="/stats/" aria-current="page">Statistik</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="intro-band">
+      <div class="page-width stats-hero">
+        <div>
+          <h1>API-statistik</h1>
+          <p>Se, hvilke endpoints der bliver brugt, hvor ofte de bliver kaldt, og hvornår de sidst modtog et kald.</p>
+        </div>
+        <dl class="stats-metrics">
+          <div class="primary-metric"><dt>API-kald i alt</dt><dd id="total-calls">—</dd></div>
+          <div><dt>Endpoints i alt</dt><dd id="total-routes">—</dd></div>
+          <div><dt>Endpoints med kald</dt><dd id="active-routes">—</dd></div>
+        </dl>
+      </div>
+    </div>
+    <section class="page-width stats-content" id="endpoints" aria-labelledby="routes-title">
+      <div class="stats-toolbar">
+        <h2 id="routes-title">Kald pr. endpoint</h2>
+        <div class="stats-update">
+          <span id="updated" role="status">Henter statistik …</span>
+          <button type="button" class="btn ghost sm" id="refresh" disabled>Opdatér</button>
+        </div>
+      </div>
+      <form class="stats-filters" role="search" aria-label="Filtrér endpointstatistik">
+        <label for="stats-search">Søg efter endpoint
+          <span class="stats-search-wrap"><span class="ui-icon" aria-hidden="true" style="--icon:url('/ui/icons/search.svg')"></span>
+            <input id="stats-search" type="search" placeholder="Søg på rute, metode eller emne" autocomplete="off">
+          </span>
+        </label>
+        <label for="category">Emne<select id="category"><option value="">Alle emner</option></select></label>
+        <label for="sort">Sortér efter<select id="sort">
+          <option value="calls">Flest kald</option><option value="recent">Seneste kald</option>
+          <option value="least">Færrest kald</option><option value="route">Rute A–Å</option>
+        </select></label>
+      </form>
+      <p id="result-count" class="stats-count" role="status"></p>
+      <p id="stats-error" class="stats-error" role="alert" hidden></p>
+      <table id="stats-table" hidden>
+        <caption class="sr-only">Endpoints med HTTP-metode, rute, emne, antal kald og seneste kald</caption>
+        <thead><tr><th scope="col">Metode og rute</th><th scope="col">Emne</th><th scope="col" class="calls">Kald</th><th scope="col">Seneste kald</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="stats-empty" class="stats-empty" hidden></p>
+      <noscript>Aktivér JavaScript for at se og filtrere kaldstallene, eller <a href="/Opgaver/Stats">hent statistikken som JSON</a>.</noscript>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="page-width"><span>Mercantec · API-opgaver</span><a href="/Opgaver/Stats">Hent statistik som JSON</a></div></footer>
+</body>
+</html>

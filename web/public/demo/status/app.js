@@ -40,7 +40,7 @@
           .join("");
         const more =
           (c.endpoints || []).length > 8
-            ? `<li class="demo-meta-line">… +${c.endpoints.length - 8} flere</li>`
+            ? `<li><a href="/stats/?category=${encodeURIComponent(c.id)}">Se alle ${c.endpoints.length} endpoints</a></li>`
             : "";
         return `<article class="recipe-block" style="border-color:rgba(61,214,198,0.35)">
           <strong>${escapeHtml(c.title || c.id)}</strong>
@@ -89,6 +89,7 @@
         ${card("Go health", results.go.path, results.go.body)}
         <article class="recipe-block" style="border-color:rgba(61,214,198,0.45)">
           <strong>Kaldestatistik — alle kategorier</strong>
+          <p><a href="/stats/">Se kald og seneste aktivitet for alle endpoints</a></p>
           <div class="demo-meta-line"><code data-code-language="http">GET ${escapeHtml(results.stats.path)}</code></div>
           <div style="margin-top:0.65rem">${statsByCategory(results.stats.body)}</div>
         </article>

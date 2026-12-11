@@ -237,6 +237,7 @@ code, pre, kbd { font-family: var(--mono); }
 .catalog-intro p { margin: .42rem 0 0; color: var(--muted); }
 .docs-link { display: inline-flex; align-items: center; gap: .45rem; color: var(--accent); font-size: .88rem; font-weight: 650; text-decoration: none; }
 .docs-link:hover { text-decoration: underline; }
+.catalog-links { display: flex; flex-wrap: wrap; gap: .45rem 1.25rem; }
 .backend-info { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 2.5rem; }
 .backend-info summary { color: var(--muted); font-weight: 600; }
 .backends { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin-top: 1rem; }
@@ -301,4 +302,7 @@ code, pre, kbd { font-family: var(--mono); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+@media (max-width: 420px) {
+  .site-nav { flex-wrap: wrap; gap: 0 clamp(.65rem, 3vw, 1rem); }
 }

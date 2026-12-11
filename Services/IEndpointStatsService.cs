@@ -9,9 +9,7 @@ namespace OpgaverAPI.Services
     public interface IEndpointStatsService
     {
         void Track(string method, string path);
-        IReadOnlyList<EndpointStatRow> GetSnapshot();
-        long GetCalls(string method, string path);
-        Task LoadFromDatabaseAsync(CancellationToken ct = default);
+        Task<IReadOnlyList<EndpointStatRow>> ReadSnapshotAsync(CancellationToken ct = default);
         Task FlushAsync(CancellationToken ct = default);
     }
 }

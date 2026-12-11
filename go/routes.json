@@ -1,0 +1,19 @@
+[
+  {"method": "GET", "path": "/go"},
+  {"method": "GET", "path": "/go/health"},
+  {"method": "POST", "path": "/go/seed"},
+  {"method": "GET", "path": "/go/pokemon"},
+  {"method": "GET", "path": "/go/pokemon/types"},
+  {"method": "GET", "path": "/go/pokemon/generations"},
+  {"method": "GET", "path": "/go/pokemon/legendary"},
+  {"method": "GET", "path": "/go/pokemon/type/{type}"},
+  {"method": "GET", "path": "/go/pokemon/generation/{n}"},
+  {"method": "GET", "path": "/go/pokemon/{id}"},
+  {"method": "GET", "path": "/go/pokemon/{id}/evolutions"},
+  {"method": "GET", "path": "/go/minecraft/items"},
+  {"method": "GET", "path": "/go/minecraft/blocks"},
+  {"method": "GET", "path": "/go/minecraft/mobs"},
+  {"method": "GET", "path": "/go/minecraft/biomes"},
+  {"method": "GET", "path": "/go/minecraft/recipes"},
+  {"method": "GET", "path": "/go/minecraft/recipes/{name}"}
+]

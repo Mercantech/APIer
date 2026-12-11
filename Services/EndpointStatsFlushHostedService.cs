@@ -19,8 +19,6 @@ namespace OpgaverAPI.Services
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            await _stats.LoadFromDatabaseAsync(stoppingToken);
-
             while (!stoppingToken.IsCancellationRequested)
             {
                 try
@@ -34,7 +32,11 @@ namespace OpgaverAPI.Services
 
                 try
                 {
-                    await _stats.FlushAsync(CancellationToken.None);
+                    await _stats.FlushAsync(stoppingToken);
+                }
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                {
+                    break;
                 }
                 catch (Exception ex)
                 {
@@ -45,17 +47,16 @@ namespace OpgaverAPI.Services
 
         public override async Task StopAsync(CancellationToken cancellationToken)
         {
+            await base.StopAsync(cancellationToken);
             try
             {
-                await _stats.FlushAsync(CancellationToken.None);
+                await _stats.FlushAsync(cancellationToken);
                 _logger.LogInformation("Endpoint-stats flushed ved shutdown");
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Shutdown-flush af endpoint-stats fejlede");
             }
-
-            await base.StopAsync(cancellationToken);
         }
     }
 }

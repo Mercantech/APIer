@@ -153,6 +153,7 @@
     else sessionStorage.removeItem(SK.apiKey);
   }
 
+  let pendingRefresh;
   async function refreshIfNeeded(force = false) {
     const expires = Number(sessionStorage.getItem(SK.expires) || 0);
     if (!force && Date.now() < expires - 30_000) return getAccessToken();
@@ -163,6 +164,14 @@
       return null;
     }
 
+    if (pendingRefresh?.refresh === refresh) return pendingRefresh.promise;
+    const request = { refresh, promise: rotateToken(refresh) };
+    pendingRefresh = request;
+    try { return await request.promise; }
+    finally { if (pendingRefresh === request) pendingRefresh = null; }
+  }
+
+  async function rotateToken(refresh) {
     const body = new URLSearchParams({
       grant_type: "refresh_token",
       refresh_token: refresh,
@@ -175,12 +184,12 @@
       body,
     });
     if (!res.ok) {
-      logoutLocal();
+      if (sessionStorage.getItem(SK.refresh) === refresh) logoutLocal();
       return null;
     }
     const json = await res.json();
     // A logout while the refresh request was in flight must stay in effect.
-    if (sessionStorage.getItem(SK.refresh) !== refresh) return getAccessToken();
+    if (sessionStorage.getItem(SK.refresh) !== refresh) return null;
     storeTokens(json);
     return json.access_token;
   }

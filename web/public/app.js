@@ -35,14 +35,14 @@
   let goStatsRefreshTimer;
 
   function statsKey(method, path) {
-    return `${method} ${path}`;
+    return `${method.toUpperCase()} ${path}`;
   }
 
   function normalizePath(path) {
     let p = String(path || "").trim() || "/";
     if (!p.startsWith("/")) p = `/${p}`;
     if (p.length > 1) p = p.replace(/\/$/, "");
-    return p.toLowerCase();
+    return p.toLowerCase().replace(/\{[^/{}]+\}/g, "{}");
   }
 
   function endpointForStat(method, path) {
@@ -84,7 +84,7 @@
       if (!Array.isArray(data.endpoints)) throw new Error("Statistik mangler endpoints");
       const totals = new Map();
       for (const row of data.endpoints) {
-        const ep = endpointForStat(row.method, normalizePath(row.path));
+        const ep = endpointForStat(row.method.toUpperCase(), normalizePath(row.path));
         if (!ep) continue;
         const entry = totals.get(ep) || { calls: 0, lastCalledAt: "" };
         entry.calls += Number(row.calls) || 0;
@@ -92,6 +92,7 @@
         totals.set(ep, entry);
       }
       callStats = totals;
+      statsUnavailable = false;
     } catch {
       if (request !== statsRequest) return;
       statsUnavailable = true;
@@ -145,8 +146,12 @@
     }
   }
 
-  btnLogin.addEventListener("click", () => auth.beginLogin(requestState?.ep === lookupEndpoint ? "/" + lookupHash : undefined));
-  window.addEventListener("apier:logout", renderAuthBar);
+  const endpointReturnTo = () => requestState?.ep.id ? "/#" + requestState.ep.id : undefined;
+  btnLogin.addEventListener("click", () => auth.beginLogin(endpointReturnTo()));
+  window.addEventListener("apier:logout", () => {
+    renderAuthBar();
+    refreshEndpointAuth(true);
+  });
   btnAccount.addEventListener("click", (e) => {
     e.stopPropagation();
     toggleAccountMenu();
@@ -156,7 +161,6 @@
     auth.setStoredApiKey(null);
     document.getElementById("keyOnce").hidden = true;
     document.getElementById("keyOnceValue").textContent = "";
-    refreshEndpointAuth(true);
     btnLogin.focus();
   });
   document.addEventListener("click", (e) => {
@@ -448,6 +452,10 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
     const kind = authKind(ep);
     if (!kind) return "";
     if (kind === "apiKey" && auth.getStoredApiKey()) return '<p class="catalog-auth">Din API-nøgle er klar til dette kald.</p>';
+    if (ep.auth === "Mercantec-login") {
+      if (auth.isLoggedIn()) return '<p class="catalog-auth">Du bruger din Mercantec-konto til dette kald.</p>';
+      return '<div class="catalog-auth"><span>Log ind med Mercantec for at prøve dette endpoint.</span><button type="button" class="cat-text-button" id="demoAuth">Log ind</button></div>';
+    }
     if (kind === "jwt" && auth.isLoggedIn()) return '<p class="catalog-auth">Din konto bruges til dette kald. Kræver rollen Mags.</p>';
     const needsKey = kind === "apiKey" && auth.isLoggedIn();
     const message = needsKey ? "Opret en API-nøgle til dit kald." : kind === "apiKey" ? "Log ind og opret en API-nøgle for at prøve dette endpoint." : "Log ind med rollen Mags for at prøve dette endpoint.";
@@ -462,7 +470,7 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
     if (!banner) return;
     if (clearResponse) clearLive();
     banner.innerHTML = authBannerHtml(requestState.ep);
-    banner.querySelector("#demoAuth")?.addEventListener("click", () => auth.isLoggedIn() ? openKeys() : auth.beginLogin());
+    banner.querySelector("#demoAuth")?.addEventListener("click", () => auth.isLoggedIn() ? openKeys() : auth.beginLogin(endpointReturnTo()));
   }
   let requestState = null;
   let liveRequest = null;
@@ -524,7 +532,6 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
   }
 
   function statsText(ep, includeLastCalled = false) {
-    if (ep.trackCalls === false) return "Måles ikke";
     if (!callStats) return statsUnavailable ? "Ingen kaldstal" : "Henter kaldstal…";
     const entry = callStats.get(ep);
     const last = includeLastCalled ? formatLastCalled(entry?.lastCalledAt) : "";
@@ -695,7 +702,8 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
     const kind = authKind(ep);
     const key = kind === "apiKey" ? auth.getStoredApiKey() : null;
     if ((kind === "apiKey" && !key) || (kind === "jwt" && !auth.isLoggedIn())) {
-      status.textContent = kind === "jwt" ? "Log ind med rollen Mags for at sende kaldet." : "Du skal bruge en API-nøgle til dette kald.";
+      status.textContent = ep.auth === "Mercantec-login" ? "Log ind med Mercantec for at sende kaldet."
+        : kind === "jwt" ? "Log ind med rollen Mags for at sende kaldet." : "Du skal bruge en API-nøgle til dette kald.";
       demoBody.querySelector("#demoAuth")?.focus();
       return;
     }
@@ -845,12 +853,13 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
   }
 
   function showLinkedEndpoint() {
-    if (!lookupEndpoint || location.hash !== lookupHash) return false;
-    filter.category = lookupEndpoint.category;
+    const ep = catalog.endpoints.find(item => item.id && location.hash === "#" + item.id);
+    if (!ep) return false;
+    filter.category = ep.category;
     clearFilters();
     renderGroups();
-    const card = document.getElementById(lookupEndpoint.id);
-    openDemo(lookupEndpoint, card);
+    const card = document.getElementById(ep.id);
+    openDemo(ep, card);
     card.scrollIntoView({ block: "start" });
     return true;
   }
@@ -911,5 +920,6 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
   if (backendsEl) renderBackends();
   renderCatalogShell();
   if (!showLinkedEndpoint()) renderGroups();
+  window.addEventListener("apier:vehicle-lookup", loadCallStats);
   loadCallStats();
 })();

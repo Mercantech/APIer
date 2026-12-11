@@ -85,6 +85,7 @@ services:
         condition: service_healthy
     environment:
       MotorregisterOnly: "true"
+      ConnectionStrings__Stats: Host=opgaver-db;Port=5432;Database=${POSTGRES_DB:-opgaver};Username=${POSTGRES_USER:-opgaver};Password=${POSTGRES_PASSWORD};Timeout=5
       ConnectionStrings__Dmr: Host=opgaver-dmr-full-db;Database=motorregister;Username=dmr_reader;Passfile=/run/dmr-reader/pgpass;Timeout=5
       Auth__Issuer: ${AUTH_ISSUER:-https://auth.mercantec.tech}
       Auth__Audience: ${AUTH_AUDIENCE:-mercantec-apps}

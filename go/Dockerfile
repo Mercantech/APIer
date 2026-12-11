@@ -3,8 +3,8 @@ WORKDIR /src
 RUN apk add --no-cache git ca-certificates
 COPY go.mod go.sum ./
 RUN go mod download
-COPY *.go ./
-RUN CGO_ENABLED=0 GOOS=linux go build -o /out/go-api .
+COPY *.go routes.json ./
+RUN CGO_ENABLED=0 go test ./... && CGO_ENABLED=0 GOOS=linux go build -o /out/go-api .
 
 FROM mirror.gcr.io/library/alpine:3.20
 RUN apk add --no-cache ca-certificates

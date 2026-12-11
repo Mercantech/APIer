@@ -79,16 +79,22 @@ namespace OpgaverAPI.Controllers
         }
 
         /// <summary>
-        /// Hybrid kaldestatistik: live hukommelse + Postgres (overlever deploy).
-        /// Bevarer legacy-felter for de gamle Opgaver-JSON-endpoints og returnerer alle tracked routes.
+        /// Kald pr. HTTP-metode og ruteskabelon på tværs af API-tjenesterne. Et kald til denne rute tæller også.
         /// </summary>
         [HttpGet("Stats")]
         public async Task<IActionResult> GetStats(CancellationToken ct)
         {
-            // Flush .NET-pending + hent Go/.NET-tal fra Postgres ind i live-snapshot
-            await _stats.FlushAsync(ct);
-            await _stats.LoadFromDatabaseAsync(ct);
-            var snapshot = _stats.GetSnapshot();
+            Response.Headers.CacheControl = "no-store";
+            IReadOnlyList<EndpointStatRow> snapshot;
+            try
+            {
+                snapshot = await _stats.ReadSnapshotAsync(ct);
+            }
+            catch (Exception ex) when (ex is Npgsql.NpgsqlException or TimeoutException)
+            {
+                _logger.LogWarning(ex, "Kunne ikke hente endpoint-statistik");
+                return Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "Statistikken er midlertidigt utilgængelig.");
+            }
 
             var flat = snapshot.Select(x =>
             {
@@ -120,28 +126,16 @@ namespace OpgaverAPI.Controllers
                 .Where(c => c.endpointCount > 0 || c.id is not "other")
                 .ToList();
 
-            // Vis også «other» hvis der er ukendte routes
-            if (flat.Any(e => e.category == "other") && categories.All(c => c.id != "other"))
-            {
-                var other = flat.Where(e => e.category == "other").ToList();
-                categories.Add(new
-                {
-                    id = "other",
-                    title = EndpointCategoryMap.TitleFor("other"),
-                    totalCalls = other.Sum(e => e.calls),
-                    endpointCount = other.Count,
-                    endpoints = other
-                });
-            }
+            long LegacyCalls(string path) => snapshot.FirstOrDefault(e => e.Method == "GET" && e.Path == path)?.Calls ?? 0;
 
             return Ok(new
             {
                 // Legacy-kompatibilitet (katalog / elev-øvelser)
-                DieselCalls = _stats.GetCalls("GET", "/Opgaver/Diesel"),
-                Miles95Calls = _stats.GetCalls("GET", "/Opgaver/Miles95"),
-                BilbasenCalls = _stats.GetCalls("GET", "/Opgaver/Bilbasen"),
-                WordleCalls = _stats.GetCalls("GET", "/Opgaver/Wordle"),
-                CountriesCalls = _stats.GetCalls("GET", "/Opgaver/CountriesRAW"),
+                DieselCalls = LegacyCalls("/Opgaver/Diesel"),
+                Miles95Calls = LegacyCalls("/Opgaver/Miles95"),
+                BilbasenCalls = LegacyCalls("/Opgaver/Bilbasen"),
+                WordleCalls = LegacyCalls("/Opgaver/Wordle"),
+                CountriesCalls = LegacyCalls("/Opgaver/CountriesRAW"),
 
                 // Fuld hybrid-status på tværs af alle kategorier
                 totalCalls = flat.Sum(x => x.calls),

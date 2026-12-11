@@ -1,61 +1,32 @@
-using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using OpgaverAPI.Services;
 
-namespace OpgaverAPI.Middleware
+namespace OpgaverAPI.Middleware;
+
+public sealed class EndpointStatsMiddleware(RequestDelegate next, IConfiguration configuration)
 {
-    /// <summary>
-    /// Tæller alle matched API-routes automatisk (inkl. fremtidige controllers).
-    /// </summary>
-    public sealed class EndpointStatsMiddleware
+    private readonly bool _hasSwagger = !configuration.GetValue<bool>("MotorregisterOnly");
+
+    public Task InvokeAsync(HttpContext context, IEndpointStatsService stats)
     {
-        private readonly RequestDelegate _next;
-
-        private static readonly HashSet<string> SkipPrefixes = new(StringComparer.OrdinalIgnoreCase)
+        if (context.GetEndpoint() is RouteEndpoint endpoint
+            && endpoint.Metadata.GetMetadata<ControllerActionDescriptor>() != null
+            && endpoint.Metadata.GetMetadata<HttpMethodMetadata>() is { } methods)
         {
-            "/swagger",
-            "/favicon.ico"
-        };
-
-        public EndpointStatsMiddleware(RequestDelegate next)
-        {
-            _next = next;
+            var method = methods.HttpMethods.FirstOrDefault(m => m.Equals(context.Request.Method, StringComparison.OrdinalIgnoreCase));
+            if (method != null)
+                stats.Track(method, EndpointStatRoutes.CanonicalPath(endpoint.RoutePattern));
         }
-
-        public async Task InvokeAsync(HttpContext context, IEndpointStatsService stats)
+        else if (_hasSwagger && HttpMethods.IsGet(context.Request.Method))
         {
-            await _next(context);
-
-            var path = context.Request.Path.Value ?? "/";
-            if (ShouldSkip(path)) return;
-
-            // Kun track matched endpoints (ikke 404 til ukendte paths uden route)
-            var endpoint = context.GetEndpoint();
-            if (endpoint is null) return;
-
-            var template = (endpoint as RouteEndpoint)?.RoutePattern?.RawText;
-            var trackPath = string.IsNullOrWhiteSpace(template)
-                ? path
-                : EndpointStatsService.NormalizePath(template);
-
-            // Controllers uden leading slash i pattern
-            trackPath = EndpointStatsService.NormalizePath(trackPath);
-
-            stats.Track(context.Request.Method, trackPath);
+            // Swashbuckle serves these two documents in middleware. A visit via /swagger or
+            // /swagger/ redirects to index.html, so count the document only once.
+            var path = context.Request.Path.Value;
+            if (string.Equals(path, "/swagger/index.html", StringComparison.OrdinalIgnoreCase))
+                stats.Track("GET", EndpointStatRoutes.SwaggerUi);
+            else if (string.Equals(path, EndpointStatRoutes.SwaggerDocument, StringComparison.OrdinalIgnoreCase))
+                stats.Track("GET", EndpointStatRoutes.SwaggerDocument);
         }
-
-        private static bool ShouldSkip(string path)
-        {
-            foreach (var prefix in SkipPrefixes)
-            {
-                if (path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                    return true;
-            }
-
-            // Stats-læsning skal ikke tælle sig selv som "trafik"
-            if (path.Equals("/Opgaver/Stats", StringComparison.OrdinalIgnoreCase))
-                return true;
-
-            return false;
-        }
+        return next(context);
     }
 }

@@ -7,18 +7,20 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Npgsql;
 using NpgsqlTypes;
+using OpgaverAPI.Services;
 
 namespace OpgaverAPI.Controllers;
 
 /// <summary>Mærker, modeller og varianter fra det aktive udtræk af Motorregistret.</summary>
 [ApiController]
 [Route("api/v1/motorregister")]
-public sealed class MotorregisterController(IConfiguration configuration) : ControllerBase
+public sealed class MotorregisterController(IConfiguration configuration, ILogger<MotorregisterController> logger) : ControllerBase
 {
     private readonly string _connectionString = configuration.GetConnectionString("Dmr")
         ?? configuration.GetConnectionString("DefaultConnection")
         ?? configuration["DefaultConnection"]
         ?? throw new InvalidOperationException("DMR mangler en PostgreSQL-forbindelse.");
+    private readonly RecentVehicleLookups _recent = new(configuration, logger);
 
     public sealed record CatalogItem(string Id, string Name);
 
@@ -65,6 +67,7 @@ public sealed class MotorregisterController(IConfiguration configuration) : Cont
         if (key.Length == 0 || key.Any(char.IsControl))
             return BadRequest(new { message = "Indtast et gyldigt nummerplade- eller stelnummer." });
 
+        VehicleResult result;
         try
         {
             await using var db = new NpgsqlConnection(_connectionString);
@@ -77,14 +80,15 @@ public sealed class MotorregisterController(IConfiguration configuration) : Cont
             command.Parameters.AddWithValue("key", key);
             await using var row = await command.ExecuteReaderAsync(ct);
             if (!await row.ReadAsync(ct)) return LookupUnavailable();
-            return row.GetString(0) switch
+            var status = row.GetString(0);
+            if (status != "found") return status switch
             {
-                "found" => new VehicleResult(row.GetDateTime(1), OptionalText(row, 2), OptionalText(row, 3),
-                    OptionalText(row, 4), TechnicalField.FromXml(XElement.Parse(row.GetString(5)))),
                 "ambiguous" => Conflict(new { message = "Motorregistret har flere aktuelle oplysninger til dette opslag." }),
                 "missing" => NotFound(new { message = "Ingen registrerede køretøjer matcher i det seneste udtræk." }),
                 _ => LookupUnavailable()
             };
+            result = new VehicleResult(row.GetDateTime(1), OptionalText(row, 2), OptionalText(row, 3),
+                OptionalText(row, 4), TechnicalField.FromXml(XElement.Parse(row.GetString(5))));
         }
         catch (PostgresException ex) when (IsMissingSchema(ex) || ex.SqlState == PostgresErrorCodes.UndefinedFunction)
         {
@@ -94,6 +98,23 @@ public sealed class MotorregisterController(IConfiguration configuration) : Cont
         {
             return LookupUnavailable();
         }
+        if (Request.Headers["X-Mercantec-Demo"] == "1")
+            await _recent.RecordAsync(input.Kind, result.Make, result.Model, ct);
+        return result;
+    }
+
+    /// <summary>De ti seneste fund fra sidens køretøjsopslag med mærke, model, opslagstype og tidspunkt. Kræver Mercantec-login.</summary>
+    [HttpGet("recent")]
+    [Authorize(AuthenticationSchemes = "Mercantec")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [ProducesResponseType<List<RecentVehicleLookup>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<ActionResult<List<RecentVehicleLookup>>> Recent(CancellationToken ct)
+    {
+        var items = await _recent.ReadAsync(ct);
+        if (items == null) return StatusCode(503, new { message = "Seneste opslag er midlertidigt utilgængelige." });
+        return items;
     }
 
     private ObjectResult LookupUnavailable() =>
