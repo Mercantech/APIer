@@ -129,7 +129,7 @@
     return parts;
   }
 
-  function render(element, value, language = "json") {
+  function render(element, value, language = "json", tokenLimit = maxColoredTokens) {
     const name = language.toLowerCase();
     const type = aliases[name] || name;
     const isBlock = element.tagName === "PRE";
@@ -146,7 +146,7 @@
 
     if (!parts) {
       code.textContent = source;
-    } else if (parts.length > maxColoredTokens) {
+    } else if (parts.length > tokenLimit) {
       code.textContent = parts.map(([token]) => token).join("");
     } else {
       const fragment = doc.createDocumentFragment();

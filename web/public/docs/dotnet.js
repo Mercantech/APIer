@@ -84,7 +84,28 @@
     "/api/Terraria/bosses/{id}": "Hent en boss"
   };
 
+  function vehicleLookup(operation) {
+    operation.summary = "Opslag på nummerplade eller stelnummer";
+    operation.description = "Hent tekniske oplysninger om et registreret køretøj i det seneste udtræk. Begge eksempler bruger den samme rutebus. Vælg nummerplade (plate) eller stelnummer (VIN), og sammenlign svarene.";
+    const descriptions = {
+      200: "Køretøjet blev fundet. De tekniske oplysninger ligger i technicalData.",
+      400: "Vælg plate eller vin i kind, og angiv en værdi i value.",
+      401: "Log ind med Mercantec igen. Dit access-token mangler eller er ugyldigt.",
+      404: "Ingen registrerede køretøjer matcher i det seneste udtræk.",
+      409: "Opslaget giver flere mulige resultater.",
+      429: "Du kan foretage 30 opslag i minuttet. Vent lidt, og prøv igen.",
+      503: "Køretøjsopslag er midlertidigt utilgængeligt."
+    };
+    for (const [status, description] of Object.entries(descriptions)) {
+      operation.responses[status] = { ...operation.responses[status], description };
+    }
+    const result = operation.responses["200"].content["application/json"];
+    result.example = { sourceTime: "2026-12-06T18:38:57Z", make: "Yutong", model: "ZK6890BEVG", variant: "240kW 9,0m" };
+    result["x-example-excerpt"] = true;
+  }
+
   function registryOperation(relativePath, operation) {
+    if (relativePath === "/lookup") return vehicleLookup(operation);
     const doc = registryRoutes[relativePath];
     if (!doc) return;
     operation.summary = doc.title;

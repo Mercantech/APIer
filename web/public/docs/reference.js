@@ -138,6 +138,7 @@
   }
 
   function authLabel(scheme) {
+    if (scheme.id === "Mercantec") return "Mercantec-login · Bearer-token";
     return scheme.title || scheme.name || (scheme.type === "http" ? scheme.scheme : scheme.id);
   }
 
@@ -266,6 +267,18 @@
     const roles = op["x-required-roles"];
     if (roles?.length) access.append(document.createTextNode(" · Rolle " + roles.join(", ")));
     body.append(access);
+    if (verb === "POST" && path === "/api/v1/motorregister/lookup") {
+      const tester = el("div", "ref-vehicle-lookup");
+      body.append(tester);
+      try {
+        window.ApierVehicleLookup.mount(tester, { returnTo: "/docs/#" + id });
+      } catch (error) {
+        // The reference and cURL examples still work if the browser blocks session storage.
+        tester.replaceChildren(el("p", "", error.name === "SecurityError"
+          ? "Tillad sessionslagring i browseren, og genindlæs siden for at logge ind."
+          : "Kunne ikke indlæse opslagsformularen. Genindlæs siden, og prøv igen."));
+      }
+    }
     if (params.length) body.append(el("h4", "", "Parametre"), fieldList(spec, params));
     const requestBody = resolve(spec, op.requestBody);
     const requestMedia = mediaOf(requestBody.content);
@@ -277,8 +290,16 @@
     const filteredPath = op["x-example-path"];
     const publicExample = verb === "GET" && !security.length && filteredPath?.includes("?")
       && filteredPath.startsWith("/") && new URL(filteredPath, location.origin).origin === location.origin;
-    examples.append(codeBox(curlTitle, curlFor(spec, verb, path, op, params, requestMedia, security),
-      id + "-request", "bash", publicExample && filteredPath));
+    const variants = Object.values(requestMedia?.examples || {}).map(example => resolve(spec, example));
+    if (variants.length > 1) {
+      variants.forEach(({ summary, value }, i) => {
+        const curl = curlFor(spec, verb, path, op, params, { ...requestMedia, example: value }, security);
+        examples.append(codeBox("cURL · " + (summary || "Eksempel " + (i + 1)), curl, id + "-request-" + i, "bash"));
+      });
+    } else {
+      examples.append(codeBox(curlTitle, curlFor(spec, verb, path, op, params, requestMedia, security),
+        id + "-request", "bash", publicExample && filteredPath));
+    }
 
     const responses = Object.entries(op.responses || {}).map(([status, value]) => [status, resolve(spec, value)]);
     if (responses.length) {

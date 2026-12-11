@@ -7,11 +7,14 @@
   <title>API-dokumentation · API-opgaver</title>
   <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css?v=20261210blueprint">
-  <link rel="stylesheet" href="/docs/reference.css?v=2">
+  <link rel="stylesheet" href="/docs/reference.css?v=20261211a">
   <link rel="stylesheet" href="/ui/code-format.css">
-  <script defer src="/ui/code-format.js"></script>
-  <script defer src="/docs/dotnet.js?v=2"></script>
-  <script defer src="/docs/reference.js?v=2"></script>
+  <link rel="stylesheet" href="/ui/vehicle-lookup.css?v=20261211a">
+  <script defer src="/ui/code-format.js?v=20261211a"></script>
+  <script defer src="/auth.js?v=20261211a"></script>
+  <script defer src="/ui/vehicle-lookup.js?v=20261211a"></script>
+  <script defer src="/docs/dotnet.js?v=20261211a"></script>
+  <script defer src="/docs/reference.js?v=20261211a"></script>
 </head>
 <body class="reference-page">
   <a class="skip-link" href="#introduction">Gå til dokumentationen</a>
@@ -57,7 +60,7 @@
         <div class="ref-body">
           <h1 id="docs-title">API-dokumentation</h1>
           <p class="ref-lead">Brug Mercantecs undervisningsdata i dit eget projekt. Her finder du adresser, parametre og svar for både .NET- og Go-API’erne.</p>
-          <p>Start med et opslag i Motorregistret, eller vælg en ressource i indholdsoversigten. I <a href="/#katalog">det interaktive katalog</a> kan du afprøve et kald direkte i browseren.</p>
+          <p>Start med at <a href="#post-api-v1-motorregister-lookup">slå en nummerplade eller et stelnummer op</a>, eller vælg en ressource i indholdsoversigten. I <a href="/#katalog">det interaktive katalog</a> kan du afprøve flere kald direkte i browseren.</p>
         </div>
         <div class="ref-examples">
           <div class="ref-example">
@@ -97,7 +100,9 @@
       <section id="tokens" class="ref-row ref-guide" aria-labelledby="tokens-title">
         <div class="ref-body">
           <h2 id="tokens-title">API-nøgler og tokens</h2>
-          <p>Motorregistret, Pokémon og Minecraft kan læses uden login. For at hente League of Legends-data skal du sende en personlig nøgle med i headeren <code>X-Api-Key</code>.</p>
+          <p>Du kan hente mærker og modeller i Motorregistret samt data om Pokémon og Minecraft uden login.</p>
+          <p><a href="#post-api-v1-motorregister-lookup">Opslag på nummerplade eller stelnummer</a> kræver Mercantec-login. Her i dokumentationen sender browseren dit access-token med i kaldet. I cURL bruger du dit eget token i miljøvariablen <code>ACCESS_TOKEN</code>.</p>
+          <p>League of Legends kræver en personlig API-nøgle i headeren <code>X-Api-Key</code>.</p>
           <ol>
             <li>Åbn <a href="/">forsiden</a>, og vælg <strong>Log ind</strong> med Mercantec Auth.</li>
             <li>Åbn din kontomenu, vælg <strong>API-nøgler</strong> og derefter <strong>Opret nøgle</strong>.</li>

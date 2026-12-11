@@ -28,7 +28,7 @@ window.APIER_CATALOG = {
     {
       id: "motorregister",
       title: "Motorregistret",
-      description: "Køretøjsarter, mærker, modeller og varianter fra Motorstyrelsens udtræk.",
+      description: "Udforsk arter, mærker, modeller og varianter, eller slå et registreret køretøj op med Mercantec-login.",
       demo: "/demo/motorregister/",
     },
     {
@@ -81,6 +81,18 @@ window.APIER_CATALOG = {
     },
   ],
   endpoints: [
+    {
+      id: "motorregister-opslag",
+      method: "POST",
+      path: "/api/v1/motorregister/lookup",
+      title: "Opslag på nummerplade eller stelnummer",
+      summary: "Find tekniske oplysninger om et køretøj i det seneste udtræk. Brug nummerpladen (plate) eller hele stelnummeret (VIN).",
+      auth: "Mercantec-login",
+      source: { type: "postgres", detail: "Registrerede køretøjer i Motorregistret" },
+      backend: "dotnet",
+      category: "motorregister",
+      trackCalls: false,
+    },
     {
       method: "GET",
       path: "/api/v1/motorregister/dataset",

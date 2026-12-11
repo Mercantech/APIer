@@ -229,6 +229,8 @@
 .cat-examples .cat-text-button { margin-top: 6px; }
 .cat-query, .cat-code-details { margin: 12px 0; }
 .cat-code-details { border-top: 1px solid var(--line); padding-top: 13px; margin-bottom: 0; }
+.cat-code-note { margin: 4px 0 10px; font-size: .88rem; color: var(--muted); overflow-wrap: anywhere; }
+.cat-code-note code { color: var(--text); }
 .cat-query summary, .cat-code-details summary { width: fit-content; color: var(--text); font-size: .89rem; font-weight: 650; padding: 5px 0; }
 .cat-query label { margin: 8px 0; }
 .cat-request-url { display: flex; align-items: baseline; gap: 9px; padding: 11px 12px; border-radius: 6px; background: var(--cat-code); color: var(--text); }

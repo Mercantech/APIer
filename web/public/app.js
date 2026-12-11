@@ -6,6 +6,8 @@
   const backendsEl = document.getElementById("backends");
   const filtersEl = document.getElementById("filters");
   const listEl = document.getElementById("endpoints");
+  const lookupHash = "#motorregister-opslag";
+  const lookupEndpoint = catalog.endpoints.find(ep => ep.id === lookupHash.slice(1));
 
   const backendById = Object.fromEntries(catalog.backends.map((b) => [b.id, b]));
 
@@ -143,7 +145,8 @@
     }
   }
 
-  btnLogin.addEventListener("click", () => auth.beginLogin());
+  btnLogin.addEventListener("click", () => auth.beginLogin(requestState?.ep === lookupEndpoint ? "/" + lookupHash : undefined));
+  window.addEventListener("apier:logout", renderAuthBar);
   btnAccount.addEventListener("click", (e) => {
     e.stopPropagation();
     toggleAccountMenu();
@@ -154,7 +157,6 @@
     document.getElementById("keyOnce").hidden = true;
     document.getElementById("keyOnceValue").textContent = "";
     refreshEndpointAuth(true);
-    renderAuthBar();
     btnLogin.focus();
   });
   document.addEventListener("click", (e) => {
@@ -312,6 +314,7 @@
 
   function authKind(ep) {
     if (ep.auth === "apiKey") return "apiKey";
+    if (ep.auth === "Mercantec-login") return "jwt";
     if (ep.auth && String(ep.auth).toLowerCase().includes("jwt")) return "jwt";
     return null;
   }
@@ -338,14 +341,15 @@
     return style === "curl" ? [] : style === "obj" ? {} : "";
   }
 
-  function buildSnippets(ep, path) {
+  function buildSnippets(ep, path, example) {
     const url = fullUrl(path);
     const method = (ep.method || "GET").toUpperCase();
     const kind = authKind(ep);
     const hasBody = method !== "GET" && method !== "HEAD";
+    const body = JSON.stringify(example ?? {});
 
     const curlLines = [`curl -sS -X ${method} "${url}"`, ...authHeaders(ep, "curl")];
-    if (hasBody) curlLines.push(`  -H "Content-Type: application/json"`, `  -d '{}'`);
+    if (hasBody) curlLines.push(`  -H "Content-Type: application/json"`, `  -d '${body}'`);
 
     const csharpAuth = authHeaders(ep, "csharp");
     const csharpVars =
@@ -354,8 +358,9 @@
         : kind === "jwt"
           ? `var accessToken = Environment.GetEnvironmentVariable("ACCESS_TOKEN")!;`
           : "";
-    const csharpCall =
-      method === "GET"
+    const csharpCall = example
+      ? `var res = await client.PostAsJsonAsync(url, new { kind = "${example.kind}", value = "${example.value}" });`
+      : method === "GET"
         ? "var res = await client.GetAsync(url);"
         : `var res = await client.SendAsync(new HttpRequestMessage(HttpMethod.${method[0] + method.slice(1).toLowerCase()}, url));`;
 
@@ -366,7 +371,7 @@
     const jsHeaderBlock = jsHeaders.length
       ? `,\n  headers: {\n${jsHeaders.join(",\n")}\n  }`
       : "";
-    const jsBody = hasBody ? `,\n  body: JSON.stringify({})` : "";
+    const jsBody = hasBody ? `,\n  body: JSON.stringify(${body})` : "";
     const jsEnv =
       kind === "apiKey"
         ? `const apiKey = process.env.API_KEY;\n`
@@ -385,7 +390,7 @@
     if (kind === "jwt") pyHeaders.push(`    "Authorization": f"Bearer {access_token}"`);
     if (hasBody) pyHeaders.push(`    "Content-Type": "application/json"`);
     const pyHeaderArg = pyHeaders.length ? `,\n    headers={\n${pyHeaders.join(",\n")}\n    }` : "";
-    const pyData = hasBody ? `,\n    json={}` : "";
+    const pyData = hasBody ? `,\n    json=${body}` : "";
 
     const goEnv =
       kind === "apiKey"
@@ -394,10 +399,11 @@
           ? `\taccessToken := os.Getenv("ACCESS_TOKEN")\n`
           : "";
     const goAuth = authHeaders(ep, "go");
+    const goBody = hasBody ? `strings.NewReader(\`${body}\`)` : "nil";
 
     return {
       curl: curlLines.join(" \\\n"),
-      csharp: `${kind === "jwt" ? "using System.Net.Http.Headers;\n\n" : ""}var url = "${url}";
+      csharp: `${example ? "using System.Net.Http.Json;\n" : ""}${kind === "jwt" ? "using System.Net.Http.Headers;\n\n" : ""}var url = "${url}";
 ${csharpVars ? csharpVars + "\n" : ""}using var client = new HttpClient();
 ${csharpAuth ? csharpAuth + "\n" : ""}${csharpCall}
 res.EnsureSuccessStatusCode();
@@ -422,11 +428,11 @@ print(res.json())`,
 import (
 \t"fmt"
 \t"io"
-\t"net/http"${kind ? `\n\t"os"` : ""}
+\t"net/http"${kind ? `\n\t"os"` : ""}${hasBody ? `\n\t"strings"` : ""}
 )
 
 func main() {
-${goEnv}\treq, _ := http.NewRequest("${method}", "${url}", nil)
+${goEnv}\treq, _ := http.NewRequest("${method}", "${url}", ${goBody})${hasBody ? `\n\treq.Header.Set("Content-Type", "application/json")` : ""}
 ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
 \tif err != nil {
 \t\tpanic(err)
@@ -477,8 +483,8 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
   }
 
   function paintCode() {
-    const { ep, path } = requestState;
-    const code = buildSnippets(ep, path)[selectedLanguage];
+    const { ep, path, example } = requestState;
+    const code = buildSnippets(ep, path, example)[selectedLanguage];
     const language = { curl: "bash", js: "javascript" }[selectedLanguage] || selectedLanguage;
     window.ApierCode.render(demoBody.querySelector("#demoCode"), code, language);
   }
@@ -547,12 +553,19 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
     demoBody.hidden = false;
     const names = [...ep.path.matchAll(/\{([^}]+)\}/g)].map(match => match[1]);
     const needsAuth = authKind(ep);
+    const isLookup = ep === lookupEndpoint;
     const examples = ep.examples || [];
     const draft = requestDrafts.get(ep);
     demoBody.innerHTML = `
       <p class="cat-description">${escapeHtml(ep.summary)}</p>
       <p class="cat-storage">${escapeHtml(backendById[ep.backend]?.language || ep.backend)} · ${escapeHtml(sourceLabel[ep.source.type] || ep.source.type)} · ${escapeHtml(ep.source.detail)}
         <span data-demo-calls>${statsText(ep, true)}</span></p>
+      ${isLookup ? `
+        <div id="demoLookup"></div>
+        <div class="cat-actions">
+          <button type="button" class="cat-secondary" id="demoCopyPath">Kopiér URL</button>
+          <a class="cat-text-link" href="/docs/#post-api-v1-motorregister-lookup">Se opslaget i API-docs</a>
+        </div>` : `
       ${needsAuth ? '<div id="demoAccess"></div>' : ""}
       <form class="cat-request">
         ${examples.length ? `<fieldset class="cat-examples">
@@ -580,9 +593,10 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
       <div class="cat-code-frame" id="demoResult" hidden>
         <div class="cat-code-head"><span>Svar</span><button type="button" id="demoCopyJson">Kopiér hele svaret</button></div>
         <pre tabindex="0" aria-label="Svar fra API"><code id="demoJson"></code></pre>
-      </div>
-      <details class="cat-code-details">
+      </div>`}
+      <details class="cat-code-details"${isLookup ? " open" : ""}>
         <summary>Kodeeksempler</summary>
+        ${isLookup ? '<p class="cat-code-note">Koden bruger altid bussens nummer. Hvis du kører den i dit eget projekt, skal du sætte miljøvariablen <code>ACCESS_TOKEN</code> til dit Mercantec-access-token.</p>' : ""}
         <div class="cat-language-list" role="group" aria-label="Kodesprog">${CODE_LANGS.map(lang =>
           `<button type="button" data-lang="${lang.id}" aria-pressed="${selectedLanguage === lang.id}">${lang.label}</button>`).join("")}</div>
         <div class="cat-code-frame">
@@ -590,6 +604,26 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
           <pre tabindex="0" aria-label="Kodeeksempel"><code id="demoCode"></code></pre>
         </div>
       </details>`;
+    demoBody.querySelector("#demoCopyPath").onclick = event => copyFromButton(event.currentTarget, fullUrl(requestState.path));
+    demoBody.querySelector("#demoCopyCode").onclick = event => copyFromButton(event.currentTarget, demoBody.querySelector("#demoCode").textContent);
+    demoBody.querySelectorAll("[data-lang]").forEach(button => button.addEventListener("click", () => {
+      selectedLanguage = button.dataset.lang;
+      demoBody.querySelectorAll("[data-lang]").forEach(choice => choice.setAttribute("aria-pressed", String(choice === button)));
+      demoBody.querySelector("#demoLanguage").textContent = button.textContent;
+      paintCode();
+    }));
+    if (isLookup) {
+      requestState.path = ep.path;
+      requestState.lookup = window.ApierVehicleLookup.mount(demoBody.querySelector("#demoLookup"), {
+        returnTo: "/" + lookupHash,
+        onKindChange(kind) {
+          // Keep entered vehicle identifiers out of snippets, URLs and saved query drafts.
+          requestState.example = window.ApierVehicleLookup.examples.find(item => item.kind === kind);
+          paintCode();
+        },
+      });
+      return;
+    }
     const form = demoBody.querySelector("form");
     window.ApierCode.enhance(form);
     const params = [...form.querySelectorAll("[data-path-param]")];
@@ -634,16 +668,8 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
       event.preventDefault();
       if (requestState.valid && ep.method === "GET") runLiveCall();
     });
-    demoBody.querySelector("#demoCopyPath").onclick = event => copyFromButton(event.currentTarget, fullUrl(requestState.path));
     demoBody.querySelector("#demoCopyJson").onclick = event => copyFromButton(event.currentTarget, requestState.response);
-    demoBody.querySelector("#demoCopyCode").onclick = event => copyFromButton(event.currentTarget, buildSnippets(ep, requestState.path)[selectedLanguage]);
     refreshEndpointAuth();
-    demoBody.querySelectorAll("[data-lang]").forEach(button => button.addEventListener("click", () => {
-      selectedLanguage = button.dataset.lang;
-      demoBody.querySelectorAll("[data-lang]").forEach(choice => choice.setAttribute("aria-pressed", String(choice === button)));
-      demoBody.querySelector("#demoLanguage").textContent = button.textContent;
-      paintCode();
-    }));
     updateRequest();
   }
 
@@ -651,6 +677,7 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
     liveRequest?.abort();
     liveRequest = null;
     if (!openEndpointEl) return;
+    requestState.lookup?.destroy();
     openEndpointEl.classList.remove("open");
     openEndpointEl.querySelector(".endpoint-summary").setAttribute("aria-expanded", "false");
     demoBody.hidden = true;
@@ -791,10 +818,7 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
     });
     filtersEl.querySelector("#catTopicSelect").onchange = event => selectCategory(event.target.value);
     listEl.querySelector("#catReset").onclick = () => {
-      filter.search = filter.backend = filter.source = "";
-      listEl.querySelector("#catalogSearch").value = "";
-      listEl.querySelector("#catBackend").value = "";
-      listEl.querySelector("#catSource").value = "";
+      clearFilters();
       selectCategory("");
       listEl.querySelector("#catalogSearch").focus();
     };
@@ -802,6 +826,13 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
       const button = event.target.closest(".endpoint-summary");
       if (button) openDemo(catalog.endpoints[Number(button.dataset.index)], button.closest(".endpoint"));
     });
+  }
+
+  function clearFilters() {
+    filter.search = filter.backend = filter.source = "";
+    listEl.querySelector("#catalogSearch").value = "";
+    listEl.querySelector("#catBackend").value = "";
+    listEl.querySelector("#catSource").value = "";
   }
 
   function selectCategory(id) {
@@ -813,7 +844,19 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
     if (workspace.getBoundingClientRect().top < 0) workspace.scrollIntoView({ block: "start" });
   }
 
+  function showLinkedEndpoint() {
+    if (!lookupEndpoint || location.hash !== lookupHash) return false;
+    filter.category = lookupEndpoint.category;
+    clearFilters();
+    renderGroups();
+    const card = document.getElementById(lookupEndpoint.id);
+    openDemo(lookupEndpoint, card);
+    card.scrollIntoView({ block: "start" });
+    return true;
+  }
+
   window.addEventListener("hashchange", () => {
+    if (showLinkedEndpoint()) return;
     const category = categoryFromHash();
     if (filter.category === category) return;
     filter.category = category;
@@ -822,7 +865,7 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
   });
 
   function endpointRow(ep, index) {
-    return `<article class="endpoint" data-ep-path="${escapeHtml(ep.path)}" data-ep-method="${escapeHtml(ep.method)}">
+    return `<article class="endpoint"${ep.id ? ` id="${escapeHtml(ep.id)}"` : ""} data-ep-path="${escapeHtml(ep.path)}" data-ep-method="${escapeHtml(ep.method)}">
       <button type="button" class="endpoint-summary" data-index="${index}" aria-controls="endpoint-detail-${index}" aria-expanded="false">
         <span class="cat-method">${escapeHtml(ep.method)}</span>
         <span class="cat-endpoint-name"><strong>${escapeHtml(ep.title)}</strong><code>${escapeHtml(ep.path)}</code></span>
@@ -867,6 +910,6 @@ ${goAuth ? `\t` + goAuth + `\n` : ""}\tres, err := http.DefaultClient.Do(req)
   renderAuthBar();
   if (backendsEl) renderBackends();
   renderCatalogShell();
-  renderGroups();
+  if (!showLinkedEndpoint()) renderGroups();
   loadCallStats();
 })();

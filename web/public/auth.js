@@ -124,6 +124,7 @@
     sessionStorage.removeItem(SK.refresh);
     sessionStorage.removeItem(SK.expires);
     sessionStorage.removeItem(SK.profile);
+    window.dispatchEvent(new Event("apier:logout"));
     // API-nøglen beholder vi i session indtil brugeren sletter den eksplicit
   }
 
@@ -178,6 +179,8 @@
       return null;
     }
     const json = await res.json();
+    // A logout while the refresh request was in flight must stay in effect.
+    if (sessionStorage.getItem(SK.refresh) !== refresh) return getAccessToken();
     storeTokens(json);
     return json.access_token;
   }
@@ -193,7 +196,7 @@
     }
 
     let res = await fetch(path, { ...options, headers });
-    if (res.status === 401) {
+    if (res.status === 401 && !options.signal?.aborted) {
       const again = await refreshIfNeeded(true);
       if (!again) throw new Error("Session udløbet");
       headers.set("Authorization", `Bearer ${again}`);

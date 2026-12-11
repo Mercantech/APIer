@@ -82,7 +82,7 @@ namespace OpgaverAPI
                 });
                 c.AddSecurityDefinition("Mercantec", new OpenApiSecurityScheme
                 {
-                    Description = "Access-token fra Mercantec Auth til brugerens egne API-nøgler.",
+                    Description = "Access-token fra Mercantec Auth til køretøjsopslag og brugerens egne API-nøgler.",
                     Type = SecuritySchemeType.Http,
                     Scheme = "bearer",
                     BearerFormat = "JWT"
@@ -110,6 +110,7 @@ namespace OpgaverAPI
                 });
 
                 c.OperationFilter<EndpointAccessFilter>();
+                c.OperationFilter<VehicleLookupFilter>();
 
                 var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
                 var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
