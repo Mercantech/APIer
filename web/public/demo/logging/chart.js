@@ -144,6 +144,7 @@ export function createChart() {
     const styles = getComputedStyle(sheet);
     const color = key => styles.getPropertyValue(key).trim();
     const ink = color("--chart-ink"), rule = color("--chart-rule"), accent = color("--chart-series");
+    const bar = color("--chart-bar");
     ctx.font = "12px " + styles.fontFamily;
     const max = points.reduce((top, point) => isMeasured(point.value) ? Math.max(top, point.value) : top, 0);
     const scale = axis(max, metric);
@@ -167,7 +168,11 @@ export function createChart() {
     ctx.textBaseline = "top";
     ctx.textAlign = "center";
     timeTicks(range.from, range.to, right - left).forEach(({ t, label }) => {
-      const px = x(t); ctx.strokeStyle = rule; ctx.beginPath();
+      const px = x(t);
+      ctx.strokeStyle = color("--log-grid-soft");
+      ctx.beginPath();
+      ctx.moveTo(px, top); ctx.lineTo(px, bottom); ctx.stroke();
+      ctx.strokeStyle = rule; ctx.beginPath();
       ctx.moveTo(px, bottom); ctx.lineTo(px, bottom + 4); ctx.stroke();
       const half = ctx.measureText(label).width / 2;
       ctx.fillStyle = ink; ctx.fillText(label, Math.max(left + half, Math.min(right - half, px)), bottom + 8);
@@ -199,14 +204,15 @@ export function createChart() {
         missing(point.start, point.end);
       } else {
         const pos = y(point.value), width = b - a;
-        ctx.fillStyle = ctx.strokeStyle = accent;
         if (metric === "p95Ms") {
+          ctx.strokeStyle = accent;
           ctx.lineWidth = 2.4; ctx.beginPath();
           if (isMeasured(previousValue) && Math.abs(point.start - previousEnd) <= 1) {
             ctx.moveTo(a, y(previousValue)); ctx.lineTo(a, pos);
           } else ctx.moveTo(a, pos);
           ctx.lineTo(Math.max(a + 1, b), pos); ctx.stroke();
         } else {
+          ctx.fillStyle = point === focus ? accent : bar;
           const margin = Math.min(2, width * .16);
           ctx.fillRect(Math.min(right - 1, a + margin), point.value === 0 ? bottom - 1.5 : pos,
             Math.max(1, width - 2 * margin), point.value === 0 ? 1.5 : Math.max(1, bottom - pos));

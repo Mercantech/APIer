@@ -1,26 +1,27 @@
-/* The plot uses the light drafting surface of the blueprint theme. */
+/* Use the same accent for the active metric, its interval reader and its series. */
+#metrics-content { --metric-accent: var(--accent); }
+[data-metric="errors"], [data-chart-metric="errors"] { --metric-accent: var(--danger); }
+[data-metric="p95Ms"], [data-chart-metric="p95Ms"] { --metric-accent: var(--dotnet); }
+[data-metric="jobs"], [data-chart-metric="jobs"] { --metric-accent: var(--accent-2); }
+
 .chart-sheet {
-  --chart-canvas: #f3f8f6;
-  --chart-panel: #e6f0ed;
-  --chart-rule: #b7cfcb;
-  --chart-ink: #315553;
-  --chart-heading: #102f34;
-  --chart-missing: #779694;
-  --chart-selection: rgb(39 111 120 / 9%);
-  --chart-series: #116672;
-  --chart-error: #994027;
-  --chart-p95: #285d9c;
-  --chart-jobs: #50518b;
+  --chart-canvas: var(--canvas);
+  --chart-panel: var(--log-plane);
+  --chart-rule: var(--line);
+  --chart-ink: var(--muted);
+  --chart-heading: var(--text);
+  --chart-missing: var(--bp-line);
+  --chart-series: var(--metric-accent);
+  --chart-bar: color-mix(in srgb, var(--chart-series) 66%, var(--chart-canvas));
+  --chart-selection: color-mix(in srgb, var(--chart-series) 10%, transparent);
   background: var(--chart-canvas);
   color: var(--chart-heading);
-  padding: clamp(1.05rem, 2.3vw, 1.75rem);
+  padding: clamp(1rem, 2vw, 1.5rem);
   border: 1px solid var(--chart-rule);
-  border-radius: .55rem;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
   container-type: inline-size;
 }
-.chart-sheet[data-chart-metric="errors"] { --chart-series: var(--chart-error); }
-.chart-sheet[data-chart-metric="p95Ms"] { --chart-series: var(--chart-p95); }
-.chart-sheet[data-chart-metric="jobs"] { --chart-series: var(--chart-jobs); }
 
 .chart-sheet .chart-head {
   display: grid;
@@ -48,20 +49,23 @@
   display: grid;
   grid-template-columns: auto minmax(0,1fr) auto;
   align-items: center;
-  gap: .22rem;
+  border: 1px solid var(--chart-rule);
+  border-radius: .38rem;
+  background: var(--chart-panel);
 }
 .chart-sheet .chart-reader[hidden], .chart-sheet [hidden] { display: none; }
 .chart-sheet #chart-value {
   display: grid;
   justify-items: center;
   gap: .14rem;
-  min-width: 10.5rem;
+  min-width: 9.5rem;
+  padding: .3rem .4rem;
   color: var(--chart-ink);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 .chart-sheet #chart-value strong {
-  color: var(--chart-heading);
+  color: var(--chart-series);
   font-size: 1.1rem;
   font-weight: 700;
   line-height: 1.25;
@@ -73,16 +77,16 @@
   min-width: 40px;
   min-height: 40px;
   padding: 0;
-  border: 1px solid var(--chart-rule);
-  border-radius: .38rem;
-  background: var(--chart-canvas);
-  color: var(--chart-series);
+  border: 0;
+  border-radius: .3rem;
+  background: transparent;
+  color: var(--chart-heading);
   font: 600 1.45rem/1 var(--font, sans-serif);
   cursor: pointer;
 }
-.chart-sheet .chart-step:hover { border-color: var(--chart-series); background: var(--chart-panel); }
-.chart-sheet .chart-step:disabled { background: var(--chart-canvas); color: var(--chart-missing); cursor: default; }
-.chart-sheet :focus-visible { outline: 3px solid var(--chart-series); outline-offset: 2px; }
+.chart-sheet .chart-step:hover:enabled { color: var(--chart-series); background: var(--panel-2); }
+.chart-sheet .chart-step:disabled { color: var(--chart-missing); cursor: default; }
+.chart-sheet :focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
 .chart-sheet .plot-box {
   position: relative;
   height: clamp(190px, 20vw, 255px);
@@ -138,7 +142,9 @@
   padding: .7rem .18rem 0;
   cursor: pointer;
   font-weight: 600;
+  color: var(--accent);
 }
+.chart-sheet .chart-data summary:hover { text-decoration: underline; }
 .chart-sheet .chart-data #data-table { overflow: auto; max-height: 17rem; margin-top: .4rem; }
 .chart-sheet .chart-data table { color: var(--chart-heading); font-size: .85rem; }
 .chart-sheet .chart-data th {
@@ -154,10 +160,9 @@
   .chart-sheet .chart-reader {
     width: fit-content;
     max-width: 100%;
-    gap: .35rem;
   }
   .chart-sheet .plot-box { height: 184px; margin-top: .7rem; }
-  .chart-sheet #chart-value { min-width: min(11rem, 47vw); }
+  .chart-sheet #chart-value { min-width: min(10rem, 47vw); }
 }
 @media (pointer: coarse) {
   .chart-sheet .chart-step { min-width: 44px; min-height: 44px; }

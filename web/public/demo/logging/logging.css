@@ -1,12 +1,6 @@
 :root {
   --log-blue: #0a3458;
   --log-grid: #164368;
-  --log-paper: #e4eff1;
-  --log-paper-rule: #b6cdd1;
-  --log-paper-ink: #143945;
-  --log-paper-note: #365762;
-  --log-plot: #0c6474;
-  --log-wash: #9dc5c9;
   --log-signal: #ffd883;
   --log-row: #133853;
   --log-plane: #0b2b45;
@@ -116,7 +110,7 @@ html,body {overflow-x:clip}
 .metrics-strip {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--log-plane);border-radius:8px 8px 0 0;overflow:hidden}
 .metric {min-width:0;text-align:left;color:var(--muted);padding:clamp(.65rem,1.3vw,1.1rem);background:transparent;border:0;border-bottom:3px solid transparent}
 .metric + .metric {border-inline-start:1px solid var(--line)}
-.metric[aria-pressed=true] {border-bottom-color:var(--accent);background:var(--log-row);color:var(--accent)}
+.metric[aria-pressed=true] {border-bottom-color:var(--metric-accent);background:var(--log-row);color:var(--metric-accent)}
 .metric:hover {background:var(--panel-2)}
 .metric:focus-visible {outline-offset:-3px}
 .metric strong,.metric small {display:block}
@@ -188,7 +182,7 @@ html,body {overflow-x:clip}
   .metrics-strip {grid-template-columns:repeat(2,minmax(0,1fr))}
   .metric:nth-child(3){border-inline-start:0}
   .metric:nth-child(-n+2){border-bottom:1px solid var(--line)}
-  .metric[aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)}
+  .metric[aria-pressed=true]{box-shadow:inset 0 -3px var(--metric-accent)}
   .examples {grid-row:1;display:flex;gap:.35rem;flex-wrap:wrap;border:0;padding:0}
   .examples h3 {width:100%;margin-bottom:.12rem;font-size:.95rem}
   .examples a {display:flex;gap:.32rem;border:1px solid var(--line);border-radius:5px;padding:.45rem;min-height:42px}
