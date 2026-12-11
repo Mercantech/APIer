@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061c30">
+  <meta name="description" content="Udforsk, hvordan Mercantecs API'er bliver brugt, og mål nye kald, mens de sker.">
+  <title>Platformen i tal · Statistikdemo · API-opgaver</title>
+  <link rel="icon" href="/favicon.ico?v=1">
+  <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=20261211stats">
+  <link rel="stylesheet" href="/demo/motorregister/recent.css?v=20261211insight">
+  <link rel="stylesheet" href="./dashboard.css?v=1">
+  <link rel="stylesheet" href="./measurement.css?v=1">
+  <script defer src="./dashboard.js?v=1"></script>
+  <script defer src="./measurement.js?v=1"></script>
+  <script defer src="/auth.js?v=20261211activity"></script>
+  <script defer src="/demo/motorregister/recent.js?v=20261211insight"></script>
+</head>
+<body class="usage-demo">
+  <a class="skip-link" href="#overblik">Gå til statistik</a>
+  <header class="site-masthead">
+    <div class="site-masthead-inner">
+      <a class="site-wordmark" href="/">API-opgaver</a>
+      <nav class="site-nav" aria-label="Hovednavigation">
+        <a href="/#katalog">Katalog</a><a href="/demo/" aria-current="location">Demoer</a><a href="/teori/">Teori</a>
+        <a href="/docs/">API-docs</a><a href="/stats/">Statistik</a>
+      </nav>
+    </div>
+  </header>
+  <main id="overblik">
+    <div class="usage-cover">
+      <div class="page-width">
+        <div class="cover-tools">
+          <nav aria-label="Brødkrummesti" class="usage-crumb"><a href="/demo/">Demoer</a><span aria-hidden="true">/</span><span>Statistik</span></nav>
+          <div class="update-tools">
+            <span id="usage-status" role="status">Henter statistik …</span>
+            <button type="button" class="update-btn" id="usage-refresh">Opdatér tal</button>
+          </div>
+        </div>
+        <p id="usage-error" class="usage-error" role="alert" hidden></p>
+        <noscript><p>Aktivér JavaScript for at bruge diagrammerne. <a href="/Opgaver/Stats">Åbn tallene som JSON</a>.</p></noscript>
+        <div class="usage-spread">
+          <div class="usage-lead">
+            <h1>Platformen i tal</h1>
+            <p class="usage-lede">Se, hvilke API’er der bliver brugt, og mål trafikken selv.</p>
+            <div class="scope-control">
+              <label for="usage-filter">Vis tal for</label>
+              <select id="usage-filter"><option value="">Alle emner</option></select>
+            </div>
+            <dl class="call-metric"><dt>Registrerede API-kald</dt><dd id="kpi-calls">…</dd></dl>
+            <dl class="scope-metrics">
+              <div><dt>Ruter i alt</dt><dd id="kpi-routes">…</dd></div>
+              <div><dt>Ruter med kald</dt><dd id="kpi-active">…</dd></div>
+              <div><dt>Andel med kald</dt><dd id="kpi-share">…</dd></div>
+            </dl>
+          </div>
+          <section class="topic-sheet" aria-labelledby="topics-title">
+            <h2 id="topics-title">Kald fordelt på emne</h2>
+            <p>Vælg en søjle for at udforske emnet.</p>
+            <div id="usage-topics" role="group" aria-labelledby="topics-title"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div class="page-width reading-area">
+      <div class="plot-heading">
+        <h2>Brug af API’et</h2>
+        <span class="scope-note" id="usage-scope">Alle emner</span>
+      </div>
+      <p class="plot-intro">Tallene dækker hele måleperioden og omfatter også systemets egne kald og hentninger af statistik.</p>
+      <div class="plot-pair">
+        <section class="plot routes-plot" aria-labelledby="routes-title">
+          <h3 id="routes-title">Mest kaldte ruter</h3>
+          <div class="chart-subhead">Op til fem ruter efter antal kald</div>
+          <div id="usage-routes" class="rank-chart"></div>
+          <a class="plot-link" id="usage-details" href="/stats/">Se alle ruter og kaldstal<span class="ui-icon" aria-hidden="true"></span></a>
+        </section>
+        <section class="plot methods-plot" aria-labelledby="methods-title">
+          <h3 id="methods-title">HTTP-metoder</h3>
+          <p class="chart-subhead">Hver metodes andel af kaldene</p>
+          <div id="usage-methods" class="method-chart"></div>
+        </section>
+      </div>
+      <div class="plot-pair usage-history">
+        <section class="plot week-plot" aria-labelledby="week-title">
+          <h3 id="week-title">Hvornår blev ruterne sidst brugt?</h3>
+          <p class="chart-subhead">Hver rute tæller én gang på datoen for sit seneste kald. Dagene følger dansk tid.</p>
+          <div id="usage-week" class="week-chart"></div>
+          <p class="week-caption"><strong id="usage-week-total">…</strong> ruter med aktivitet de seneste syv dage</p>
+        </section>
+        <section class="plot latest-plot" aria-labelledby="latest-title">
+          <h3 id="latest-title">Senest aktive ruter</h3>
+          <p class="chart-subhead">Seneste registrerede kald, nyeste først</p>
+          <div id="usage-latest"></div>
+        </section>
+      </div>
+      <section id="live-maaling" class="experiment-section" aria-labelledby="live-title">
+        <h2 id="live-title">Mål nye kald</h2>
+        <div id="live-meter"></div>
+      </section>
+      <section id="seneste-opslag" class="registry-section" aria-labelledby="recent-title">
+        <div>
+          <h2 id="recent-title">Seneste køretøjsopslag</h2>
+          <p>Med Mercantec-login kan du se mærke, model, opslagstype og tidspunkt for de ti seneste fund fra siden.</p>
+          <a class="plot-link" href="/demo/motorregister/#opslag">Prøv et køretøjsopslag<span class="ui-icon" aria-hidden="true"></span></a>
+        </div>
+        <div class="recent-panel">
+          <div class="recent-toolbar">
+            <p id="recent-status" role="status">Henter seneste opslag …</p>
+            <button id="recent-action" type="button" hidden>Log ind</button>
+          </div>
+          <ol id="recent-list" aria-labelledby="recent-title" hidden></ol>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="usage-footer">
+    <div class="page-width">
+      <span>Mercantec API-opgaver</span>
+      <nav aria-label="Datakilder"><a href="/Opgaver/Stats">Statistik som JSON</a><a href="/docs/#get-opgaver-stats">API-reference</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

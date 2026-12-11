@@ -1,0 +1,27 @@
+/* Hallmark | custom: Mercantec blueprint | component: live measurement | data: observed interval counts */
+/* Critique: Keep measured values on the same zero baseline and expose each interval as text. */
+#live-meter { min-width: 0; }
+#live-meter > p:first-child { max-width: 70ch; color: var(--muted); line-height: 1.55; }
+.meter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-block: 1.2rem .75rem; }
+.meter-actions [data-example-status], .meter-state { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.meter-actions .btn { min-height: 42px; }
+.meter-actions .btn:disabled { opacity: 1; background: var(--ink); color: var(--muted); border-color: var(--line); cursor: not-allowed; }
+.meter-chart { margin: 1.25rem 0 0; }
+.meter-chart figcaption { color: var(--text); font-weight: 650; }
+.meter-chart ol {
+  display: grid; grid-template-columns: repeat(var(--intervals), minmax(0, 1fr)); gap: clamp(.1rem, 1vw, .65rem);
+  margin: .75rem 0 0; padding: 1.5rem .25rem 0; height: 8rem; list-style: none;
+  border-bottom: 1px solid var(--muted); background: repeating-linear-gradient(to top, transparent 0,
+    transparent calc(33.333% - 1px), var(--line) calc(33.333% - 1px), var(--line) 33.333%);
+}
+.meter-chart ol li { position: relative; display: flex; justify-content: center; align-items: flex-end; min-width: 0; }
+.meter-chart ol i { display: block; height: var(--bar-height); width: min(100%, 24px); background: var(--accent); }
+.meter-chart ol span { position: absolute; bottom: var(--bar-height); color: var(--text); font: 600 .8rem/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+.meter-axis { display: flex; justify-content: space-between; gap: .5rem; color: var(--muted); font: .78rem/1.6 var(--mono); }
+.meter-chart details { margin-top: .8rem; color: var(--muted); }
+.meter-chart summary { width: fit-content; color: var(--accent); cursor: pointer; }
+.meter-chart ul { margin-block: .75rem; padding-left: 1.2rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 550px) {
+  .meter-chart ol span { font-size: .64rem; }
+  .meter-actions { align-items: flex-start; }
+}

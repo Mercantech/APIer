@@ -53,7 +53,7 @@
       const rows = items.map(makeRow);
       list.replaceChildren(...rows);
       list.hidden = !rows.length;
-      status.textContent = rows.length ? "Nyeste først · dansk tid" : "Der er endnu ingen opslag fra siden. Prøv et køretøjsopslag ovenfor.";
+      status.textContent = rows.length ? "Nyeste først · dansk tid" : "Der er endnu ingen fund fra sidens køretøjsopslag.";
     } catch {
       if (current()) status.textContent = "Listen kunne ikke hentes. Prøv at opdatere igen.";
     } finally {
@@ -66,7 +66,7 @@
 
   action.addEventListener("click", async () => {
     if (auth.isLoggedIn()) { await load(); return; }
-    try { await auth.beginLogin("/demo/motorregister/#seneste-opslag"); }
+    try { await auth.beginLogin(location.pathname + location.search + "#seneste-opslag"); }
     catch { status.textContent = "Login kunne ikke startes. Prøv igen."; }
   });
   window.addEventListener("apier:vehicle-lookup", load);
