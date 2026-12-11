@@ -306,3 +306,9 @@ code, pre, kbd { font-family: var(--mono); }
 @media (max-width: 420px) {
   .site-nav { flex-wrap: wrap; gap: 0 clamp(.65rem, 3vw, 1rem); }
 }
+@media (min-width: 661px) and (max-width: 800px) {
+  .home .site-masthead { position: relative; }
+  .home .site-masthead-inner { flex-wrap: wrap; gap: 0; padding-top: .65rem; }
+  .home .site-nav { order: 2; width: 100%; }
+  .home .site-nav a { min-height: 40px; }
+}
