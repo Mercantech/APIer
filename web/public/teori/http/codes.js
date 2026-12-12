@@ -64,10 +64,10 @@ function showDetail(item) {
     element('h4', 'Det kan du gøre'), description(action));
 
   const links = element('div', '', 'cb-links');
-  if (code === 418) {
-    const teapot = link('Besøg tekanden', './teapot/');
-    teapot.className = 'cb-teapot';
-    links.append(teapot);
+  if (code === 404 || code === 418) {
+    const demo = code === 404 ? link('Mød rumkatten på 404-siden', '/404/') : link('Besøg tekanden', './teapot/');
+    demo.className = 'cb-demo';
+    links.append(demo);
   }
   if (simulator.has(code)) {
     const simulate = link('Prøv ' + code + ' i simulatoren', '#simulator');

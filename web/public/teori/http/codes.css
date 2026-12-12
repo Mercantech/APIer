@@ -78,8 +78,8 @@
   background: var(--accent); color: var(--ink); padding: .5rem .875rem; border-radius: .4rem; text-decoration: none;
 }
 #code-browser .cb-links [data-scenario]:hover { background: var(--text); }
-#code-browser .cb-links .cb-teapot { padding: .5rem .875rem; border-radius: .4rem; background: var(--accent-2); color: var(--ink); text-decoration: none; }
-#code-browser .cb-links .cb-teapot:hover { background: var(--text); }
+#code-browser .cb-links .cb-demo { padding: .5rem .875rem; border-radius: .4rem; background: var(--accent-2); color: var(--ink); text-decoration: none; }
+#code-browser .cb-links .cb-demo:hover { background: var(--text); }
 #code-browser .cb-details button { align-self: flex-start; margin-top: 1rem; }
 #code-browser p.cb-source { margin-top: .65rem; font-size: .9rem; }
 @container (max-width: 42rem) {

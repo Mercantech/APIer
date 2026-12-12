@@ -1,0 +1,74 @@
+/* Hallmark · shape: app screen · genre: playful · theme: blueprint (by request) · signature: Pixel's porthole · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · keep the exit visible, even without the animation */
+/* Hallmark · waive 80 · the rigged SVG is the interactive content · Pixel needs moving eyes and paws to catch the paper */
+:root {
+  --night: #061c33;
+  --sky: #0a3963;
+  --grid: #97e3ff0b;
+  --grid-major: #97e3ff0e;
+  --frost: #cce5f6;
+  --honey: #ffcd7a;
+  --cream: #ffebc4;
+  --orbit-line: #6f9cbb;
+}
+html, body { overflow-x: clip; }
+body { display: flex; flex-direction: column; min-height: 100svh; background: var(--night); }
+#lost {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  position: relative;
+  padding: clamp(1.25rem, 3.5vh, 3.5rem) 0 clamp(2rem, 7vh, 6rem);
+  text-align: center;
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) center top / 24px 24px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) center top / 24px 24px,
+    linear-gradient(var(--grid-major) 1px, transparent 1px) center top / 120px 120px,
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) center top / 120px 120px,
+    radial-gradient(ellipse at 50% 35%, var(--sky), var(--night) 78%);
+}
+#orbit {
+  display: block;
+  width: min(94%, 102svh, 960px);
+  height: auto;
+  overflow: visible;
+  margin-bottom: .65rem;
+}
+h1 {
+  font-size: clamp(1.72rem, 5.3vw, 3.65rem);
+  font-weight: 720; line-height: 1.1; letter-spacing: -.05em;
+  min-width: 0; overflow-wrap: break-word; text-wrap: balance;
+  margin: 0 .75rem;
+}
+#message {
+  margin: .75rem 1rem 1.6rem; color: var(--frost);
+  font-size: clamp(1rem, 1.7vw, 1.2rem); text-wrap: balance;
+}
+.rescue { display: flex; flex-wrap: wrap; justify-content: center; gap: .85rem; }
+.rescue .btn { padding: .8rem 1.2rem; min-height: 48px; font-size: 1rem; }
+.rescue .primary { background: var(--honey); }
+.rescue .primary:hover { background: var(--cream); }
+.rescue .ghost { border-color: var(--orbit-line); min-width: 10.1rem; }
+.rescue button:disabled { background: var(--panel); color: var(--muted); cursor: default; }
+.rescue .btn:active { transform: translateY(1px); }
+#catch[data-playing] .pads, #catch:not([data-playing]) .stop { display: none; }
+.lesson { margin-top: .75rem; padding: .7rem; font-size: .96rem; font-weight: 550; }
+.lesson:hover { color: var(--text); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 4px; }
+@media (max-width: 42rem) {
+  #orbit { width: 100%; margin-bottom: 1.4rem; }
+  h1 { font-size: clamp(1.6rem, 8.15vw, 2.45rem); }
+  #message { margin-bottom: 1.15rem; }
+  .rescue { gap: .55rem; }
+  .rescue .btn { font-size: .92rem; padding: .72rem .75rem; gap: .4rem; }
+  .rescue .ghost { min-width: 8.7rem; }
+}
+@media (max-height: 640px) {
+  #lost { padding-block: 1rem; }
+  #orbit { width: min(100%, 88svh); margin-bottom: .25rem; }
+  #message { margin-block: .6rem 1rem; }
+  .lesson { margin-top: .3rem; }
+}

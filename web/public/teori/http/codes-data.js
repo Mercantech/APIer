@@ -136,7 +136,7 @@ export const codes = [
   entry(404, 'Not Found', http('5.5'),
     'Serveren fandt ingen aktuel repræsentation af ressourcen eller ønsker at skjule, at den findes.',
     'Listen `GET /hold` findes, men `GET /hold/42` kan ikke finde et hold med det angivne id.',
-    'Tjek metode, adresse, version og id i Network-fanen. Vis en vej tilbage til listen. Du kan ikke udlede af 404, om ressourcen er væk for altid.', '', 'ikke fundet mangler'),
+    'Tjek metode, adresse, version og id i Network-fanen. Vis en vej tilbage til listen. Du kan ikke udlede af 404, om ressourcen er væk for altid.', '', 'ikke fundet mangler rumkat pixel'),
   entry(405, 'Method Not Allowed', http('5.6'),
     'Serveren kender metoden, men den er ikke tilladt på den valgte ressource. Svaret skal indeholde Allow.',
     'Du sender `POST /hold/42`. Serveren svarer med `Allow: GET, PUT, DELETE`.',
