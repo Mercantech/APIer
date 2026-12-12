@@ -17,7 +17,7 @@ SUITES = {
 RESULTS = {"success", "failure", "skipped", "cancelled", "missing"}
 CHECKS = Path(__file__).resolve().parents[1]
 OUTPUT = CHECKS.parents[1] / "artifacts/status/history.json"
-MAX_DOWNLOADS = 20  # Backfill a cold cache over multiple hourly runs.
+MAX_RUNS_TO_FETCH = 20  # Backfill a cold cache over multiple hourly runs.
 
 
 def gh(path):
@@ -122,9 +122,12 @@ def build(now, current, previous):
     cache = {(r["id"], r["attempt"]): r for r in previous.get("runs", [])} if previous.get("version") == 1 else {}
     cutoff = (now - timedelta(days=14)).strftime("%Y-%m-%dT%H:%M:%SZ")
     runs = []
-    remaining = MAX_DOWNLOADS
+    remaining = MAX_RUNS_TO_FETCH
     for run in sorted(recent_runs(cutoff, current), key=lambda r: r["at"], reverse=True):
         saved = cache.get((run["id"], run["attempt"]))
+        # A new artifact may not yet be visible on its first listing.
+        if saved and saved == previous["runs"][0] and any(saved.get(s) == "missing" for s in SUITES):
+            saved = None
         if saved and all(saved.get(source) in RESULTS for source in SUITES):
             for source in SUITES:
                 run[source] = saved[source]

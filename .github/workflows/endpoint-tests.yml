@@ -90,11 +90,14 @@ jobs:
           path: artifacts/status/history.json
           key: endpoint-history-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: endpoint-history-v1-
-      - name: Kontrollér og saml resultater fra main
+      - name: Kontrollér historik og statusside
+        run: |
+          node --test ops/endpoint-checks/history/status.test.mjs
+          python3 -m unittest discover -s ops/endpoint-checks/history
+      - name: Saml resultater fra main
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 -m unittest discover -s ops/endpoint-checks/history
           python3 ops/endpoint-checks/history/build.py
           mkdir -p "$RUNNER_TEMP/public"
           cp artifacts/status/history.json "$RUNNER_TEMP/public/"

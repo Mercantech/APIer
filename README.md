@@ -17,6 +17,23 @@ Den danske [API-reference](https://api-opgaver.mercantec.tech/docs/) samler vejl
 
 Prøv **Run workflow** på Actions-siden for at køre begge dele. Åbn kørselsresuméet for at se fejl. JSON-rapporterne ligger som artifacts i 14 dage. De offentlige testkald tæller med i platformens almindelige kaldsstatistik.
 
+### [API-status](https://api-opgaver.mercantec.tech/status/)
+
+Statussiden viser den seneste test af hver HTTP-metode og ruteskabelon. En rute i begge miljøer tæller én gang og kræver, at begge miljøer består. Ved timekørsler uden Docker-test bevarer siden resultatet af den seneste Docker-test. En manglende rapport eller et fejlet job vises særskilt. Efter tre timer uden produktionsmåling eller ni timer uden Docker-måling markerer siden data som ældre.
+
+Grafen viser én søjle pr. produktionskontrol og en stiplet median. Tiden i listen prioriterer produktion og viser ellers en isoleret måling. Åbn en række for at se alle scenarier med faktisk og forventet HTTP-status, tid og link til kørslen. Produktionsmålingen inkluderer svarvalidering, mens Docker måler HTTP-kaldet på loopback. En adgangstest med forventet 401 måler afvisning uden login. Historikken viser stikprøver fra Actions og kan ikke bruges til at beregne oppetid.
+
+Jobbet **Offentlig testhistorik** kører også ved testfejl på `main`. [build.py](ops/endpoint-checks/history/build.py) henter rapporter fra de seneste 14 dage og udgiver kun [history.json](https://mercantech.github.io/APIer/history.json) via GitHub Pages med GitHub Actions som kilde. Udgivelsen indeholder kørselsmetadata, godkendte ruteskabeloner, miljø, statuskoder, resultat og varighed. Rå svar, parameterværdier, fejltekster og tokens følger aldrig med. Siden læser filen uden login hvert femte minut, når fanen er synlig. En tom Actions-cache genopbygges med op til 20 kørsler ad gangen.
+
+Kør rapport- og visningstestene fra repoets rod med Python 3 og Node.js 22.12 eller nyere.
+
+```sh
+python -m unittest discover -s ops/endpoint-checks/history
+node --test ops/endpoint-checks/history/status.test.mjs
+```
+
+### Lokal kørsel af endpoint-tests
+
 Kør fra repoets rod med .NET 10. Integrationskørslen bruger desuden Docker Compose, Python 3 og Node.js.
 
 ```sh

@@ -84,3 +84,17 @@ class HistoryTests(unittest.TestCase):
         ]
         run, = build.build(NOW, 42, cache)["runs"]
         self.assertEqual((run["attempt"], run["live"], run["integration"], run["checks"]), (2, "missing", "failure", []))
+
+    @patch("build.MAX_RUNS_TO_FETCH", 1)
+    @patch("build.gh")
+    def test_bounded_backfill_and_retry_when_first_listing_missed_artifact(self, gh):
+        cache = {"version": 1, "runs": [{"id": 42, "attempt": 1, "live": "missing", "integration": "skipped",
+                                       "checks": []}]}
+        gh.side_effect = [
+            response(workflow_runs=[RUN, {**RUN, "id": 41, "run_started_at": "2026-12-11T13:40:09Z"}]),
+            response(jobs=[{"name": "Produktionsopslag", "conclusion": "cancelled"},
+                           {"name": "Isolerede API-flows", "conclusion": "skipped"}]),
+            response(artifacts=[]),
+        ]
+        run, = build.build(NOW, 0, cache)["runs"]
+        self.assertEqual((run["id"], run["live"]), (42, "cancelled"))

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061c30">
+  <meta name="description" content="Se testresultater fra GitHub Actions, svartider og op til 14 dages historik for hvert endpoint på API-opgaver.">
+  <title>API-status · API-opgaver · Mercantec</title>
+  <link rel="icon" href="/favicon.ico?v=1">
+  <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=20261212status">
+  <link rel="stylesheet" href="./status.css">
+  <script type="module" src="./status.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#endpoints">Gå til endpoints</a>
+  <header class="site-masthead">
+    <div class="site-masthead-inner">
+      <a class="site-wordmark" href="/">API-opgaver</a>
+      <nav class="site-nav" aria-label="Hovednavigation">
+        <a href="/#katalog">Katalog</a><a href="/demo/">Demoer</a><a href="/teori/">Teori</a>
+        <a href="/docs/">API-docs</a><a href="/stats/">Statistik</a><a href="/status/" aria-current="page">Status</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="intro-band">
+      <div class="page-width">
+        <div class="heading">
+          <h1>API-status</h1>
+          <div class="actions">
+            <a href="https://github.com/Mercantech/APIer/actions/workflows/endpoint-tests.yml">GitHub Actions <span class="ui-icon" aria-hidden="true" style="--icon:url(/ui/icons/arrow-up-right.svg)"></span></a>
+            <button type="button" class="btn ghost sm" id="refresh" disabled>Opdatér</button>
+          </div>
+        </div>
+        <noscript>Aktivér JavaScript for at se historikken, eller åbn testene direkte i GitHub Actions.</noscript>
+        <p id="notice" role="status" hidden></p>
+        <div class="loading" id="loading" hidden>Henter testresultater fra GitHub Actions …</div>
+        <div class="overview" id="overview" hidden>
+          <section aria-labelledby="outcome">
+            <h2 id="outcome"></h2>
+            <div class="score"><strong id="passed"></strong><span id="total"></span></div>
+            <div id="suites"></div>
+          </section>
+          <section class="chart" aria-labelledby="chart-title">
+            <div class="chart-head">
+              <h2 id="chart-title">Svartider i produktion</h2>
+              <span id="median"></span>
+            </div>
+            <p class="hint" id="chart-help">Vælg en søjle for at se endpointets svartid i ms.</p>
+            <div id="graph"></div>
+            <div class="readout">
+              <button type="button" id="inspect" hidden></button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div class="page-width content" id="content" hidden>
+      <details class="runs" id="runs">
+        <summary id="runs-summary">Kørsler</summary>
+        <p>Produktion testes hver time og Docker hver sjette time. Begge testes også ved push til main og ved manuel start. Tiderne er danske.</p>
+        <div class="records" id="run-list"></div>
+      </details>
+      <section id="endpoints" aria-labelledby="list-title">
+        <div class="heading">
+          <h2 id="list-title">Endpoints <span id="count" role="status"></span></h2>
+          <div class="scope" role="group" aria-label="Vælg testmiljø">
+            <button type="button" data-source="" aria-pressed="true">Alle</button>
+            <button type="button" data-source="live" aria-pressed="false">Produktion</button>
+            <button type="button" data-source="integration" aria-pressed="false">Docker</button>
+          </div>
+        </div>
+        <form id="filters" role="search" aria-label="Filtrér endpoints">
+          <label class="search"><span class="sr-only">Søg efter metode eller rute</span>
+            <span class="ui-icon" aria-hidden="true" style="--icon:url(/ui/icons/search.svg)"></span>
+            <input id="q" type="search" placeholder="Søg på rute eller metode" autocomplete="off">
+          </label>
+          <label><span class="sr-only">Vis resultat</span>
+            <select id="state">
+              <option value="">Alle resultater</option>
+              <option value="fail">Fejlet</option>
+              <option value="missing">Mangler data</option>
+              <option value="pass">Bestået</option>
+            </select>
+          </label>
+          <label><span class="sr-only">Sortér efter</span>
+            <select id="order">
+              <option value="">Fejl først</option>
+              <option value="slow">Langsomste først</option>
+              <option value="fast">Hurtigste først</option>
+              <option value="path">Alfabetisk</option>
+            </select>
+          </label>
+          <button type="reset" class="reset">Nulstil</button>
+        </form>
+        <div class="columns" aria-hidden="true">
+          <span>Metode og rute</span><span>Resultat</span><span>Testmiljø</span>
+          <span>Svartid</span><span>Historik</span>
+        </div>
+        <div id="rows"></div>
+        <p id="empty" hidden>Ingen endpoints matcher. Prøv en anden søgning, eller nulstil filtrene.</p>
+      </section>
+      <a href="#endpoints" class="back">Tilbage til filtrene</a>
+    </div>
+  </main>
+</body>
+</html>
