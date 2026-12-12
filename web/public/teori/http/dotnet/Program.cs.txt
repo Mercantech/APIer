@@ -1,0 +1,61 @@
+using System.Collections.Concurrent;
+
+// Det samme projekt kan starte enten klienten eller serveren.
+if (args is ["klient"])
+    return await Klient.KoerAsync();
+
+var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.UseUrls(builder.Configuration["urls"] ?? "http://127.0.0.1:5187");
+builder.Services.AddProblemDetails();
+
+var app = builder.Build();
+app.UseExceptionHandler();  // Uventet fejl før svaret starter → 500.
+app.UseStatusCodePages();   // Tilføj en fejlkrop ved fx en ukendt rute.
+
+// Kun til denne lokale demo. Alle data forsvinder ved genstart.
+var boeger = new ConcurrentDictionary<int, Bog>();
+boeger[1] = new Bog(1, "Den lille prins");
+var sidsteId = 1;
+
+app.MapGet("/api/boeger/{id:int}", IResult (int id) =>
+{
+    if (!boeger.TryGetValue(id, out var bog))
+        return TypedResults.Problem(statusCode: 404, title: "Bogen findes ikke.");
+
+    return TypedResults.Ok(bog);
+});
+
+app.MapPost("/api/boeger", IResult (NyBog input) =>
+{
+    var titel = input.Titel?.Trim();
+    if (string.IsNullOrEmpty(titel) || titel.Length > 120)
+    {
+        return TypedResults.ValidationProblem(new Dictionary<string, string[]>
+        {
+            ["titel"] = ["Skriv en titel på mellem 1 og 120 tegn."]
+        }, title: "Titlen er ugyldig.");
+    }
+
+    // To samtidige kald skal have hver sit id.
+    var id = Interlocked.Increment(ref sidsteId);
+    var bog = new Bog(id, titel);
+    boeger[id] = bog;
+    return TypedResults.Created($"/api/boeger/{id}", bog);
+});
+
+app.MapDelete("/api/boeger/{id:int}", IResult (int id) =>
+{
+    if (!boeger.TryRemove(id, out _))
+        return TypedResults.Problem(statusCode: 404, title: "Bogen findes ikke.");
+
+    return TypedResults.NoContent();
+});
+
+// Lokal undervisningsrute. Se detaljerne i serverens log og det korte svar i klienten.
+app.MapGet("/demo/fejl", IResult () => throw new InvalidOperationException("Simuleret driftsfejl"));
+
+await app.RunAsync();
+return 0;
+
+public record NyBog(string? Titel);
+public record Bog(int Id, string Titel);

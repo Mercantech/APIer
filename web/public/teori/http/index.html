@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP fra request til response | Teori | API-opgaver</title>
+  <meta name="description" content="Følg et HTTP-kald, byg egne requests, forstå svar og statuskoder, og kør en rigtig .NET-klient og et API i C#.">
+  <meta name="theme-color" content="#061c30">
+  <link rel="icon" href="/favicon.ico?v=1">
+  <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=20261212status">
+  <link rel="stylesheet" href="/ui/code-format.css">
+  <link rel="stylesheet" href="/teori/highlight.css">
+  <link rel="stylesheet" href="./lesson.css">
+  <link rel="stylesheet" href="./codes.css">
+  <script defer src="/ui/code-format.js"></script>
+  <script defer src="/teori/vendor/prism/prism-core.min.js" data-manual></script>
+  <script defer src="/teori/vendor/prism/prism-clike.min.js"></script>
+  <script defer src="/teori/vendor/prism/prism-markup.min.js"></script>
+  <script defer src="/teori/vendor/prism/prism-csharp.min.js"></script>
+  <script type="module" src="./lesson.js"></script>
+  <script type="module" src="./lab.js"></script>
+  <script type="module" src="./codes.js"></script>
+  <script type="module" src="./quiz.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#simulator">Gå til simulatoren</a>
+  <header class="site-masthead">
+    <div class="site-masthead-inner">
+      <a class="site-wordmark" href="/">API-opgaver</a>
+      <nav class="site-nav" aria-label="Hovednavigation">
+        <a href="/#katalog">Katalog</a><a href="/demo/">Demoer</a><a href="/teori/" aria-current="location">Teori</a>
+        <a href="/docs/">API-docs</a><a href="/stats/">Statistik</a><a href="/status/">Status</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="intro-band">
+      <div class="page-width lead">
+        <div>
+          <nav class="crumb" aria-label="Brødkrummesti"><a href="/teori/">Teori</a> / HTTP</nav>
+          <h1>HTTP fra kald til svar</h1>
+          <p>Send et kald, følg det gennem serveren og aflæs svaret.</p>
+          <div class="links"><a class="btn primary" href="#simulator">Prøv simulatoren</a><a class="btn ghost" href="#statuskoder">Slå en kode op</a></div>
+        </div>
+        <section class="trip" aria-label="Et GET-kald i fem trin">
+          <div class="trip-line"><code id="trip-wire">GET /api/boeger/1</code><span id="trip-counter">1 af 5</span></div>
+          <div class="rail" aria-hidden="true">
+            <div class="station active"><span class="ui-icon" style="--icon:url(/ui/icons/terminal.svg)"></span>Klient</div>
+            <div class="station"><span class="ui-icon" style="--icon:url(/ui/icons/braces.svg)"></span>API</div>
+            <div class="station"><span class="ui-icon" style="--icon:url(/ui/icons/blocks.svg)"></span>Database</div>
+            <span class="packet"></span>
+          </div>
+          <p id="trip-text" aria-live="polite">Klienten beder om bog 1 og angiver med Accept, at den ønsker JSON.</p>
+          <div class="trip-buttons">
+            <button type="button" class="btn ghost sm" id="trip-back" disabled>Forrige</button>
+            <button type="button" class="btn ghost sm" id="trip-next">Næste trin</button>
+            <button type="button" id="trip-play" class="btn primary sm">Afspil</button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <noscript><p class="page-width">Læs teorien nedenfor. Simulatoren, opslag og quiz kræver JavaScript. <a href="https://www.iana.org/assignments/http-status-codes">Se IANA’s statuskoder</a>.</p></noscript>
+    <div class="page-width book">
+      <label id="jump" hidden>Afsnit<select id="chapter" aria-label="Hop til afsnit"></select></label>
+      <nav class="contents" aria-label="Indhold i HTTP-lektionen">
+        <a href="#simulator">Simulator</a>
+        <a href="#anatomi">Sådan læses et kald</a>
+        <a href="#metoder">HTTP-metoder</a>
+        <a href="#statuskoder">Statuskoder</a>
+        <a href="#formater">Headers og formater</a>
+        <a href="#cache">Cache og versioner</a>
+        <a href="#netvaerk">Browser og netværk</a>
+        <a href="#drift">Fejl og genforsøg</a>
+        <a href="#rigtige-kald">Rigtige API-kald</a>
+        <a href="#csharp">Klient og API i C#</a>
+        <a href="#test">Test din viden</a>
+        <a href="#kilder">Kilder</a>
+      </nav>
+      <article>
+        <section id="simulator">
+          <div class="pair"><h2>HTTP-simulator</h2><button class="plain" id="reset-books" type="button">Nulstil bogdata</button></div>
+          <p>En <strong>request</strong> er klientens besked til serveren. Serverens svar er en <strong>response</strong>. Prøv først GET. Skift derefter bogens nummer til 999, send igen, og sammenlign svarene.</p>
+          <div class="workbench" aria-label="Lokal bog-API">
+            <div class="presets">
+              <label for="scenario">Vælg en situation</label>
+              <select id="scenario"><option>Hent en bog</option></select>
+              <button type="button" class="btn ghost sm" id="load-case">Indlæs eksempel</button>
+            </div>
+            <form id="request" autocomplete="off">
+              <div class="request-row">
+                <label>Metode<select id="method" name="method">
+                  <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option>
+                </select></label>
+                <label>Sti<input id="path" type="text" name="path" value="/api/boeger/1" maxlength="160" required pattern="/.*" title="Start stien med /" spellcheck="false"></label>
+                <button class="btn primary" type="submit"><span class="ui-icon" aria-hidden="true" style="--icon:url(/ui/icons/play.svg)"></span>Send kald</button>
+              </div>
+              <div class="header-row">
+                <label>Accept<select id="accept">
+                  <option>application/json</option><option>application/xml</option><option>text/plain</option><option>text/html</option><option>application/pdf</option><option>image/png</option><option>*/*</option>
+                </select></label>
+                <label>Authorization<select id="auth">
+                  <option value="">Ingen adgangsnøgle</option><option value="Bearer laeser">Læser</option><option value="Bearer redaktoer">Redaktør</option>
+                </select></label>
+                <label id="type-label">Content-Type<select id="type">
+                  <option value="">Ingen</option><option>application/json</option><option>text/plain</option><option>application/xml</option>
+                </select></label>
+              </div>
+              <label id="body-label" hidden>Body<textarea id="payload" rows="3" maxlength="2000" spellcheck="false"></textarea></label>
+              <details id="conditions">
+                <summary>Betingelser med ETag</summary>
+                <div class="header-row">
+                  <label>If-None-Match<input id="unless" placeholder="Hent kun ved ændring" maxlength="90" spellcheck="false"></label>
+                  <label>If-Match<input id="match" placeholder="Kræv en bestemt version" maxlength="90" spellcheck="false"></label>
+                  <button type="button" class="btn ghost sm" id="use-tag" disabled>Brug seneste ETag</button>
+                </div>
+              </details>
+              <p class="hint" id="lab-note">Bogdata findes kun i denne fane. Et nyt eksempel starter forfra. Frie kald deler data, indtil du nulstiller.</p>
+            </form>
+            <div id="sim-result" hidden>
+              <div class="result-head">
+                <a id="result-code" href="#statuskoder"></a>
+                <a class="edit-request" href="#request">Ret kald</a>
+                <span id="database"></span>
+                <label class="inline"><input type="checkbox" id="raw">Vis rå HTTP/1.1</label>
+              </div>
+              <div class="messages">
+                <div><h3>Request</h3><pre id="wire-request" tabindex="0" aria-label="Sendt request"></pre></div>
+                <div><h3>Response</h3><pre id="wire-response" tabindex="0" aria-label="Modtaget response"></pre></div>
+              </div>
+              <div class="verdict">
+                <p id="feedback" role="status"></p><p id="next-action"></p>
+                <button class="btn ghost sm" id="follow" type="button" hidden>Følg Location</button>
+              </div>
+              <div id="recent" aria-label="Lokale resultater"></div>
+            </div>
+          </div>
+          <details class="fold">
+            <summary>Prøv et helt forløb med POST, GET og DELETE</summary>
+            <ol>
+              <li>Indlæs <a href="#simulator" data-scenario="201">201-eksemplet</a>. Simulatoren har nu oprettet en bog. Find dens adresse i <code>Location</code>.</li>
+              <li>Vælg <strong>Følg Location</strong>. Kontrollér at den nye bog kan hentes med GET. Gem stien i feltet.</li>
+              <li>Vælg DELETE og Redaktør, og send kaldet. Du får 204 uden body. Send samme kald igen. Hvad betyder 404 for bogens endelige tilstand?</li>
+              <li>Skift til GET og skriv <code>/api/boeger</code>. Bekræft at bogen er væk. Du kan altid nulstille bogdataene.</li>
+            </ol>
+          </details>
+        </section>
+        <section id="anatomi">
+          <h2>Sådan læses et HTTP-kald</h2>
+          <p>HTTP er en aftale om, hvordan programmer beder om ressourcer og svarer hinanden. En bog er ressourcen. JSON og XML er to mulige <strong>repræsentationer</strong> af den samme bog. API’ets kontrakt bestemmer de konkrete felter og regler.</p>
+          <p>En klient kan være en browser, en Blazor-app eller en anden server. HTTP er tilstandsløst. Serveren skal kunne forstå hvert kald ud fra oplysningerne i det. En database kan godt huske bogen, og en cookie kan pege på en session på serveren.</p>
+          <h3>Hvilke dele når frem til serveren?</h3>
+          <div class="address">
+            <div class="url-parts" role="group" aria-label="Vælg en del af URL'en">
+              <button type="button" aria-pressed="true">https://</button><button type="button" aria-pressed="false">api.example.org</button><button type="button" aria-pressed="false">/api/boeger</button><button type="button" aria-pressed="false">?q=hav&amp;side=2</button><button type="button" aria-pressed="false">#resultat</button>
+            </div>
+            <p id="part-info" aria-live="polite">Protokollen er HTTPS. Klienten bruger en krypteret forbindelse og kontrollerer serverens certifikat. Standardporten er 443.</p>
+          </div>
+          <p>Brug <code>URLSearchParams</code> eller en URI-builder, når værdier kan indeholde mellemrum, <code>&amp;</code> eller danske bogstaver. En titel som <code>Hav &amp; by</code> skal være én værdi. Et ubehandlet &amp; kan starte en ny parameter.</p>
+          <h3>Læs beskeden linje for linje</h3>
+          <div class="anatomy">
+            <pre tabindex="0" aria-label="HTTP/1.1-eksempel"><code><b>POST</b> /api/boeger HTTP/1.1
+<span>Host:</span> api.example.org
+<span>Content-Type:</span> application/json
+<span>Accept:</span> application/json
+<span>Content-Length:</span> 15
+
+<em>{"titel":"Hav"}</em></code></pre>
+            <ol>
+              <li>Første linje angiver metode, mål og protokolversion. Et svar begynder i stedet med version og statuskode.</li>
+              <li>Headers er metadata. Navnene kan skrives med store eller små bogstaver. Værdierne følger hvert felts regler.</li>
+              <li>En tom linje skiller HTTP/1.1-felterne fra indholdet. Body er 15 bytes her. Brug altid byteantal ved længder. Bogstavet å fylder to bytes i UTF-8.</li>
+            </ol>
+          </div>
+          <p>Eksemplet viser en enkel besked uden login. Din HTTP-klient håndterer normalt længden. Kig på den rå visning i simulatoren, når du sammenligner bytes. Indrykket JSON kan være længere end det oprindelige indhold.</p>
+          <details class="fold"><summary>Hvad sker der før den første GET?</summary>
+            <p>Hvis der mangler en forbindelse, kan klienten først slå værtsnavnet op via DNS. Med HTTP/1.1 eller HTTP/2 over HTTPS etableres typisk TCP og TLS. Under TLS kan parterne aftale HTTP-versionen via ALPN. HTTP/3 bruger QUIC over UDP med integreret TLS.</p>
+            <p>HTTP/1.1 bruger tekstlinjer. HTTP/2 opdeler beskeder i binære rammer og kan sende flere strømme over samme TCP-forbindelse. Ved pakketab kan TCP holde flere strømme tilbage. QUIC kan levere data på andre uafhængige strømme, mens en manglende pakke genfremsendes. Metoder og statuskoder betyder stadig det samme.</p>
+            <p>En genbrugt forbindelse kan spare både opslag og håndtryk. En proxy kan svare fra cache eller videresende til en anden server med en anden HTTP-version. Derfor er browserens protokol og API’ets protokol ikke altid ens.</p>
+          </details>
+        </section>
+        <section id="metoder">
+          <h2>Vælg metode efter hensigten</h2>
+          <p>En <strong>sikker</strong> metode beder kun om læsning. Et logindlæg som følge af et opslag er i orden. En <strong>idempotent</strong> metode har samme tilsigtede effekt ved flere identiske kald som ved ét. Statuskode, klokkeslæt og svartekst kan godt ændre sig.</p>
+          <p>Vælg en metode for at afprøve et kald på nye lokale bogdata.</p>
+          <div class="methods">
+            <div class="method-head"><span>Metode</span><span>Hensigt i bog-API’et</span><span>Sikker</span><span>Idempotent</span></div>
+            <a href="#simulator" data-method="GET"><code>GET</code><span>Hent en bog eller en samling.</span><span>Ja</span><span>Ja</span></a>
+            <a href="#simulator" data-method="HEAD"><code>HEAD</code><span>Hent metadata som ved GET, uden body.</span><span>Ja</span><span>Ja</span></a>
+            <a href="#simulator" data-method="POST"><code>POST</code><span>Send data til behandling. Her oprettes en ny bog med et id valgt af serveren.</span><span>Nej</span><span>Nej</span></a>
+            <a href="#simulator" data-method="PUT"><code>PUT</code><span>Erstat bogens felter på en kendt adresse. Andre API’er kan også tillade oprettelse her.</span><span>Nej</span><span>Ja</span></a>
+            <a href="#simulator" data-method="PATCH"><code>PATCH</code><span>Ret udvalgte felter. Kontrakten bestemmer, hvordan ændringen beskrives.</span><span>Nej</span><span>Det afhænger</span></a>
+            <a href="#simulator" data-method="DELETE"><code>DELETE</code><span>Fjern bogen fra adressen. Det siger intet om fysisk sletning af sikkerhedskopier.</span><span>Nej</span><span>Ja</span></a>
+            <a href="#simulator" data-method="OPTIONS"><code>OPTIONS</code><span>Undersøg, hvad ressourcen understøtter. Se Allow i eksemplet.</span><span>Ja</span><span>Ja</span></a>
+          </div>
+          <p><strong>Bemærk forskellen.</strong> Et PATCH der sætter en titel til en bestemt værdi, kan gentages uden at ændre slutresultatet. Et PATCH der øger et antal med én, kan tælle dobbelt. Hverken PATCH eller POST er som udgangspunkt idempotent.</p>
+          <details class="fold"><summary>Hvorfor må et link aldrig slette en bog?</summary>
+            <p>En søgemaskine eller en browser kan hente et GET-link uden at brugeren klikker. En adresse med <code>?slet=true</code> gør stadig GET til et læsekald i HTTP’s øjne. Vælg en skrivemetode, validér adgang på serveren og beskyt cookie-baserede ændringer mod uønskede kald fra andre sider.</p>
+            <p>En GET-body har ingen generelt aftalt betydning. Brug query-parametre til enkel filtrering. Ved komplekse søgninger kan et API tilbyde en dokumenteret POST-søgning. To mere specialiserede HTTP-metoder er CONNECT, som etablerer en tunnel, og TRACE, som bruges til diagnostik.</p>
+          </details>
+        </section>
+        <section id="statuskoder">
+          <h2>Hvad betyder statuskoden?</h2>
+          <p>Første ciffer fortæller, hvilken familie svaret tilhører. Resten hjælper klienten med at vælge næste handling. Selv en 200 kan dække over en forkert datatype eller et ugyldigt felt.</p>
+          <dl class="facts classes">
+            <dt>1xx</dt><dd><strong>Information.</strong> Et foreløbigt svar, fx 100 Continue. Ved 101 skifter forbindelsen protokol.</dd>
+            <dt>2xx</dt><dd><strong>Succes.</strong> 201 kan pege på en ny ressource. 202 betyder modtaget til behandling, og 204 har intet indhold.</dd>
+            <dt>3xx</dt><dd><strong>Videre behandling.</strong> Følg fx en adresse i Location. Ved 304 genbruges den gemte repræsentation.</dd>
+            <dt>4xx</dt><dd><strong>Fejl ved anmodningen.</strong> Undersøg sti, input, adgang og betingelser. Ved 429 kan næste skridt være at vente.</dd>
+            <dt>5xx</dt><dd><strong>Serverfejl.</strong> Fejlen kan ligge i API’et eller en tjeneste foran det. Et nyt forsøg kræver omtanke.</dd>
+          </dl>
+          <div id="code-browser"></div>
+          <details class="fold"><summary>Hvordan vælger jeg mellem næsten ens koder?</summary>
+            <ul>
+              <li><a href="#kode-401">401</a> beder om gyldig autentifikation. Serveren sender en udfordring i <code>WWW-Authenticate</code>. Ved <a href="#kode-403">403</a> afviser serveren adgangen. At sende samme token igen hjælper normalt ikke.</li>
+              <li><a href="#kode-404">404</a> bruges fx ved ukendt bog. Ved <a href="#kode-405">405</a> kendes målet, men metoden er ikke tilladt. Se <code>Allow</code>. En tom søgning kan være et helt gyldigt <code>200</code> med <code>[]</code>.</li>
+              <li><a href="#kode-400">400</a> kan dække mange inputfejl. I simulatoren giver ugyldig JSON 400, mens syntaktisk korrekt JSON med en tom titel giver <a href="#kode-422">422</a>. Et API kan vælge 400 til begge dele. Læs kontrakten.</li>
+              <li><a href="#kode-303">303</a> leder typisk videre til et GET efter en formular. 307 og 308 bevarer metoden. Klienter kan omskrive POST til GET ved 301 og 302. Tjek altid målet, før følsomme oplysninger sendes videre.</li>
+            </ul>
+          </details>
+        </section>
+        <section id="formater">
+          <h2>Headers og svarformater</h2>
+          <p><code>Content-Type</code> beskriver indholdet i den aktuelle besked. <code>Accept</code> fortæller, hvilke formater klienten gerne vil modtage. Derfor kan et kald sende JSON og bede om XML i samme request.</p>
+          <div class="format-demo">
+            <label for="format">Læs den samme bog som</label>
+            <select id="format">
+              <option value="json">JSON</option><option value="xml">XML</option><option value="html">HTML</option><option value="text">Ren tekst</option><option value="binary">Fil med binære data</option><option value="empty">Tomt svar</option>
+            </select>
+            <pre id="format-data" tabindex="0" aria-label="Eksempel på svarformat"></pre>
+            <p id="format-note" role="status"></p>
+          </div>
+          <p>Prøv <a href="#simulator" data-scenario="406">406 med Accept</a> og <a href="#simulator" data-scenario="415">415 med Content-Type</a>. Det første kald beder om et svar, serveren har valgt ikke at levere. Det andet sender indhold, serveren ikke kan behandle.</p>
+          <dl class="facts">
+            <dt>Accept</dt><dd><code>application/json, text/plain;q=0.5</code> foretrækker JSON. Standardvægten er 1. Vægten 0 betyder uacceptabelt. En server kan også vælge at se bort fra klientens præferencer.</dd>
+            <dt>Content-Encoding</dt><dd>En JSON-fil kan være komprimeret med fx <code>gzip</code> eller <code>br</code>. Typen er stadig JSON. Browseren kan allerede have pakket data ud, når din kode læser dem.</dd>
+            <dt>Content-Length</dt><dd>Angiver normalt størrelsen på beskedens indhold i bytes. Den kan mangle. Ved HEAD kan den vise størrelsen på et tilsvarende GET-svar uden at sende de bytes.</dd>
+            <dt>Authorization</dt><dd>En klient kan sende en Bearer-token over HTTPS. Serveren validerer den og kontrollerer retten til den konkrete ressource. Gem aldrig rigtige tokens i eksempler, URL’er eller logs.</dd>
+            <dt>Location</dt><dd>Kan være relativ. Opløs adressen i forhold til kaldets URI. Ved oprettelse kan klienten hente den nye ressource direkte.</dd>
+          </dl>
+          <details class="fold"><summary>Hvordan håndterer jeg uploads og store filer?</summary>
+            <p>Ved <code>multipart/form-data</code> adskiller en boundary felter og fildele. Lad browseren sætte Content-Type med den rigtige boundary, når du sender <code>FormData</code>. En server bør begrænse størrelse og kontrollere det modtagne indhold.</p>
+            <p>Ved store downloads kan du læse en strøm frem for at hente alt i hukommelsen. <code>Content-Disposition: attachment</code> kan foreslå et filnavn. Brug en sikker lokal sti. Med <code>Range: bytes=0-999</code> kan du bede om de første 1.000 bytes. Kontrollér 206 og Content-Range, da en server også kan returnere hele filen med 200.</p>
+          </details>
+        </section>
+        <section id="cache">
+          <h2>Genbrug data uden at overskrive andre</h2>
+          <p>En ETag er en markør, serveren har valgt til en bestemt repræsentation. Gem den præcist med anførselstegnene. Samme bog kan have forskellige markører for XML og JSON. Klienten behøver ikke at kende systemet bag værdien.</p>
+          <div class="race">
+            <h3>To elever redigerer den samme bog</h3>
+            <p>Alma og Bo har hentet samme version. Vælg om serveren skal tjekke versionen, og lad dem gemme på skift.</p>
+            <label class="inline"><input id="use-match" type="checkbox" checked>Send If-Match ved skrivning</label>
+            <div class="editors">
+              <div><h4>Alma</h4><code id="tag-a"></code><button type="button" class="btn ghost sm" id="save-a">Gem “Hav”</button></div>
+              <div><h4>Bo</h4><code id="tag-b"></code><button type="button" class="btn ghost sm" id="save-b">Gem “Skov”</button></div>
+            </div>
+            <p id="race-result" role="status"></p>
+            <button type="button" class="plain" id="race-again">Nulstil versioner</button>
+          </div>
+          <p><strong>Ved læsning</strong> kan <code>If-None-Match</code> spare overførslen af en uændret body. <a href="#simulator" data-scenario="304">Prøv 304</a>. Gem både indhold og ETag. Et 304-svar uden den tilhørende cachede kopi giver intet at vise.</p>
+          <p><strong>Ved skrivning</strong> kræver <code>If-Match</code> et stærkt match. En svag markør med <code>W/</code> er uegnet her. Ved <a href="#simulator" data-scenario="412">412</a> skal brugeren kunne sammenligne og flette ændringer. Kontrollen skal ske atomisk sammen med opdateringen, fx i et betinget SQL-kald.</p>
+          <details class="fold"><summary>Hvad må en browser eller fælles cache gemme?</summary>
+            <dl class="facts">
+              <dt>max-age=60</dt><dd>Et ellers genbrugeligt svar kan regnes for friskt i op til 60 sekunder fra dets beregnede alder. En modtaget Age kan allerede tælle en del af tiden.</dd>
+              <dt>no-cache</dt><dd>En cache må gemme svaret, men skal validere det med serveren før genbrug.</dd>
+              <dt>no-store</dt><dd>En cache må ikke lagre svaret. Det fjerner ikke nødvendigvis en tidligere gemt kopi.</dd>
+              <dt>private</dt><dd>En privat browsercache kan gemme svaret. Delte caches må ikke gemme det.</dd>
+              <dt>Vary: Accept</dt><dd>Cachede svar skal også matches på Accept, så en klient der beder om XML, ikke får en anden klients JSON-variant.</dd>
+            </dl>
+          </details>
+        </section>
+        <section id="netvaerk">
+          <h2>Hvad tillader browseren?</h2>
+          <p>En origin består af protokol, værtsnavn og port. En anden sti skifter ikke origin. Et andet subdomæne gør. Browseren bruger CORS til at afgøre, om JavaScript må læse et svar fra en anden origin.</p>
+          <div class="cors">
+            <h3>Kommer der et OPTIONS-kald først?</h3>
+            <p>Undersøg et GET- eller POST-kald fra vores undervisningsside. Antag at browseren ikke har gemt en tidligere tilladelse.</p>
+            <label class="inline"><input type="checkbox" id="cross" checked>API på en anden origin</label>
+            <label class="inline"><input type="checkbox" id="post-json">POST med application/json i stedet for GET</label>
+            <label class="inline"><input type="checkbox" id="bearer">Send Authorization</label>
+            <label class="inline"><input type="checkbox" id="permit" checked>Serveren tillader siden, metoden og de valgte headers via CORS</label>
+            <pre id="cors-wire" tabindex="0" aria-label="Kald som browseren sender"></pre>
+            <p role="status" id="cors-result"></p>
+          </div>
+          <p>Nogle kald sendes straks, selvom browseren senere blokerer adgangen til svaret. Ved en afvist preflight bliver hovedkaldet derimod aldrig sendt. Et kald kan derfor virke i en .NET-konsol og fejle fra Blazor WebAssembly. Se både Network og Console.</p>
+          <p>Serveren skal altid kontrollere adgang selv. Ved cookies på tværs af origins kræves bl.a. korrekt credentials-indstilling, eksplicit tilladt origin og <code>Access-Control-Allow-Credentials: true</code>. Browserens cookieregler gælder stadig. Beskyt også ændringer mod CSRF.</p>
+        </section>
+        <section id="drift">
+          <h2>Når kaldet går galt</h2>
+          <p>Forestil dig, at en bruger bestiller en bog. Serveren gemmer ordren, men forbindelsen forsvinder, før kvitteringen kommer frem. Fra klientens side ligner det en timeout. Hvis klienten blindt gentager POST, kan brugeren ende med to ordrer.</p>
+          <h3>Fik du faktisk et HTTP-svar?</h3>
+          <ul>
+            <li><strong>Intet tilgængeligt svar.</strong> Undersøg netværk, DNS, certifikat, CORS og tidsgrænse. En lokal timeout er ikke det samme som et modtaget HTTP 408 eller 504. Afbrydelse af ventetiden beviser ikke, at serveren stoppede.</li>
+            <li><strong>Et svar med fejl.</strong> Læs status, relevante headers og eventuelt fejlindhold. JavaScripts <code>fetch</code> kan fuldføres med en 404. Kontrollér <code>response.ok</code>. I C# kan du afprøve <code>IsSuccessStatusCode</code> før deserialisering.</li>
+            <li><strong>En succes der går galt.</strong> En proxy kan levere en HTML-loginformular med 200, når du venter JSON. Sammenlign slutadresse, Content-Type og struktur. Ved 204 og HEAD skal du springe læsning af body over.</li>
+          </ul>
+          <h3>En fejlkontrakt med Problem Details</h3>
+          <pre tabindex="0" data-code-language="json"><code>{
+  "type": "https://api.example.org/problems/ugyldig-titel",
+  "title": "Ugyldig bogtitel",
+  "status": 422,
+  "detail": "Titlen må ikke være tom.",
+  "instance": "/fejl/7f42",
+  "errors": { "titel": ["Angiv en titel."] }
+}</code></pre>
+          <p>Medietypen er <code>application/problem+json</code>. Brug den faktiske HTTP-status til styring. Feltet <code>status</code> i body er supplerende. <code>type</code> identificerer problemet, mens <code>instance</code> kan pege på denne hændelse. Vis <code>title</code> og en egnet forklaring til brugeren. Her er <code>errors</code> en udvidelse, som API og klient skal være enige om.</p>
+          <details class="fold"><summary>Genforsøg, tidsbudget og dobbeltoprettelser</summary>
+            <p>Beslut hvor længe brugeren samlet må vente. Giv hvert kald en tidsgrænse og respekter afbrydelse. Ved en midlertidig fejl på et læsekald kan et begrænset antal forsøg med stigende pauser og lidt tilfældig variation aflaste tjenesten. Gentag ikke samme ugyldige input.</p>
+            <p>Ved <a href="#simulator" data-scenario="429">429</a> eller <a href="#simulator" data-scenario="503">503</a> kan <code>Retry-After</code> være et antal sekunder eller en HTTP-dato. Hvis ventetiden overstiger tidsbudgettet, giv brugeren besked i stedet for at prøve for tidligt.</p>
+            <p>En ordre-API kan aftale en idempotensnøgle med klienten. Klienten bruger samme nøgle til samme logiske ordre. Serveren knytter den til bruger og indhold, gemmer udfaldet atomisk og afviser uforenelige gentagelser. En header alene forhindrer ingen dubletter.</p>
+          </details>
+          <details class="fold"><summary>Find flaskehalsen uden at logge persondata</summary>
+            <p>Log skabelonen <code>GET /api/boeger/{id}</code>, statuskode, varighed og et sporings-id. Knyt hændelser i API og database sammen med samme spor. Hold nøgler, cookies, tokens, rå søgetermer og personoplysninger ude af loggen.</p>
+            <p>En browser måler netværket med. Et serverlogmål kan kun dække en del af turen. Sammenlign flere målinger. Medianen viser midten, og p95 er grænsen for omtrent de hurtigste 95 procent. Et enkelt langsomt kald kræver sin egen tidslinje.</p>
+            <a href="/demo/logging/">Følg et kald i loggen</a> med Mercantec-login.
+          </details>
+        </section>
+        <section id="rigtige-kald">
+          <h2>Mål et rigtigt API-kald</h2>
+          <p>Åbn udviklerværktøjerne og vælg Network. Send ét læsekald til API-opgaver og find det i listen. Sammenlign fanerne Headers, Response og Timing med det, JavaScript kan læse her.</p>
+          <div class="live">
+            <div class="pair">
+              <label>Offentligt endpoint<select id="real-path">
+                <option value="/api/v1/motorregister/makes?kindId=1&amp;q=volvo&amp;limit=1">Motorregistret, find Volvo</option>
+                <option value="/api/Countries/name/Denmark">Lande, hent Danmark</option>
+                <option value="/go/health">Go, tjek tjenesten</option>
+              </select></label>
+              <button type="button" class="btn primary" id="real-send">Send rigtigt GET</button>
+            </div>
+            <pre id="real-request" tabindex="0"></pre>
+            <p id="real-status" role="status">Kaldet sendes først, når du trykker. Der bruges ingen loginoplysninger.</p>
+            <pre id="real-response" tabindex="0" hidden aria-label="Faktisk svar"></pre>
+            <div class="links"><a id="stats-link" href="/status/">Se testhistorikken</a><a href="/docs/">Læs API-kontrakten</a></div>
+          </div>
+          <p>Her måler vi fra afsendelse, til browseren har læst hele indholdet. Vi viser et udvalg af synlige headers og formaterer JSON til læsning. GitHub Actions måler fra en anden maskine og medtager validering. Sammenlign mønstre over tid frem for to enkelttal.</p>
+        </section>
+        <section id="csharp">
+          <h2>Byg begge sider i C#</h2>
+          <p>Start en lille ASP.NET Core-server på din egen computer, og lad en konsolklient gennemføre seks kald. Følg en oprettelse fra POST til <code>TypedResults.Created</code>, og find det sted, hvor klienten bruger Location.</p>
+          <div class="links"><a class="btn primary" href="./dotnet/BogApi.zip" download>Hent .NET 10-projektet</a><a href="./dotnet/README.txt">Åbn vejledningen</a></div>
+          <p>Pak filen ud. Kør <code>dotnet run</code> i projektmappen. Når serveren lytter på port 5187, kør <code>dotnet run --no-build -- klient</code> i en anden terminal i samme mappe. Brug vejledningen, hvis du vil starte med Docker.</p>
+          <div class="source-view">
+            <div class="pair">
+              <label class="inline">Projektfil<select id="source-name">
+                <option value="Program.cs">Program.cs (server)</option><option value="Klient.cs">Klient.cs (klient)</option>
+                <option value="BogApi.csproj">BogApi.csproj</option><option value="Dockerfile">Dockerfile</option>
+              </select></label>
+              <button class="btn ghost sm" id="copy-source" type="button">Kopiér kode</button>
+            </div>
+            <p id="source-intro"></p>
+            <pre id="excerpt" class="teori-code" tabindex="0" aria-label="Uddrag af kildekode" hidden><code></code></pre>
+            <details id="full-file" class="fold">
+              <summary>Vis hele filen</summary>
+              <pre id="source-text" class="teori-code" tabindex="0" aria-label="Kildekode fra projektet"><code>Henter kildekode …</code></pre>
+            </details>
+          </div>
+          <p>Start med at sætte et breakpoint i POST. Se, hvordan tom titel bliver til 400, mens en gyldig titel giver 201. Det lille projekt gemmer kun data i hukommelsen og har ingen adgangskontrol. Brug det lokalt. Simulatoren viser flere kontraktvalg, bl.a. 422 og roller.</p>
+          <details class="fold"><summary>Hvorfor har klienten en fælles HttpClient?</summary>
+            <p>Hver handler har en pulje af forbindelser. Hvis du opretter og lukker en ny klient med egen handler ved hvert kald, risikerer du unødige håndtryk og mangel på ledige porte. Eksemplet genbruger klienten og begrænser forbindelsernes levetid med <code>PooledConnectionLifetime</code>, så nye DNS-opslag kan ske.</p>
+            <p>I en applikation med dependency injection kan du i stedet bruge <code>IHttpClientFactory</code> til at administrere handlers. Giv <code>CancellationToken</code> videre til kaldet og læsningen. Frigiv svaret med <code>using</code> og giv brugeren forskellige beskeder ved annullering, timeout og HTTP-fejl.</p>
+            <a href="/teori/httpclient-api/#typed-client">Fortsæt med typed clients i Blazor</a>
+          </details>
+        </section>
+        <section id="test">
+          <h2>Hvad gør du som udvikler?</h2>
+          <p>Vælg en handling i hver situation. Du får en forklaring på konsekvensen og kan prøve igen.</p>
+          <div class="challenge">
+            <div class="pair"><span id="quiz-count"></span><span id="quiz-score"></span></div>
+            <h3 id="question" tabindex="-1"></h3>
+            <div id="options"></div>
+            <p role="status" id="reason"></p>
+            <div class="pair"><a href="#metoder" id="quiz-link">Læs om emnet</a><button type="button" class="btn primary sm" id="quiz-next" disabled>Næste situation</button></div>
+          </div>
+          <h3>Din egen fejlsøgning i Network</h3>
+          <p>Vælg et <a href="#rigtige-kald">offentligt endpoint</a>. Forudsig status, type og formen på body. Send kaldet og dokumentér de tre faktiske værdier. Genskab en 404 i simulatoren. Forklar en makker, hvordan de to svar adskiller sig fra en forbindelse, der slet ikke kan oprettes.</p>
+        </section>
+        <section id="kilder">
+          <h2>Læs videre i standarderne</h2>
+          <ul class="sources">
+            <li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">HTTP-semantik, RFC 9110</a> om metoder, headers og statuskoder. Se også <a href="https://www.rfc-editor.org/rfc/rfc5789.html">PATCH</a>.</li>
+            <li><a href="https://www.iana.org/assignments/http-status-codes">IANA’s statuskoderegister</a> med de aktuelle registreringer og deres specifikationer.</li>
+            <li><a href="https://www.rfc-editor.org/rfc/rfc9111.html">HTTP-caching</a> og transportformaterne for <a href="https://www.rfc-editor.org/rfc/rfc9112.html">HTTP/1.1</a>, <a href="https://www.rfc-editor.org/rfc/rfc9113.html">HTTP/2</a> og <a href="https://www.rfc-editor.org/rfc/rfc9114.html">HTTP/3</a>.</li>
+            <li><a href="https://www.rfc-editor.org/rfc/rfc9457.html">Problem Details, RFC 9457</a> om strukturerede fejlsvar.</li>
+            <li>MDN om <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS">CORS</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">Fetch</a> og <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types">medietyper</a>.</li>
+            <li>Microsoft Learn om <a href="https://learn.microsoft.com/en-us/dotnet/fundamentals/networking/http/httpclient-guidelines">HttpClient</a> og <a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/responses?view=aspnetcore-10.0">svar fra Minimal APIs</a>.</li>
+          </ul>
+          <div class="links"><a href="/teori/">Alle lektioner</a><a href="/teori/httpclient-api/" class="btn ghost">Videre til HttpClient</a></div>
+        </section>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

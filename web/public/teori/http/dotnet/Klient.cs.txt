@@ -1,0 +1,105 @@
+using System.Net;
+using System.Text.Json;
+
+public static class Klient
+{
+    // Én klient til hele forløbet. Stop ved en omdirigering, så vi ser svaret.
+    private static readonly HttpClient Http = new(new SocketsHttpHandler
+    {
+        AllowAutoRedirect = false,
+        PooledConnectionLifetime = TimeSpan.FromMinutes(2)
+    })
+    {
+        BaseAddress = new Uri(Environment.GetEnvironmentVariable("BOG_API_URL")
+                              ?? "http://127.0.0.1:5187/"),
+        Timeout = TimeSpan.FromSeconds(5)
+    };
+
+    public static async Task<int> KoerAsync()
+    {
+        using var stop = new CancellationTokenSource();
+        Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
+        var ct = stop.Token;
+
+        try
+        {
+            await KaldAsync(HttpMethod.Get, "/api/boeger/1", ct);
+            await KaldAsync(HttpMethod.Get, "/api/boeger/0", ct);
+            await KaldAsync(HttpMethod.Post, "/api/boeger", ct, new NyBog("  "));
+
+            var sti = await KaldAsync(HttpMethod.Post, "/api/boeger", ct, new NyBog("Hobbitten"));
+            if (sti is null) return 1;
+
+            await KaldAsync(HttpMethod.Get, sti, ct);
+            await KaldAsync(HttpMethod.Delete, sti, ct);
+            return 0;
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested)
+        {
+            Console.Error.WriteLine("Du afbrød kaldet.");
+        }
+        catch (OperationCanceledException)
+        {
+            Console.Error.WriteLine("Tidsgrænsen er nået. Et POST kan allerede være udført.");
+        }
+        catch (HttpRequestException ex)
+        {
+            Console.Error.WriteLine($"Forbindelsen fejlede. Kører serveren? {ex.Message}");
+        }
+        catch (JsonException)
+        {
+            Console.Error.WriteLine("Svaret kunne ikke læses som den forventede JSON.");
+        }
+        return 1;
+    }
+
+    private static async Task<string?> KaldAsync(
+        HttpMethod metode, string sti, CancellationToken ct, NyBog? input = null)
+    {
+        using var request = new HttpRequestMessage(metode, sti);
+        if (input is not null) request.Content = JsonContent.Create(input);
+        request.Headers.Accept.ParseAdd("application/json, application/problem+json");
+
+        // SendAsync læser her hele det lille svar inden timeout.
+        using var svar = await Http.SendAsync(request, ct);
+        var type = svar.Content.Headers.ContentType?.MediaType?.ToLowerInvariant();
+        Console.WriteLine($"{metode} {sti} → {(int)svar.StatusCode} {type}");
+
+        // En 204 har ingen krop. Forsøger vi at læse JSON, får vi en fejl.
+        if (svar.StatusCode == HttpStatusCode.NoContent) return null;
+
+        if (!svar.IsSuccessStatusCode)
+        {
+            if (type == "application/problem+json")
+            {
+                var problem = await svar.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(ct);
+                Console.WriteLine(problem?.Title);
+                if (problem?.Errors.TryGetValue("titel", out var fejl) == true)
+                    Console.WriteLine(string.Join(" ", fejl));
+            }
+            return null;
+        }
+
+        if (type != "application/json" || svar.Content.Headers.ContentLength == 0)
+        {
+            Console.Error.WriteLine("Forventede en bog som JSON.");
+            return null;
+        }
+
+        var bog = await svar.Content.ReadFromJsonAsync<Bog>(ct)
+                  ?? throw new JsonException();
+        Console.WriteLine($"{bog.Id}. {bog.Titel}");
+
+        if (svar.StatusCode != HttpStatusCode.Created) return null;
+
+        // Følg kun en sti til den nye bog på den aftalte server.
+        var location = svar.Headers.Location?.OriginalString;
+        if (location != $"/api/boeger/{bog.Id}")
+        {
+            Console.Error.WriteLine("Location mangler eller matcher ikke bogens id.");
+            return null;
+        }
+        Console.WriteLine($"Location: {location}");
+        return location;
+    }
+}

@@ -6,6 +6,12 @@ API’er med data til elevopgaver på tværs af hovedforløb.
 
 Den danske [API-reference](https://api-opgaver.mercantec.tech/docs/) samler vejledninger, parametre og kodeeksempler for begge backends. .NET-ruterne læses fra Swagger ved sidevisning. Ved ændringer i Go-ruterne opdateres deres [OpenAPI-fil](web/public/docs/go-openapi.json).
 
+## HTTP i undervisningen
+
+[HTTP fra kald til svar](https://api-opgaver.mercantec.tech/teori/http/) kan bruges uafhængigt af Blazor-forløbet. Bogsimulatoren gemmer ændringer i fanens hukommelse. Kun afsnittet om rigtige API-kald sender de valgte GET-opslag til platformen. Statuskodeopslaget bruger et lokalt udtræk af IANA-registret med referencer til standarderne.
+
+Kilderne til elevprojektet ligger som tekst i [dotnet](web/public/teori/http/dotnet). Efter en ændring gendanner `python ops/http-lesson/dotnet.py --pack` downloadfilen og tester den. Workflowet HTTP-lektion sammenligner kilder og ZIP, bygger med .NET 10 og kører klienten mod et midlertidigt API på loopback. Kør simulatorens test med `node --test ops/http-lesson/*.test.mjs`.
+
 ## Løbende endpoint-tests
 
 [Endpoint-tests i GitHub Actions](https://github.com/Mercantech/APIer/actions/workflows/endpoint-tests.yml) har to kørsler.

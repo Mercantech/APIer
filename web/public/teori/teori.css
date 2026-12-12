@@ -127,6 +127,25 @@
   text-underline-offset: .22em;
 }
 .teori-progress .course-start:hover { color: var(--text); }
+.http-course {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 1.8rem;
+  padding: 1.25rem clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--theory-control-line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.http-course h2 { margin: 0; font-size: 1.45rem; letter-spacing: -.025em; }
+.http-course p { margin: .4rem 0 0; max-width: 62ch; color: var(--muted); }
+.http-course code { color: var(--text); font-size: .92em; white-space: nowrap; }
+.http-course-links { display: flex; flex: none; flex-direction: column; align-items: center; gap: .6rem; font-weight: 650; }
+@media (max-width: 760px) {
+  .http-course { flex-direction: column; align-items: start; gap: 1rem; }
+  .http-course-links { flex-direction: row; flex-wrap: wrap; gap: .6rem 1.2rem; }
+}
 .course-layout { padding: 2rem 0; }
 .course-layout h2 {
   margin: 0 0 .35rem;
