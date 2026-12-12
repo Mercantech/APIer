@@ -136,7 +136,12 @@ function renderChart() {
     const rect = slider.getBoundingClientRect();
     show(Math.min(data.length - 1, Math.max(0, Math.floor((event.clientX - rect.left) / rect.width * data.length))));
   };
-  slider.onkeydown = event => { if (event.key === 'Enter') showRoute(data[current][0]); };
+  slider.onkeydown = event => {
+    if (event.key !== 'Enter') return;
+    // The browser would otherwise activate the newly focused row and close it again.
+    event.preventDefault();
+    showRoute(data[current][0]);
+  };
   show(times.indexOf(max));
 }
 
