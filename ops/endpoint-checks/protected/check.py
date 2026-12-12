@@ -60,24 +60,32 @@ def run(base_url, token_file, results):
         message = urllib.request.Request(base_url.rstrip("/") + path + suffix, method=method, headers=headers,
                                          data=None if data is None else json.dumps(data).encode())
         result["error"] = "Could not reach the isolated endpoint"
+        # For ingestion retries, keep the last HTTP attempt only, excluding the wait between attempts.
+        status_key = "status" if authenticated else "anonymousStatus"
+        time_key = "durationMs" if authenticated else "anonymousDurationMs"
+        result[status_key] = None
+        started = time.perf_counter_ns()
         try:
-            response = client.open(message, timeout=35)
-        except urllib.error.HTTPError as error:
-            response = error
-        with response:
-            if not authenticated:
-                result["anonymousStatus"] = response.status
-                result["error"] = f"Access check expected 401, received {response.status}"
-                require(response.status == 401, f"{method} {route}: expected 401, received {response.status}")
-                result["error"] = "Authenticated check did not run"
-                return
-            result["status"] = response.status
-            result["error"] = "Unexpected HTTP status" if response.status != 200 else "Response contract did not pass"
-            if ingest and response.status == 503:
-                raise IngestPending(f"{method} {route}: store is not ready (503)")
-            require(response.status == 200, f"{method} {route}: expected 200, received {response.status}")
-            require(response.headers.get_content_type() == "application/json", f"{route}: expected JSON")
-            return json.load(response)
+            try:
+                response = client.open(message, timeout=35)
+            except urllib.error.HTTPError as error:
+                response = error
+            with response:
+                result[status_key] = response.status
+                raw = response.read()
+        finally:
+            result[time_key] = (time.perf_counter_ns() - started) // 1_000_000
+        if not authenticated:
+            result["error"] = f"Access check expected 401, received {response.status}"
+            require(response.status == 401, f"{method} {route}: expected 401, received {response.status}")
+            result["error"] = "Authenticated check did not run"
+            return
+        result["error"] = "Unexpected HTTP status" if response.status != 200 else "Response contract did not pass"
+        if ingest and response.status == 503:
+            raise IngestPending(f"{method} {route}: store is not ready (503)")
+        require(response.status == 200, f"{method} {route}: expected 200, received {response.status}")
+        require(response.headers.get_content_type() == "application/json", f"{route}: expected JSON")
+        return json.loads(raw)
 
     lookup = "/api/v1/motorregister/lookup"
     recent = "/api/v1/motorregister/recent"
@@ -151,7 +159,7 @@ if __name__ == "__main__":
     parser.add_argument("--report", type=Path, help="Write one JSON result per protected operation")
     arguments = parser.parse_args()
     operations = json.loads(Path(__file__).with_name("operations.json").read_text(encoding="utf-8"))
-    results = {op["route"]: {**op, "expected": 200, "status": None, "anonymousStatus": None,
+    results = {op["route"]: {**op, "expected": 200, "status": None, "anonymousExpected": 401, "anonymousStatus": None,
                              "ok": False, "error": "Check did not run"}
                for op in operations}
     try:

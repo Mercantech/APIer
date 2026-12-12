@@ -61,3 +61,45 @@ jobs:
           path: artifacts/endpoint-checks/*.json
           if-no-files-found: error
           retention-days: 14
+
+  status:
+    name: Offentlig testhistorik
+    needs: [live, integration]
+    if: >-
+      ${{ !cancelled() && github.repository == 'Mercantech/APIer' &&
+          github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: endpoint-status-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: https://api-opgaver.mercantec.tech/status/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: artifacts/status/history.json
+          key: endpoint-history-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: endpoint-history-v1-
+      - name: Kontrollér og saml resultater fra main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m unittest discover -s ops/endpoint-checks/history
+          python3 ops/endpoint-checks/history/build.py
+          mkdir -p "$RUNNER_TEMP/public"
+          cp artifacts/status/history.json "$RUNNER_TEMP/public/"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/public
+      - name: Udgiv kun den filtrerede JSON-rapport
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

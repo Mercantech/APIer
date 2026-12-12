@@ -1,6 +1,7 @@
 """Exercise real API contracts against the disposable loopback test stack."""
 import http.client
 import json
+import time
 from urllib.parse import urlsplit
 
 
@@ -23,14 +24,18 @@ class Checks:
         if body is not None:
             headers.setdefault("Content-Type", "application/json")
             payload = json.dumps(body).encode()
-        record = {"method": method, "route": route, "expected": expected, "ok": False}
+        record = {"method": method, "route": route, "expected": expected, "status": None, "ok": False}
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
         value = None
         try:
-            connection.request(method, path, body=payload, headers=headers)
-            response = connection.getresponse()
-            record["status"] = response.status
-            raw = response.read()
+            started = time.perf_counter_ns()
+            try:
+                connection.request(method, path, body=payload, headers=headers)
+                response = connection.getresponse()
+                record["status"] = response.status
+                raw = response.read()
+            finally:
+                record["durationMs"] = (time.perf_counter_ns() - started) // 1_000_000
             if response.status != expected:
                 record["error"] = "Uventet HTTP-status"
             elif location and response.getheader("Location") != location:
@@ -47,7 +52,8 @@ class Checks:
         finally:
             connection.close()
         self.results.append(record)
-        print(f"{'PASS' if record['ok'] else 'FAIL'} {operation}: {record.get('status', 'connection failed')}", flush=True)
+        print(f"{'PASS' if record['ok'] else 'FAIL'} {operation}: {record['status'] or 'connection failed'} "
+              f"({record['durationMs']} ms)", flush=True)
         return value
 
 
