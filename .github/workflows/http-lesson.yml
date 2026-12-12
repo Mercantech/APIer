@@ -3,9 +3,9 @@ name: HTTP-lektion
 on:
   push:
     branches: [main]
-    paths: ['web/public/teori/http/**', 'ops/http-lesson/**', '.github/workflows/http-lesson.yml']
+    paths: ['web/public/teori/http/**', 'web/nginx.conf', 'web/Dockerfile', 'ops/http-lesson/**', '.github/workflows/http-lesson.yml']
   pull_request:
-    paths: ['web/public/teori/http/**', 'ops/http-lesson/**', '.github/workflows/http-lesson.yml']
+    paths: ['web/public/teori/http/**', 'web/nginx.conf', 'web/Dockerfile', 'ops/http-lesson/**', '.github/workflows/http-lesson.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,7 +24,10 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Kontrollér statuskoder og alle HTTP-scenarier
         run: |
-          for file in web/public/teori/http/*.js; do node --check "$file"; done
+          shopt -s globstar
+          for file in web/public/teori/http/**/*.js; do node --check "$file"; done
           node --test ops/http-lesson/*.test.mjs
       - name: Pak elevprojektet ud, byg det, og kør klient og API
         run: python3 ops/http-lesson/dotnet.py
+      - name: Kontrollér tekandens HTTP-svar i webcontaineren
+        run: bash ops/http-lesson/teapot.sh

@@ -64,6 +64,11 @@ function showDetail(item) {
     element('h4', 'Det kan du gøre'), description(action));
 
   const links = element('div', '', 'cb-links');
+  if (code === 418) {
+    const teapot = link('Besøg tekanden', './teapot/');
+    teapot.className = 'cb-teapot';
+    links.append(teapot);
+  }
   if (simulator.has(code)) {
     const simulate = link('Prøv ' + code + ' i simulatoren', '#simulator');
     simulate.dataset.scenario = code;

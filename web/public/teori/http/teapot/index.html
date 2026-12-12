@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061c30">
+  <meta name="description" content="Bestil kaffe eller te hos en animeret tekande, se det rigtige HTTP-svar, og opdag historien bag 418 I’m a teapot.">
+  <title>418 I’m a teapot | HTTP | API-opgaver</title>
+  <link rel="icon" href="/favicon.ico?v=1">
+  <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=20261212status">
+  <link rel="stylesheet" href="/ui/code-format.css">
+  <link rel="stylesheet" href="./tea.css">
+  <script defer src="/ui/code-format.js"></script>
+  <script type="module" src="./tea.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#bestil">Gå til tekanden</a>
+  <header class="site-masthead">
+    <div class="site-masthead-inner">
+      <a class="site-wordmark" href="/">API-opgaver</a>
+      <nav class="site-nav" aria-label="Hovednavigation">
+        <a href="/#katalog">Katalog</a><a href="/demo/">Demoer</a><a href="/teori/" aria-current="location">Teori</a>
+        <a href="/docs/">API-docs</a><a href="/stats/">Statistik</a><a href="/status/">Status</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="intro-band">
+      <div class="page-width counter">
+        <div class="title">
+          <nav aria-label="Brødkrummesti"><a href="/teori/">Teori</a> / <a href="/teori/http/">HTTP</a> / 418</nav>
+          <h1><span>418</span> <span lang="en">I’m a teapot</span></h1>
+          <p>Hvad sker der, hvis du beder en tekande om kaffe?</p>
+        </div>
+        <div class="scene">
+          <svg class="picture" viewBox="0 0 700 510" role="img" aria-labelledby="picture-title picture-desc" xmlns="http://www.w3.org/2000/svg">
+            <title id="picture-title">Tekanden og den lille blå kop</title>
+            <desc id="picture-desc">En rund, cremefarvet tekande med blomster og røde kinder står ved en kop og to småkager. Sneen daler i måneskinnet bag dem.</desc>
+            <defs>
+              <linearGradient id="sky" x2="0" y2="1">
+                <stop stop-color="#081d43"/><stop offset=".64" stop-color="#195d84"/><stop offset="1" stop-color="#559aab"/>
+              </linearGradient>
+              <radialGradient id="light"><stop stop-color="#f9ca71" stop-opacity=".38"/><stop offset="1" stop-color="#fbd496" stop-opacity="0"/></radialGradient>
+              <radialGradient id="glaze" cx=".35" cy=".24" r=".77">
+                <stop stop-color="#fffcef"/><stop offset=".62" stop-color="#ffebbc"/><stop offset=".89" stop-color="#efbd86"/><stop offset="1" stop-color="#cc7c55"/>
+              </radialGradient>
+              <linearGradient id="ivory" x1=".2" y1="0" x2=".8" y2="1">
+                <stop stop-color="#fffceb"/><stop offset=".48" stop-color="#f8d59e"/><stop offset="1" stop-color="#bc6f4a"/>
+              </linearGradient>
+              <linearGradient id="rim" x2=".9" y2=".3">
+                <stop stop-color="#b65832"/><stop offset=".26" stop-color="#ffd38d"/><stop offset=".5" stop-color="#fda44f"/><stop offset=".82" stop-color="#c85830"/><stop offset="1" stop-color="#a1402c"/>
+              </linearGradient>
+              <linearGradient id="cup" x2=".95" y2=".26">
+                <stop stop-color="#225373"/><stop offset=".35" stop-color="#3e9ab0"/><stop offset=".75" stop-color="#286d8f"/><stop offset="1" stop-color="#153d60"/>
+              </linearGradient>
+              <linearGradient id="table" x2=".15" y2="1">
+                <stop stop-color="#b95e3c"/><stop offset=".46" stop-color="#e59459"/><stop offset="1" stop-color="#f5bb78"/>
+              </linearGradient>
+              <clipPath id="window"><path d="M92 402V269a257 241 0 0 1 514 0v133Z"/></clipPath>
+              <clipPath id="inside"><ellipse cx="517" cy="344" rx="66" ry="12"/></clipPath>
+              <path id="flake" d="M0-8Q.8-.8 6 0 .8.8 0 8-.8.8-6 0-.8-.8 0-8Z" fill="#ffdfa1"/>
+              <g id="tree">
+                <path d="M0 0-25 46l10-4-20 34 15-6-24 34h88L20 70l15 6-20-34 10 4Z" fill="#0b3854"/>
+                <path d="M0 0-22 41l20-15 13 7 11 8ZM-12 44l-20 27 26-14 20 8 15 4-9-15-20-6Z" fill="#a2d0db"/>
+              </g>
+              <g id="sprig" fill="#24637a">
+                <path d="M-34 2Q-13 12 0 0T34-2" stroke="#24637a" stroke-width="2.2" fill="none"/>
+                <path d="M-22 6q-8-3-7-13 10 1 12 13M-10 5q-5 7-14 6 3-6 14-6M13-5q3-10 15-10-3 10-15 10M23-4q6 0 10 8-11 0-10-8"/>
+                <g fill="#e07644">
+                  <ellipse rx="3.5" ry="6.5" cy="-6"/><ellipse rx="3.5" ry="6.5" cy="6"/>
+                  <ellipse rx="6.5" ry="3.5" cx="-6"/><ellipse rx="6.5" ry="3.5" cx="6"/>
+                </g>
+                <circle r="3.5" fill="#ffcb6e"/>
+              </g>
+              <g id="biscuit">
+                <ellipse cy="4" rx="35" ry="15" fill="#9c4931"/>
+                <ellipse rx="35" ry="14" fill="#d87937" stroke="#9c4931" stroke-width="2"/>
+                <ellipse cy="-3" rx="34" ry="13" fill="#ffc971"/>
+                <path d="M-28-3Q-7-18 25-8" stroke="#ffe0a6" stroke-width="3" fill="none"/>
+                <path d="M-19-4l4 2m12-8 4 2m18 2-4 3M5 2l4 1m-20-1 2 2" stroke="#995033" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <g id="wisps" fill="none" stroke="#fdedd9" stroke-linecap="round">
+                <path class="curl one" d="M-19 0c-14-18 16-22 4-41-6-9-3-16 0-21" stroke-width="5"/>
+                <path class="curl two" d="M0-4c16-16-15-20 1-41 14-18-5-21-2-36" stroke-width="6"/>
+                <path class="curl three" d="M20 0c14-13-8-17 1-31q10-14 2-24" stroke-width="4"/>
+              </g>
+              <pattern id="flakes" width="157" height="105" patternUnits="userSpaceOnUse" fill="#d2ecee">
+                <circle cx="7" cy="27" r="2"/><circle cx="56" cy="89" r="2.7"/><circle cx="118" cy="72" r="1.7"/>
+                <circle cx="122" cy="16" r="2.6"/><circle cx="34" cy="61" r="1.4"/><circle cx="93" cy="35" r="1.3"/>
+              </pattern>
+            </defs>
+
+            <path d="M79 403V269a270 254 0 0 1 540 0v134" fill="none" stroke="#83cce6" stroke-dasharray="3 7" opacity=".58"/>
+            <path d="M92 402V269a257 241 0 0 1 514 0v133" fill="url(#sky)" stroke="#5b97b9" stroke-width="3"/>
+            <g clip-path="url(#window)">
+              <circle cx="481" cy="133" r="98" fill="url(#light)"/>
+              <path d="M489 93a39 39 0 1 0 31 56 34 34 0 0 1-31-56" fill="#ffe5a7"/>
+              <g opacity=".95">
+                <use href="#flake" x="202" y="126"/><use href="#flake" x="270" y="70"/><use href="#flake" x="405" y="112"/>
+                <use href="#flake" x="554" y="206"/><use href="#flake" x="145" y="183"/><use href="#flake" x="387" y="180"/>
+              </g>
+              <path d="M45 313Q201 146 358 258Q410 220 466 226Q555 203 631 145V410H45" fill="#296488"/>
+              <path d="M45 279Q184 209 327 307Q411 248 640 211V431H58" fill="#73a7bf"/>
+              <use href="#tree" transform="translate(104 166) scale(1.32)"/>
+              <use href="#tree" transform="translate(158 209) scale(.92)"/>
+              <use href="#tree" transform="translate(544 197) scale(.95)"/>
+              <use href="#tree" transform="translate(595 152) scale(1.5)"/>
+              <g transform="translate(463 242)">
+                <path d="M-8 30V0L29-26 65 0v43Z" fill="#203d53"/>
+                <path d="M53-15v-16h10v28" fill="#203d53"/>
+                <path d="M-15 3L29-33 72 3" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#d4e4e6" stroke-width="10"/>
+                <path d="M5 5h14v18H5zm30 0h14v19H35z" fill="#ffcf73"/>
+                <path d="M12 5v18M42 5v18M4 13h46" stroke="#3b4959" stroke-width="2"/>
+                <circle cx="26" cy="14" r="49" fill="url(#light)"/>
+              </g>
+              <path d="M39 312Q192 252 369 283T645 273V411H39" fill="#afced7"/>
+              <path d="M21 348Q145 276 332 321T667 280V418H39" fill="#52869f"/>
+              <use href="#tree" transform="translate(616 215) scale(1.4)"/>
+              <g class="snow"><path d="M70-80h580v510H70z" fill="url(#flakes)" opacity=".8"/></g>
+            </g>
+
+            <ellipse cx="347" cy="451" rx="306" ry="36" fill="#04192c" opacity=".45"/>
+            <path d="M24 409a325 70 0 1 0 650 0v-9H24Z" fill="#803f35" stroke="#152d41" stroke-width="4"/>
+            <ellipse cx="349" cy="400" rx="325" ry="70" fill="url(#table)" stroke="#ffc37c" stroke-width="3"/>
+            <g stroke="#c66b43" stroke-width="2" fill="none" stroke-linecap="round" opacity=".72">
+              <path d="M53 388Q100 379 182 381m-118 42q69 9 166 4m34 25q117 6 202-2m108-65q41-3 70 5M72 399q28 4 60 3m362 47 28-4"/>
+            </g>
+            <ellipse id="pot-shadow" cx="253" cy="400" rx="136" ry="16" fill="#78382f" opacity=".58"/>
+            <ellipse cx="522" cy="420" rx="115" ry="16" fill="#78382f" opacity=".55"/>
+            <g transform="translate(366 437)">
+              <ellipse rx="63" ry="12" fill="#9d4a2e" opacity=".67"/>
+              <use href="#biscuit" transform="translate(19 -7) rotate(-8)"/>
+              <use href="#biscuit" transform="translate(-19 -15) rotate(9)"/>
+              <path d="M-63-4l7 3m66 13 6 1m13-3h4m-87-21h2" stroke="#b65c2c" stroke-width="4" stroke-linecap="round"/>
+            </g>
+            <g id="pot">
+              <g class="ceramic">
+                <path d="M183 226C142 184 56 194 59 272c3 58 47 91 142 86" fill="none" stroke="#432e35" stroke-width="36"/>
+                <path d="M183 226C142 184 56 194 59 272c3 58 47 91 142 86" fill="none" stroke="url(#rim)" stroke-width="29"/>
+                <path d="M157 202C108 182 54 215 54 262" fill="none" stroke="#ffd091" stroke-width="5" stroke-linecap="round"/>
+                <path d="M324 278Q387 290 396 216Q407 207 428 233C394 266 429 324 333 356Z" fill="url(#ivory)" stroke="#4c3236" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M385 275Q397 259 400 235" fill="none" stroke="#fff4d2" stroke-width="7" stroke-linecap="round"/>
+                <ellipse cx="412" cy="224" rx="22" ry="7.5" transform="rotate(32 412 224)" fill="#643737" stroke="#fcba6d" stroke-width="5"/>
+                <path d="M174 368q1 23 14 29 62 12 129 0 11-2 15-31" fill="url(#rim)" stroke="#442f36" stroke-width="4"/>
+                <path d="M181 203Q124 242 125 306C126 371 174 391 250 391S378 363 378 295Q378 242 322 203Z" fill="url(#glaze)" stroke="#4c3236" stroke-width="4"/>
+                <path d="M177 226Q149 248 145 280" stroke="#fffdf0" opacity=".8" fill="none" stroke-width="11" stroke-linecap="round"/>
+                <path d="M171 214Q244 241 333 215" fill="none" stroke="#b86944" stroke-width="5" opacity=".43"/>
+                <path d="M152 351Q249 391 354 349" fill="none" stroke="#bd573a" stroke-width="5" stroke-linecap="round"/>
+                <path d="M164 362Q250 394 342 362" fill="none" stroke="#ef9b57" stroke-width="3" stroke-linecap="round"/>
+                <g transform="translate(252 347)"><use href="#sprig"/><use href="#sprig" transform="translate(-65 -7) rotate(13) scale(.8)"/><use href="#sprig" transform="translate(66 -7) rotate(-13) scale(.8)"/></g>
+              </g>
+
+              <g id="face">
+                <g id="cheeks" fill="#ec805e" opacity=".56">
+                  <ellipse cx="194" cy="305" rx="17" ry="9"/><ellipse cx="330" cy="302" rx="17" ry="9"/>
+                </g>
+                <g fill="#fff3cd">
+                  <circle cx="188" cy="303" r="2"/><circle cx="196" cy="305" r="2"/><circle cx="327" cy="303" r="2"/><circle cx="333" cy="300" r="2"/>
+                </g>
+                <g id="eyes" fill="#392934">
+                  <g id="gaze">
+                    <ellipse cx="212" cy="282" rx="10" ry="14"/><ellipse cx="309" cy="282" rx="10" ry="14"/>
+                    <g fill="#fff9dc"><circle cx="215" cy="276" r="3.5"/><circle cx="312" cy="276" r="3.5"/></g>
+                  </g>
+                </g>
+                <g fill="none" stroke="#5b3330" stroke-linecap="round">
+                  <path id="brows" d="M199 255q9-7 19-4m84 0q11-5 18 2" stroke-width="4"/>
+                  <path id="smile" d="M248 298q12 18 26 0" stroke-width="5"/>
+                  <path id="frown" d="M250 308q10-10 22-1" stroke-width="5" opacity="0"/>
+                  <path id="happy" d="M200 285q11-16 23 0m74 0q12-16 24 0" stroke-width="5" opacity="0"/>
+                </g>
+                <ellipse id="oh" cx="261" cy="301" rx="8" ry="10" fill="#692e31" opacity="0"/>
+              </g>
+
+              <g id="lid" stroke-linejoin="round">
+                <path d="M177 201Q190 153 252 153T325 201Z" fill="url(#glaze)" stroke="#513239" stroke-width="4"/>
+                <path d="M202 177Q229 157 270 164" fill="none" stroke="#fffae5" stroke-linecap="round" stroke-width="6"/>
+                <path d="M172 196Q245 211 328 195C343 193 348 208 333 212Q251 230 171 211C157 209 158 194 172 196Z" fill="url(#rim)" stroke="#5e3834" stroke-width="3.5"/>
+                <path d="M200 198Q251 204 306 198" fill="none" stroke="#1b6178" stroke-width="5"/>
+                <path d="M232 158l-3-15h45l-4 15q-16 6-38 0" fill="#94442e"/>
+                <ellipse cx="251" cy="139" rx="27" ry="16" stroke="#462f36" stroke-width="4" fill="url(#rim)"/>
+                <path d="M235 134q7-6 16-5" fill="none" stroke="#ffe0a2" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <g id="spout-steam" transform="translate(415 207) rotate(11) scale(.75)">
+                <use href="#wisps"/>
+              </g>
+              <g id="surprise" opacity="0" stroke="#ffe28d" stroke-width="7" stroke-linecap="round">
+                <path d="M311 105l14-30m3 43 27-19m-14 40 30-4"/>
+              </g>
+            </g>
+
+            <g stroke="#192e44" stroke-width="3">
+              <path d="M419 406a99 19 0 1 0 198 0" fill="url(#cup)"/>
+              <ellipse cx="518" cy="407" rx="99" ry="15" fill="#e2ece4" stroke="#246685"/>
+              <ellipse cx="518" cy="407" rx="83" ry="10.5" fill="#87b5bf" stroke="#4f90a4" stroke-width="2"/>
+              <path d="M576 354C632 317 638 399 567 390" stroke="#192e44" stroke-width="20" fill="none"/>
+              <path d="M576 354C632 317 638 399 567 390" stroke="#3989a5" stroke-width="13" fill="none"/>
+              <path d="M449 344Q450 391 483 406Q516 414 552 406Q583 392 585 344Z" fill="url(#cup)"/>
+              <path d="M456 361Q519 384 579 360" stroke="#a2e3e3" stroke-width="2" fill="none"/>
+              <ellipse cx="517" cy="344" rx="68" ry="14" fill="#f3cf96" stroke="#fff1cd" stroke-width="4"/>
+            </g>
+            <g clip-path="url(#inside)">
+              <ellipse cx="517" cy="351" rx="64" ry="15" fill="#fff3d4"/>
+              <g id="drink" opacity="0">
+                <ellipse cx="517" cy="348" rx="65" ry="14" fill="#8f411a"/>
+                <ellipse cx="517" cy="349" rx="60" ry="10" fill="#c86724"/>
+                <path d="M546 344q18 1 22 5" stroke="#ffc359" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <ellipse id="ripple" cx="517" cy="346" rx="18" ry="5" fill="none" stroke="#ffe093" stroke-width="2" opacity="0"/>
+            </g>
+            <path d="M504 383c0-9 10-10 13-3 5-7 14-6 14 3 0 6-14 13-14 13s-13-7-13-13Z" fill="#fff1d2"/>
+            <path d="M463 360q2 11 8 18" fill="none" stroke-linecap="round" stroke-width="5" stroke="#aed5d3" opacity=".72"/>
+            <g id="cup-steam" opacity="0">
+              <use href="#wisps" transform="translate(520 327) scale(.88)"/>
+            </g>
+            <g id="pour" opacity="0" fill="none" stroke-linecap="round">
+              <path stroke="#b96025" stroke-width="10"/><path stroke="#ffb63f" stroke-width="6"/><path stroke="#ffe497" stroke-width="2"/>
+            </g>
+            <g fill="#ffe698">
+              <use href="#flake" transform="translate(60 167) scale(1.3)"/>
+              <use href="#flake" transform="translate(637 300) scale(1.5)"/>
+              <use href="#flake" transform="translate(656 277) scale(.75)"/>
+            </g>
+          </svg>
+          <button type="button" class="motion" id="motion" hidden>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path class="pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="play" d="M4 2l10 6-10 6z"/>
+            </svg><span>Pause</span>
+          </button>
+        </div>
+        <div id="bestil">
+          <div class="actions">
+            <button type="button" class="btn primary" data-drink="kaffe">
+              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a3 3 0 0 1 0 6h-2M6 3v2m4-3v3m4-2v2"/>
+              </svg>Bed om kaffe
+            </button>
+            <button type="button" class="btn ghost" data-drink="te">
+              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 18C-2 4 16 7 20 3c1 6 2 20-14 15zM3 22 15 11"/>
+              </svg>Hæld te op
+            </button>
+          </div>
+          <noscript><a href="./kaffe">Hent kaffesvaret</a> eller <a href="./te">hent tesvaret</a>. Slå JavaScript til for at animere tekanden.</noscript>
+          <div class="transcript">
+            <p id="reply" role="status" aria-atomic="true">Vælg en drik, og se serverens svar her.</p>
+            <details id="exchange" hidden>
+              <summary>Se HTTP-kaldet</summary>
+              <pre id="wire" tabindex="0" aria-label="Kald og svar"></pre>
+              <p>Find kaldet under Network i udviklerværktøjerne. Se statuskoden under Headers og JSON under Response.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section class="page-width story" aria-labelledby="story-title">
+      <h2 id="story-title">Aprilsnaren, der blev hængende</h2>
+      <ol>
+        <li>
+          <time datetime="1998-04-01">1. april 1998</time>
+          <h3>Kaffe over nettet</h3>
+          <p>Larry Masinter skrev en protokol til at styre kaffekander over nettet. Metoden hed <code>BREW</code>. Bad man en tekande brygge kaffe, var svaret <span lang="en">“418 I’m a teapot”</span>.</p>
+          <a href="https://www.rfc-editor.org/rfc/rfc2324.html#section-2.3.2">Læs aprilsnaren i RFC 2324</a>
+        </li>
+        <li>
+          <time datetime="2014-04-01">1. april 2014</time>
+          <h3>Teen får sin egen protokol</h3>
+          <p>Seksten år senere fik teen sin tur. I efterfølgeren HTCPCP-TEA kunne kanden endda svare med <a href="../#kode-300">300 Multiple Choices</a>, hvis der var flere tesorter at vælge imellem.</p>
+          <a href="https://www.rfc-editor.org/rfc/rfc7168.html#section-2.3.1">Se temenuen i RFC 7168</a>
+        </li>
+        <li>
+          <time datetime="2022-06">Juni 2022</time>
+          <h3>En plads til tekanden</h3>
+          <p>Så mange havde taget joken til sig, at HTTP-standarden reserverede 418. I <a href="https://www.iana.org/assignments/http-status-codes">IANA-registret</a> står den som <span lang="en">“Unused”</span>. Gem den til tepausen, og vælg en defineret statuskode i dit eget API.</p>
+          <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.19">Læs begrundelsen i RFC 9110</a>
+        </li>
+      </ol>
+      <div class="return">
+        <a href="../#kode-418">Tilbage til statuskoderne</a>
+        <a href="../#simulator">Prøv HTTP-simulatoren</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

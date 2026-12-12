@@ -193,7 +193,7 @@ export const codes = [
     'Nummeret er reserveret. Tilnavnet “I’m a teapot” stammer fra en aprilsnar om kaffekander i RFC 2324.',
     'En undervisningsserver kan vise en tekande ved 418. HTTP angiver ingen særlig fejlhåndtering for dette svar.',
     'Vælg en defineret kode i et rigtigt API. Brug eksempelvis 422 til en forståelig forespørgsel, hvis indhold bryder en forretningsregel.',
-    'Reserveret.', "I'm a teapot tepotte"),
+    'Reserveret.', "I'm a teapot tepotte tekande te kaffe"),
   entry(421, 'Misdirected Request', http('5.20'),
     'Anmodningen nåede en server eller forbindelse, der ikke kan håndtere den ønskede kombination af protokol og værtsnavn.',
     'En klient genbruger en HTTP/2-forbindelse til et andet værtsnavn, som serveren ikke betjener på forbindelsen.',
