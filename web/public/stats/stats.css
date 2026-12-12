@@ -4,9 +4,11 @@
 }
 .stats-hero h1 { margin: 0; font-size: clamp(2.9rem, 6vw, 5.2rem); line-height: 1.05; letter-spacing: -.06em; }
 .stats-hero p { margin: .8rem 0 0; max-width: 31rem; color: #d3e6f4; font-size: clamp(1rem, 2vw, 1.18rem); }
+.stats-summary {
+  padding-left: clamp(1.25rem, 3vw, 3rem); border-left: 1px solid #6aa2be;
+}
 .stats-metrics {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1rem; margin: 0;
-  padding-left: clamp(1.25rem, 3vw, 3rem); border-left: 1px solid #6aa2be;
 }
 .stats-metrics dt { color: #cee3ef; font-size: .88rem; }
 .stats-metrics dd { margin: 0; font-size: 1.5rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.3; }
@@ -48,7 +50,8 @@
 .stats-error { margin-bottom: .75rem; color: var(--danger); }
 @media (max-width: 760px) {
   .stats-hero { grid-template-columns: 1fr; gap: 1.5rem; }
-  .stats-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; border: 0; padding: .9rem 0 0; border-top: 1px solid #6aa2be; }
+  .stats-summary { border: 0; padding: .9rem 0 0; border-top: 1px solid #6aa2be; }
+  .stats-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
   .stats-metrics .primary-metric { grid-column: auto; }
   .stats-metrics dd { font-size: clamp(1.4rem, 4vw, 2rem); }
   .stats-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }

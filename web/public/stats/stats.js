@@ -1,3 +1,5 @@
+import { displayRows, includeHealth, statsLink } from "./traffic.js";
+
 (() => {
   const search = document.getElementById("stats-search");
   const category = document.getElementById("category");
@@ -11,7 +13,8 @@
   const number = new Intl.NumberFormat("da-DK");
   const date = new Intl.DateTimeFormat("da-DK", { dateStyle: "medium", timeStyle: "medium" });
   const byName = new Intl.Collator("da-DK", { numeric: true, sensitivity: "base" });
-  let endpoints = null;
+  let allEndpoints;
+  let endpoints;
   let fetchedAt;
 
   function cell(parent, className, value) {
@@ -57,6 +60,7 @@
 
   function render() {
     if (!endpoints) return;
+    document.getElementById("usage-graphs").href = statsLink("/demo/stats/", category.value);
     const words = search.value.toLocaleLowerCase("da").trim().split(/\s+/).filter(Boolean);
     const visible = endpoints.filter(ep => {
       const label = [ep.method, ep.path, ep.categoryTitle].join(" ").toLocaleLowerCase("da");
@@ -69,6 +73,20 @@
     empty.textContent = endpoints.length ? "Ingen endpoints matcher. Prøv et andet søgeord eller emne." : "Der er endnu ingen endpoints i statistikken.";
   }
 
+  function updateScope() {
+    if (!allEndpoints) return;
+    const selected = category.value || new URLSearchParams(location.search).get("category");
+    endpoints = displayRows(allEndpoints);
+    const topics = new Map(endpoints.map(ep => [ep.category, ep.categoryTitle]));
+    const options = [...topics].sort((a, b) => byName.compare(a[1], b[1])).map(([key, title]) => new Option(title, key));
+    category.replaceChildren(new Option("Alle emner", ""), ...options);
+    category.value = topics.has(selected) ? selected : "";
+    document.getElementById("total-calls").textContent = number.format(endpoints.reduce((sum, ep) => sum + ep.calls, 0));
+    document.getElementById("total-routes").textContent = number.format(endpoints.length);
+    document.getElementById("active-routes").textContent = number.format(endpoints.filter(ep => ep.calls > 0).length);
+    render();
+  }
+
   async function load() {
     refresh.disabled = true;
     updated.textContent = "Henter statistik …";
@@ -78,16 +96,8 @@
       if (!res.ok) throw new Error("Statistik utilgængelig");
       const data = await res.json();
       if (!Array.isArray(data.endpoints)) throw new Error("Ugyldigt svar");
-      const selected = endpoints ? category.value : new URLSearchParams(location.search).get("category");
-      endpoints = data.endpoints;
-      const topics = new Map(endpoints.map(ep => [ep.category, ep.categoryTitle]));
-      const options = [...topics].sort((a, b) => byName.compare(a[1], b[1])).map(([key, title]) => new Option(title, key));
-      category.replaceChildren(new Option("Alle emner", ""), ...options);
-      category.value = topics.has(selected) ? selected : "";
-      document.getElementById("total-calls").textContent = number.format(data.totalCalls);
-      document.getElementById("total-routes").textContent = number.format(endpoints.length);
-      document.getElementById("active-routes").textContent = number.format(endpoints.filter(ep => ep.calls > 0).length);
-      render();
+      allEndpoints = data.endpoints;
+      updateScope();
       fetchedAt = date.format(new Date());
     } catch {
       error.textContent = "Kunne ikke hente nye kaldstal. Prøv at opdatere igen.";
@@ -104,10 +114,11 @@
     const url = new URL(location.href);
     if (category.value) url.searchParams.set("category", category.value);
     else url.searchParams.delete("category");
-    history.replaceState(null, "", url);
+    history.replaceState(history.state, "", url);
     render();
   });
   sort.addEventListener("change", render);
+  includeHealth.addEventListener("change", updateScope);
   refresh.addEventListener("click", load);
   load();
 })();

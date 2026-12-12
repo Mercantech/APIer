@@ -1,3 +1,5 @@
+import { displayRows, includeHealth, statsLink } from "../../stats/traffic.js";
+
 (() => {
   "use strict";
 
@@ -48,12 +50,21 @@
     });
     const total = rows.reduce((sum, row) => sum + row.calls, 0);
     if (!Number.isSafeInteger(total)) throw new Error("Samlet kaldstal uden for interval");
+    return { allRows: rows, fetchedAt };
+  }
+
+  function updateScope() {
+    if (!snapshot) return;
+    const rows = displayRows(snapshot.allRows);
     const topics = new Map();
     for (const row of rows) {
       if (!topics.has(row.category)) topics.set(row.category, { key: row.category, title: row.title, calls: 0 });
       topics.get(row.category).calls += row.calls;
     }
-    return { rows, topics, fetchedAt };
+    snapshot.rows = rows;
+    snapshot.topics = topics;
+    renderTopics();
+    renderSelection();
   }
 
   function bar(value, max, vertical = false) {
@@ -171,7 +182,7 @@
     text("kpi-active", numbers.format(active));
     text("kpi-share", rows.length ? percent(active / rows.length) : "—");
     const details = byId("usage-details");
-    if (details) details.href = selected ? "/stats/?" + new URLSearchParams({ category: selected }) : "/stats/";
+    if (details) details.href = statsLink("/stats/", selected);
     topicsHost.querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.category === selected)));
     renderMethods(rows, total);
     renderRanks(rows);
@@ -199,8 +210,7 @@
       if (!response.ok) throw new Error("Statistik utilgængelig");
       const serverTime = Date.parse(response.headers.get("Date"));
       snapshot = readSnapshot(await response.json(), Number.isFinite(serverTime) ? serverTime : Date.now());
-      renderTopics();
-      renderSelection();
+      updateScope();
     } catch {
       error.textContent = snapshot ? "Opdateringen mislykkedes. Diagrammerne viser de senest hentede tal."
         : "Statistikken kunne ikke hentes. Prøv at opdatere igen.";
@@ -213,6 +223,7 @@
   }
 
   filter.disabled = true;
+  includeHealth.addEventListener("change", updateScope);
   refresh.addEventListener("click", load);
   filter.addEventListener("change", () => changeFilter(filter.value));
   topicsHost.addEventListener("click", event => {

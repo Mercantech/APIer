@@ -9,8 +9,9 @@
   <link rel="icon" href="/favicon.ico?v=1">
   <link rel="preload" href="/ui/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css?v=20261212status">
-  <link rel="stylesheet" href="/stats/stats.css?v=20261211a">
-  <script defer src="/stats/stats.js?v=20261211a"></script>
+  <link rel="stylesheet" href="/stats/stats.css?v=20261212health">
+  <link rel="stylesheet" href="/stats/traffic.css">
+  <script type="module" src="/stats/stats.js?v=20261212health"></script>
 </head>
 <body>
   <a class="skip-link" href="#endpoints">Gå til endpoints</a>
@@ -30,13 +31,19 @@
         <div>
           <h1>API-statistik</h1>
           <p>Se, hvilke endpoints der bliver brugt, hvor ofte de bliver kaldt, og hvornår de sidst modtog et kald.</p>
-          <p><a href="/demo/stats/">Se platformens brug i grafer</a> eller <a href="/demo/logging/">følg et kald i logging-dashboardet</a>.</p>
+          <p><a id="usage-graphs" href="/demo/stats/">Se platformens brug i grafer</a> eller <a href="/demo/logging/">følg et kald i logging-dashboardet</a>.</p>
         </div>
-        <dl class="stats-metrics">
-          <div class="primary-metric"><dt>API-kald i alt</dt><dd id="total-calls">—</dd></div>
-          <div><dt>Endpoints i alt</dt><dd id="total-routes">—</dd></div>
-          <div><dt>Endpoints med kald</dt><dd id="active-routes">—</dd></div>
-        </dl>
+        <div class="stats-summary">
+          <dl class="stats-metrics">
+            <div class="primary-metric"><dt>API-kald i alt</dt><dd id="total-calls">—</dd></div>
+            <div><dt>Endpoints i alt</dt><dd id="total-routes">—</dd></div>
+            <div><dt>Endpoints med kald</dt><dd id="active-routes">—</dd></div>
+          </dl>
+          <label class="health-filter" hidden>
+            <input type="checkbox" role="switch" id="include-health" autocomplete="off">
+            <span>Medtag sundhedstjek<small><span id="health-count"></span> kald til <code>/go/health</code></small></span>
+          </label>
+        </div>
       </div>
     </div>
     <section class="page-width stats-content" id="endpoints" aria-labelledby="routes-title">
@@ -70,6 +77,6 @@
       <noscript>Aktivér JavaScript for at se og filtrere kaldstallene, eller <a href="/Opgaver/Stats">hent statistikken som JSON</a>.</noscript>
     </section>
   </main>
-  <footer class="site-footer"><div class="page-width"><span>Mercantec · API-opgaver</span><a href="/Opgaver/Stats">Hent statistik som JSON</a></div></footer>
+  <footer class="site-footer"><div class="page-width"><span>Mercantec · API-opgaver</span><a href="/Opgaver/Stats">Hent JSON med sundhedstjek</a></div></footer>
 </body>
 </html>

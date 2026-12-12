@@ -1,3 +1,5 @@
+import { includeHealth, isHealthCheck } from "../../stats/traffic.js";
+
 (() => {
   "use strict";
 
@@ -9,7 +11,7 @@
     hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Copenhagen"
   });
   host.innerHTML = `
-    <p>Følg nye API-kald på hele platformen i op til 12 intervaller. Grafen viser forskellen mellem to aflæsninger cirka hvert 15. sekund. Kald til selve statistikken er udeladt.</p>
+    <p>Følg nye API-kald på hele platformen i op til 12 intervaller på cirka 15 sekunder. Vi udelader kald til selve statistikken. Dit valg af <a href="#include-health">sundhedstjek</a> gælder også her.</p>
     <div class="meter-actions">
       <button type="button" class="btn primary" data-start>Start måling</button>
       <button type="button" class="btn ghost" data-example disabled>Send et Pokémon-kald</button>
@@ -32,6 +34,7 @@
   const times = chart.querySelectorAll(".meter-axis span");
   const readings = chart.querySelector("ul");
   let session;
+  let points = [];
 
   async function snapshot(signal) {
     const response = await fetch("/Opgaver/Stats", { cache: "no-store", signal });
@@ -39,28 +42,34 @@
     const { endpoints } = await response.json();
     if (!Array.isArray(endpoints) || !endpoints.length) throw new Error();
     const counters = new Map();
+    let health = 0;
     for (const { method, path, calls } of endpoints) {
       if (typeof path !== "string" || typeof method !== "string" || !Number.isSafeInteger(calls) || calls < 0) throw new Error();
-      if (path.toLowerCase() !== "/opgaver/stats") counters.set(method + " " + path, calls);
+      if (isHealthCheck({ method, path })) health = calls;
+      else if (path.toLowerCase() !== "/opgaver/stats") counters.set(method + " " + path, calls);
     }
-    return { time: Date.now(), counters };
+    return { time: Date.now(), counters, health };
   }
 
-  function draw(points) {
-    const ceiling = Math.max(1, ...points.map(p => p.calls));
+  // Keep the two deltas separate so changing the filter never restarts a measurement.
+  function draw() {
+    if (!points.length) return;
+    const calls = point => point.calls + (includeHealth.checked ? point.health : 0);
+    const ceiling = Math.max(1, ...points.map(calls));
     bars.replaceChildren();
     bars.style.setProperty("--intervals", points.length);
     readings.replaceChildren();
     for (const point of points) {
       const period = clock.format(point.from) + " – " + clock.format(point.to);
-      const description = period + " · " + format.format(point.calls) + " kald";
+      const count = calls(point);
+      const description = period + " · " + format.format(count) + " kald";
       const bar = document.createElement("li");
       bar.title = description;
       bar.setAttribute("aria-label", description);
       const value = document.createElement("span");
-      value.textContent = format.format(point.calls);
+      value.textContent = format.format(count);
       const mark = document.createElement("i");
-      bar.style.setProperty("--bar-height", (point.calls / ceiling * 100) + "%");
+      bar.style.setProperty("--bar-height", (count / ceiling * 100) + "%");
       bar.append(value, mark);
       bars.append(bar);
       const reading = document.createElement("li");
@@ -70,6 +79,7 @@
     times[0].textContent = clock.format(points[0].from);
     times[1].textContent = clock.format(points[points.length - 1].to);
     chart.hidden = false;
+    if (session?.last) status.textContent = "Seneste interval gav " + format.format(calls(points.at(-1))) + " nye kald.";
   }
 
   function stop(message) {
@@ -97,25 +107,28 @@
           if (previous === undefined || current < previous) return stop("Tællerne ændrede grundlag. Start en ny måling.");
           calls += current - previous;
         }
-        run.points.push({ from: run.last.time, to: next.time, calls });
-        draw(run.points);
-        status.textContent = "Seneste interval gav " + format.format(calls) + " nye kald.";
+        const health = next.health - run.last.health;
+        if (health < 0) return stop("Tællerne ændrede grundlag. Start en ny måling.");
+        points.push({ from: run.last.time, to: next.time, calls, health });
+        draw();
       } else {
+        points = [];
         chart.hidden = true;
         status.textContent = "Målingen kører. Første interval vises om cirka 15 sekunder.";
         example.disabled = false;
       }
       run.last = next;
-      if (run.points.length === maxIntervals) return stop("Målingen er færdig. Alle 12 intervaller vises nedenfor.");
+      if (points.length === maxIntervals) return stop("Målingen er færdig. Alle 12 intervaller vises nedenfor.");
       run.timer = setTimeout(() => sample(run), intervalMs);
     } catch {
       if (session === run) stop("Målingen blev afbrudt, fordi tallene ikke kunne hentes. Prøv igen.");
     }
   }
 
+  includeHealth.addEventListener("change", draw);
   start.addEventListener("click", () => {
     if (session) return stop("Målingen er stoppet.");
-    session = { controller: new AbortController(), points: [] };
+    session = { controller: new AbortController() };
     start.textContent = "Stop måling";
     status.textContent = "Henter første aflæsning …";
     exampleStatus.textContent = "";

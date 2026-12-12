@@ -1,0 +1,25 @@
+.health-filter {
+  display: flex; align-items: center; gap: .65rem; width: fit-content; min-height: 44px;
+  margin-top: .75rem; cursor: pointer; color: var(--text); font-size: .92rem; font-weight: 600;
+}
+.health-filter input {
+  flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); cursor: pointer;
+}
+@media (forced-colors: none) {
+  .health-filter input {
+    appearance: none; display: flex; align-items: center; padding: 3px;
+    width: 2.45rem; height: 1.4rem; border-radius: 1rem; border: 1px solid var(--bp-line);
+    background: var(--ink); color: var(--muted);
+  }
+  .health-filter input::before {
+    content: ""; height: 100%; aspect-ratio: 1; background: currentColor; border-radius: 50%;
+  }
+  .health-filter input:checked {
+    justify-content: flex-end; color: var(--ink); background: var(--accent); border-color: var(--accent);
+  }
+}
+.health-filter:hover { color: var(--accent); }
+.health-filter small {
+  display: block; color: var(--text); font-size: .83rem; font-weight: 400; font-variant-numeric: tabular-nums;
+}
+.health-filter code { font-size: .96em; }

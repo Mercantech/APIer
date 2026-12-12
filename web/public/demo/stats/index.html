@@ -12,8 +12,9 @@
   <link rel="stylesheet" href="/demo/motorregister/recent.css?v=20261211insight">
   <link rel="stylesheet" href="./dashboard.css?v=1">
   <link rel="stylesheet" href="./measurement.css?v=1">
-  <script defer src="./dashboard.js?v=1"></script>
-  <script defer src="./measurement.js?v=1"></script>
+  <link rel="stylesheet" href="/stats/traffic.css">
+  <script type="module" src="./dashboard.js?v=20261212health"></script>
+  <script type="module" src="./measurement.js?v=20261212health"></script>
   <script defer src="/auth.js?v=20261211activity"></script>
   <script defer src="/demo/motorregister/recent.js?v=20261211insight"></script>
 </head>
@@ -49,6 +50,10 @@
               <label for="usage-filter">Vis tal for</label>
               <select id="usage-filter"><option value="">Alle emner</option></select>
             </div>
+            <label class="health-filter" hidden>
+                <input type="checkbox" role="switch" id="include-health" autocomplete="off">
+              <span>Medtag sundhedstjek<small><span id="health-count"></span> kald til <code>/go/health</code></small></span>
+            </label>
             <dl class="call-metric"><dt>Registrerede API-kald</dt><dd id="kpi-calls">…</dd></dl>
             <dl class="scope-metrics">
               <div><dt>Ruter i alt</dt><dd id="kpi-routes">…</dd></div>
@@ -69,7 +74,7 @@
         <h2>Brug af API’et</h2>
         <span class="scope-note" id="usage-scope">Alle emner</span>
       </div>
-      <p class="plot-intro">Tallene dækker hele måleperioden og omfatter også systemets egne kald og hentninger af statistik.</p>
+      <p class="plot-intro">Tallene dækker hele måleperioden. Kald til statistikken og andre systemkald kan også indgå.</p>
       <div class="plot-pair">
         <section class="plot routes-plot" aria-labelledby="routes-title">
           <h3 id="routes-title">Mest kaldte ruter</h3>
@@ -119,7 +124,7 @@
   <footer class="usage-footer">
     <div class="page-width">
       <span>Mercantec API-opgaver</span>
-      <nav aria-label="Statistik og datakilder"><a href="/demo/logging/">Struktureret logging i C#</a><a href="/Opgaver/Stats">Statistik som JSON</a><a href="/docs/#get-opgaver-stats">API-reference</a></nav>
+      <nav aria-label="Statistik og datakilder"><a href="/demo/logging/">Struktureret logging i C#</a><a href="/Opgaver/Stats">JSON med sundhedstjek</a><a href="/docs/#get-opgaver-stats">API-reference</a></nav>
     </div>
   </footer>
 </body>
