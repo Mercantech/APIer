@@ -69,7 +69,7 @@ namespace OpgaverAPI.Controllers
                 MadeBy = studentQuiz.MadeBy,
                 Topic = studentQuiz.Topic,
                 Questions = studentQuiz.Questions,
-                SecretKey = studentQuiz.SecretKey ?? Guid.NewGuid().ToString("N")
+                SecretKey = string.IsNullOrWhiteSpace(studentQuiz.SecretKey) ? Guid.NewGuid().ToString("N") : studentQuiz.SecretKey
             };
             
             newStudentQuiz.CreatedAt = DateTime.Now;
@@ -106,6 +106,8 @@ namespace OpgaverAPI.Controllers
             
             studentQuiz.Id = existingStudentQuiz.Id;
             studentQuiz.SecretKey = existingStudentQuiz.SecretKey;
+            studentQuiz.CreatedAt = existingStudentQuiz.CreatedAt;
+            studentQuiz.UpdatedAt = DateTime.UtcNow;
             await _studentQuizzes.ReplaceOneAsync(s => s.Id == id, studentQuiz);
             return NoContent();
         }
@@ -165,8 +167,14 @@ namespace OpgaverAPI.Controllers
             if (studentQuiz.SecretKey != secretKey)
                 return Unauthorized("Du har ikke rettigheder til at redigere denne quiz");
 
-            patchDoc.ApplyTo(studentQuiz);
-            studentQuiz.UpdatedAt = DateTime.Now;
+            var createdAt = studentQuiz.CreatedAt;
+            patchDoc.ApplyTo(studentQuiz, ModelState);
+            if (!ModelState.IsValid)
+                return ValidationProblem(ModelState);
+            studentQuiz.Id = id;
+            studentQuiz.SecretKey = secretKey;
+            studentQuiz.CreatedAt = createdAt;
+            studentQuiz.UpdatedAt = DateTime.UtcNow;
             
             await _studentQuizzes.ReplaceOneAsync(s => s.Id == id, studentQuiz);
             return Ok(studentQuiz);

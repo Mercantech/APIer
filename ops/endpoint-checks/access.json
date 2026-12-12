@@ -1,0 +1,18 @@
+[
+  {"method":"GET","route":"/api/ApiKeys","status":401,"case":"uden legitimationsoplysninger"},
+  {"method":"GET","route":"/api/Game/score/{userId}","path":"/api/Game/score/00000000000000000000000000000001","status":401,"case":"uden legitimationsoplysninger"},
+  {"method":"GET","route":"/api/Game/top5/{userId}","path":"/api/Game/top5/00000000000000000000000000000001","status":401,"case":"uden legitimationsoplysninger"},
+  {"method":"GET","route":"/LeagueOfLegends","status":401,"case":"uden legitimationsoplysninger"},
+  {"method":"GET","route":"/LeagueOfLegends/{id}","path":"/LeagueOfLegends/00000000000000000000000000000001","status":401,"case":"uden legitimationsoplysninger"},
+  {"method":"GET","route":"/LeagueOfLegends/name/{name}","path":"/LeagueOfLegends/name/00000000000000000000000000000001","status":401,"case":"uden legitimationsoplysninger"},
+  {"method":"GET","route":"/LeagueOfLegends/class/{className}","path":"/LeagueOfLegends/class/00000000000000000000000000000001","status":401,"case":"uden legitimationsoplysninger"},
+  {"method":"GET","route":"/LeagueOfLegends/classes","status":401,"case":"uden legitimationsoplysninger"},
+  {"method":"GET","route":"/api/v1/logging/overview","status":401,"case":"uden legitimationsoplysninger"},
+  {"method":"GET","route":"/api/v1/logging/timelines","status":401,"case":"uden legitimationsoplysninger"},
+  {"method":"GET","route":"/api/v1/logging/timelines/{id}","path":"/api/v1/logging/timelines/00000000000000000000000000000001","status":401,"case":"uden legitimationsoplysninger"},
+  {"method":"GET","route":"/api/v1/motorregister/recent","status":401,"case":"uden legitimationsoplysninger"},
+  {"method":"GET","route":"/api/Users","status":401,"case":"uden legitimationsoplysninger"},
+  {"method":"GET","route":"/api/Users/{id}","path":"/api/Users/00000000000000000000000000000001","status":401,"case":"uden legitimationsoplysninger"},
+  {"method":"HEAD","route":"/api/StudentQuiz","status":200},
+  {"method":"OPTIONS","route":"/api/StudentQuiz","status":200}
+]

@@ -48,17 +48,19 @@ namespace OpgaverAPI.Controllers
         {
             try
             {
-                var game = await _context.Games
-                    .FirstOrDefaultAsync(g => g.Name.ToLower() == dto.GameName.ToLower());
+                var gameId = await _context.Games
+                    .Where(g => g.Name.ToLower() == dto.GameName.ToLower())
+                    .Select(g => g.Id)
+                    .FirstOrDefaultAsync();
 
-                if (game == null)
+                if (gameId == null)
                     return NotFound($"Spillet '{dto.GameName}' blev ikke fundet");
 
                 var highscore = new Highscore
                 {
                     Score = dto.Score,
                     UserId = dto.UserId,
-                    GameId = game.Id,
+                    GameId = gameId,
                     AchievedAt = DateTime.UtcNow
                 };
 

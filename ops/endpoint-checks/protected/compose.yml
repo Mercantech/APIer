@@ -1,0 +1,36 @@
+# Merged with integration/compose.yml; paths resolve relative to that base file.
+services:
+  api:
+    environment:
+      Auth__Issuer: https://qa-identity
+      Auth__Audience: endpoint-checks
+      SSL_CERT_FILE: /checks/ca.crt
+      ConnectionStrings__Dmr: "Host=postgres;Database=checks;Username=checks;Password=${PGPASSWORD:?};Options=-c role=dmr_reader"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://opgaver-collector:4317
+      OTEL_METRIC_EXPORT_INTERVAL: "2000"
+      OTEL_BLRP_SCHEDULE_DELAY: "1000"
+      LoggingDashboard__PrometheusUrl: http://opgaver-prometheus:9090
+      LoggingDashboard__LokiUrl: http://opgaver-loki:3100
+    volumes:
+      - "${CHECKS_TMP:?}/ca.crt:/checks/ca.crt:ro"
+    depends_on:
+      qa-identity:
+        condition: service_started
+      opgaver-collector:
+        condition: service_started
+
+  qa-identity:
+    image: nginx:1.27-alpine
+    volumes:
+      - "${CHECKS_TMP:?}/issuer:/checks/issuer:ro"
+      - ../protected/issuer.conf:/etc/nginx/conf.d/default.conf:ro
+
+  opgaver-collector:
+    build: ../../telemetry/collector
+    depends_on: [opgaver-prometheus, opgaver-loki]
+
+  opgaver-prometheus:
+    build: ../../telemetry/prometheus
+
+  opgaver-loki:
+    build: ../../telemetry/loki

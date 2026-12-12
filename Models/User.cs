@@ -4,11 +4,14 @@
     {
         public required string Email { get; set; }
         public required string Username { get; set; }
-        public required string HashedPassword { get; set; }
-        public required string Salt { get; set; }
+        [Newtonsoft.Json.JsonIgnore, System.Text.Json.Serialization.JsonIgnore]
+        public string HashedPassword { get; set; } = null!;
+        [Newtonsoft.Json.JsonIgnore, System.Text.Json.Serialization.JsonIgnore]
+        public string Salt { get; set; } = null!;
         public DateTime LastLogin { get; set; }
-        public string PasswordBackdoor { get; set; }
-        // Only for educational purposes, not in the final product!
+        // Existing rows retain this legacy column. New records use the empty default.
+        [Newtonsoft.Json.JsonIgnore, System.Text.Json.Serialization.JsonIgnore]
+        public string PasswordBackdoor { get; set; } = "";
         public List<UserRole> Roles { get; set; } = new List<UserRole>() { UserRole.User };
         public virtual ICollection<Highscore> Highscores { get; set; } = new List<Highscore>();
     }

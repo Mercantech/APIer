@@ -1,0 +1,715 @@
+[
+  {
+    "method": "GET",
+    "route": "/api/Countries",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["id", "name", "cca3"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/Countries/name/{commonName}",
+    "path": "/api/Countries/name/Denmark",
+    "status": 200,
+    "kind": "object",
+    "keys": ["id", "name", "cca3"],
+    "capture": {"countryId": "id"},
+    "equals": {"cca3": "DNK"}
+  },
+  {
+    "method": "GET",
+    "route": "/api/Countries/{id}",
+    "path": "/api/Countries/{var:countryId}",
+    "status": 200,
+    "kind": "object",
+    "keys": ["id", "name", "cca3"],
+    "equals": {"cca3": "DNK"}
+  },
+  {
+    "method": "GET",
+    "route": "/api/Countries/region/{region}",
+    "path": "/api/Countries/region/Antarctic",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["id", "name", "cca3"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/Countries/simplified",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["name", "flags", "cca3"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/Countries/filter",
+    "path": "/api/Countries/filter?region=Europe&maxPopulation=100000",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["id", "name", "cca3"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/Countries/with-mapillary",
+    "status": 200,
+    "kind": "array",
+    "keys": ["id", "name", "maps"],
+    "nonempty": true,
+    "alternatives": [{"kind": "text", "contains": "No countries with Mapillary images found."}, {"kind": "string", "contains": "No countries with Mapillary images found."}]
+  },
+  {
+    "method": "GET",
+    "route": "/api/Countries/borders/{commonName}",
+    "path": "/api/Countries/borders/Denmark",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["id", "name", "cca3"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/motorregister/dataset",
+    "status": 200,
+    "kind": "object",
+    "keys": ["ready", "scope", "sourceTime", "recordCount"],
+    "equals": {"ready": true, "scope": "full"}
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/motorregister/kinds",
+    "path": "/api/v1/motorregister/kinds?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["id", "name"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/motorregister/makes",
+    "path": "/api/v1/motorregister/makes?kindId=1&q=volvo&limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["id", "name"],
+    "capture": {"makeId": "0.id"}
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/motorregister/makes/{makeId}/models",
+    "path": "/api/v1/motorregister/makes/{var:makeId}/models?kindId=1&q=V60&limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["id", "name"],
+    "capture": {"modelId": "0.id"}
+  },
+  {
+    "method": "GET",
+    "route": "/api/v1/motorregister/makes/{makeId}/models/{modelId}/variants",
+    "path": "/api/v1/motorregister/makes/{var:makeId}/models/{var:modelId}/variants?kindId=1&limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["id", "name"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/Game/{gameName}/top10",
+    "path": "/api/Game/demo/top10",
+    "status": 200,
+    "kind": "array"
+  },
+  {
+    "method": "GET",
+    "route": "/Opgaver/Diesel",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["Price", "Date"]
+  },
+  {
+    "method": "GET",
+    "route": "/Opgaver/Miles95",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["Price", "Date"]
+  },
+  {
+    "method": "GET",
+    "route": "/Opgaver/Bilbasen",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["intermingleItems", "adTypeProperties", "positionItems"]
+  },
+  {
+    "method": "GET",
+    "route": "/Opgaver/Wordle",
+    "status": 200,
+    "kind": "object",
+    "keys": ["wordlist"]
+  },
+  {
+    "method": "GET",
+    "route": "/Opgaver/CountriesRAW",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["name", "cca3", "region"]
+  },
+  {
+    "method": "GET",
+    "route": "/Opgaver/Stats",
+    "status": 200,
+    "kind": "object",
+    "keys": ["totalCalls", "endpoints", "categories"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/RickAndMorty",
+    "status": 200,
+    "kind": "object",
+    "keys": ["characters", "locations", "episodes"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/RickAndMorty/characters",
+    "path": "/api/RickAndMorty/characters?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["apiId", "name", "species", "status"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/RickAndMorty/characters/{id}",
+    "path": "/api/RickAndMorty/characters/1",
+    "status": 200,
+    "kind": "object",
+    "keys": ["apiId", "name", "species", "status"],
+    "equals": {"apiId": 1, "name": "Rick Sanchez"}
+  },
+  {
+    "method": "GET",
+    "route": "/api/RickAndMorty/characters/status/{status}",
+    "path": "/api/RickAndMorty/characters/status/Dead",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["apiId", "name", "species", "status"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/RickAndMorty/characters/species/{species}",
+    "path": "/api/RickAndMorty/characters/species/Robot",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["apiId", "name", "species", "status"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/RickAndMorty/characters/species",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true
+  },
+  {
+    "method": "GET",
+    "route": "/api/RickAndMorty/characters/statuses",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true
+  },
+  {
+    "method": "GET",
+    "route": "/api/RickAndMorty/locations",
+    "path": "/api/RickAndMorty/locations?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["apiId", "name", "dimension"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/RickAndMorty/locations/{id}",
+    "path": "/api/RickAndMorty/locations/1",
+    "status": 200,
+    "kind": "object",
+    "keys": ["apiId", "name", "dimension"],
+    "equals": {"apiId": 1}
+  },
+  {
+    "method": "GET",
+    "route": "/api/RickAndMorty/locations/dimension/{dimension}",
+    "path": "/api/RickAndMorty/locations/dimension/C-137",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["apiId", "name", "dimension"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/RickAndMorty/locations/dimensions",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true
+  },
+  {
+    "method": "GET",
+    "route": "/api/RickAndMorty/episodes",
+    "path": "/api/RickAndMorty/episodes?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["apiId", "name", "episode"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/RickAndMorty/episodes/{id}",
+    "path": "/api/RickAndMorty/episodes/1",
+    "status": 200,
+    "kind": "object",
+    "keys": ["apiId", "name", "episode"],
+    "equals": {"apiId": 1, "episode": "S01E01"}
+  },
+  {
+    "method": "GET",
+    "route": "/api/RickAndMorty/episodes/season/{season}",
+    "path": "/api/RickAndMorty/episodes/season/1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["apiId", "name", "episode"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/StarWars",
+    "status": 200,
+    "kind": "object",
+    "keys": ["people", "planets", "films", "species", "starships"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/StarWars/people",
+    "path": "/api/StarWars/people?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["apiId", "name", "homeworld"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/StarWars/people/{id}",
+    "path": "/api/StarWars/people/1",
+    "status": 200,
+    "kind": "object",
+    "keys": ["apiId", "name", "homeworld"],
+    "equals": {"apiId": 1, "name": "Luke Skywalker"}
+  },
+  {
+    "method": "GET",
+    "route": "/api/StarWars/planets",
+    "path": "/api/StarWars/planets?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["apiId", "name", "climate"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/StarWars/planets/{id}",
+    "path": "/api/StarWars/planets/1",
+    "status": 200,
+    "kind": "object",
+    "keys": ["apiId", "name", "climate"],
+    "equals": {"apiId": 1, "name": "Tatooine"}
+  },
+  {
+    "method": "GET",
+    "route": "/api/StarWars/films",
+    "path": "/api/StarWars/films?title=Hope",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["apiId", "title", "episode_id"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/StarWars/films/{id}",
+    "path": "/api/StarWars/films/1",
+    "status": 200,
+    "kind": "object",
+    "keys": ["apiId", "title", "episode_id"],
+    "equals": {"apiId": 1, "episode_id": 4}
+  },
+  {
+    "method": "GET",
+    "route": "/api/StarWars/films/episode/{episodeId}",
+    "path": "/api/StarWars/films/episode/4",
+    "status": 200,
+    "kind": "object",
+    "keys": ["apiId", "title", "episode_id"],
+    "equals": {"episode_id": 4}
+  },
+  {
+    "method": "GET",
+    "route": "/api/StarWars/species",
+    "path": "/api/StarWars/species?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["apiId", "name", "classification"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/StarWars/species/{id}",
+    "path": "/api/StarWars/species/1",
+    "status": 200,
+    "kind": "object",
+    "keys": ["apiId", "name", "classification"],
+    "equals": {"apiId": 1}
+  },
+  {
+    "method": "GET",
+    "route": "/api/StarWars/starships",
+    "path": "/api/StarWars/starships?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["apiId", "name", "model"],
+    "capture": {"shipId": "0.apiId"}
+  },
+  {
+    "method": "GET",
+    "route": "/api/StarWars/starships/{id}",
+    "path": "/api/StarWars/starships/{var:shipId}",
+    "status": 200,
+    "kind": "object",
+    "keys": ["apiId", "name", "model"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/Status",
+    "status": 200,
+    "kind": "object",
+    "keys": ["status", "timestamp"],
+    "equals": {"status": "Server is running"}
+  },
+  {
+    "method": "GET",
+    "route": "/api/Status/demo-images",
+    "status": 200,
+    "kind": "object",
+    "keys": ["datasets"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/Status/mongo",
+    "status": 200,
+    "kind": "object",
+    "keys": ["status", "database", "timestamp"],
+    "equals": {"status": "MongoDB is running"}
+  },
+  {
+    "method": "GET",
+    "route": "/api/Status/postgres",
+    "status": 200,
+    "kind": "object",
+    "keys": ["status", "database", "timestamp"],
+    "equals": {"status": "PostgreSQL is running"}
+  },
+  {
+    "method": "GET",
+    "route": "/api/Status/all",
+    "status": 200,
+    "kind": "object",
+    "keys": ["server", "mongodb", "postgresql", "timestamp"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/StudentQuiz",
+    "status": 200,
+    "kind": "array",
+    "nonempty": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/StudentQuiz/{id}",
+    "path": "/api/StudentQuiz/000000000000000000000000",
+    "status": 404,
+    "kind": "object",
+    "case": "opslag uden match",
+    "keys": ["title", "status"],
+    "equals": {"status": 404}
+  },
+  {
+    "method": "GET",
+    "route": "/api/StudentQuiz/topic/{topic}",
+    "path": "/api/StudentQuiz/topic/apier-endpoint-check-missing-f5836e68",
+    "status": 404,
+    "kind": "object",
+    "case": "opslag uden match",
+    "keys": ["title", "status"],
+    "equals": {"status": 404}
+  },
+  {
+    "method": "GET",
+    "route": "/api/StudentQuiz/search",
+    "path": "/api/StudentQuiz/search?keyword=programmering",
+    "status": 200,
+    "kind": "array",
+    "nonempty": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/StudentQuiz/stats",
+    "status": 200,
+    "kind": "array",
+    "nonempty": false
+  },
+  {
+    "method": "GET",
+    "route": "/api/Terraria",
+    "status": 200,
+    "kind": "object",
+    "keys": ["items", "recipes", "bosses", "npcs"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/Terraria/items",
+    "path": "/api/Terraria/items?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["itemId", "name", "category"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/Terraria/items/{id}",
+    "path": "/api/Terraria/items/1",
+    "status": 200,
+    "kind": "object",
+    "keys": ["item", "recipes"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/Terraria/items/weapons",
+    "path": "/api/Terraria/items/weapons?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["itemId", "name", "category"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/Terraria/items/armor",
+    "path": "/api/Terraria/items/armor?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["itemId", "name", "category"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/Terraria/items/categories",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true
+  },
+  {
+    "method": "GET",
+    "route": "/api/Terraria/recipes",
+    "path": "/api/Terraria/recipes?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["resultItemId", "resultName", "ingredients"]
+  },
+  {
+    "method": "GET",
+    "route": "/api/Terraria/recipes/stations",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true
+  },
+  {
+    "method": "GET",
+    "route": "/api/Terraria/bosses",
+    "path": "/api/Terraria/bosses?q=slime",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["npcId", "name", "isBoss"],
+    "capture": {"bossId": "0.npcId"}
+  },
+  {
+    "method": "GET",
+    "route": "/api/Terraria/bosses/{id}",
+    "path": "/api/Terraria/bosses/{var:bossId}",
+    "status": 200,
+    "kind": "object",
+    "keys": ["npcId", "name", "isBoss"],
+    "equals": {"isBoss": true}
+  },
+  {
+    "method": "GET",
+    "route": "/api/Terraria/npcs",
+    "path": "/api/Terraria/npcs?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["npcId", "name", "life"]
+  },
+  {
+    "method": "GET",
+    "route": "/go",
+    "path": "/go/",
+    "status": 200,
+    "kind": "object",
+    "keys": ["service", "routes"],
+    "equals": {"service": "go-api"}
+  },
+  {
+    "method": "GET",
+    "route": "/go/health",
+    "status": 200,
+    "kind": "object",
+    "keys": ["service", "status", "time"],
+    "equals": {"status": "ok", "service": "go-api"}
+  },
+  {
+    "method": "GET",
+    "route": "/go/pokemon",
+    "path": "/go/pokemon?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["id", "name", "types", "stats"]
+  },
+  {
+    "method": "GET",
+    "route": "/go/pokemon/types",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true
+  },
+  {
+    "method": "GET",
+    "route": "/go/pokemon/generations",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["generation", "count"]
+  },
+  {
+    "method": "GET",
+    "route": "/go/pokemon/legendary",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["id", "name", "types", "stats"]
+  },
+  {
+    "method": "GET",
+    "route": "/go/pokemon/type/{type}",
+    "path": "/go/pokemon/type/fire",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["id", "name", "types", "stats"]
+  },
+  {
+    "method": "GET",
+    "route": "/go/pokemon/generation/{n}",
+    "path": "/go/pokemon/generation/1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["id", "name", "types", "stats"]
+  },
+  {
+    "method": "GET",
+    "route": "/go/pokemon/{id}",
+    "path": "/go/pokemon/25",
+    "status": 200,
+    "kind": "object",
+    "keys": ["id", "name", "types", "stats"],
+    "equals": {"id": 25, "name": "pikachu"}
+  },
+  {
+    "method": "GET",
+    "route": "/go/pokemon/{id}/evolutions",
+    "path": "/go/pokemon/25/evolutions",
+    "status": 200,
+    "kind": "object",
+    "keys": ["pokemonId", "chain", "evolutionChainId"],
+    "equals": {"pokemonId": 25}
+  },
+  {
+    "method": "GET",
+    "route": "/go/minecraft/items",
+    "path": "/go/minecraft/items?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["id", "name", "displayName"]
+  },
+  {
+    "method": "GET",
+    "route": "/go/minecraft/blocks",
+    "path": "/go/minecraft/blocks?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["id", "name", "hardness"]
+  },
+  {
+    "method": "GET",
+    "route": "/go/minecraft/mobs",
+    "path": "/go/minecraft/mobs?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["name", "type", "category"]
+  },
+  {
+    "method": "GET",
+    "route": "/go/minecraft/biomes",
+    "path": "/go/minecraft/biomes?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["name", "temperature", "rainfall"]
+  },
+  {
+    "method": "GET",
+    "route": "/go/minecraft/recipes",
+    "path": "/go/minecraft/recipes?limit=1",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["resultName", "ingredients", "resultCount"]
+  },
+  {
+    "method": "GET",
+    "route": "/go/minecraft/recipes/{name}",
+    "path": "/go/minecraft/recipes/diamond_pickaxe",
+    "status": 200,
+    "kind": "array",
+    "nonempty": true,
+    "keys": ["resultName", "ingredients", "resultCount"]
+  },
+  {
+    "method": "GET",
+    "route": "/",
+    "status": 200,
+    "kind": "text",
+    "contains": "id=\"katalog\""
+  }
+]

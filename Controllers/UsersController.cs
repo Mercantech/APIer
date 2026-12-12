@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
@@ -46,7 +47,7 @@ namespace OpgaverAPI.Controllers
         /// <returns>Brugerobjektet</returns>
         [Authorize(Roles = "Mags")]
         [HttpGet("{id}")]
-        public async Task<ActionResult<User>> GetUser(int id)
+        public async Task<ActionResult<User>> GetUser(string id)
         {
             var user = await _context.Users.FindAsync(id);
 
@@ -66,14 +67,26 @@ namespace OpgaverAPI.Controllers
         /// <returns>Statuskode</returns>
         [Authorize(Roles = "Mags")]
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutUser(string id, User user)
+        public async Task<IActionResult> PutUser(string id, UpdateUserRequest user)
         {
             if (id != user.Id)
             {
                 return BadRequest();
             }
 
-            _context.Entry(user).State = EntityState.Modified;
+            var existing = await _context.Users.FindAsync(id);
+            if (existing == null) return NotFound();
+            if ((user.HashedPassword == null) != (user.Salt == null) || user.HashedPassword == "" || user.Salt == "")
+                return BadRequest("Hash og salt skal angives som et gyldigt par.");
+            existing.Email = user.Email;
+            existing.Username = user.Username;
+            if (user.Roles != null) existing.Roles = user.Roles;
+            if (user.LastLogin.HasValue) existing.LastLogin = user.LastLogin.Value;
+            if (user.HashedPassword != null && user.Salt != null)
+            {
+                existing.HashedPassword = user.HashedPassword;
+                existing.Salt = user.Salt;
+            }
 
             try
             {
@@ -101,12 +114,18 @@ namespace OpgaverAPI.Controllers
         /// <returns>Den oprettede bruger</returns>
         [Authorize(Roles = "Mags")]
         [HttpPost]
-        public async Task<ActionResult<User>> PostUser(User user)
+        public async Task<ActionResult<User>> PostUser(CreateUserRequest user)
         {
-            _context.Users.Add(user);
+            var created = new User
+            {
+                Email = user.Email, Username = user.Username,
+                HashedPassword = user.HashedPassword, Salt = user.Salt,
+                Roles = user.Roles ?? [UserRole.User], LastLogin = user.LastLogin ?? DateTime.UtcNow
+            };
+            _context.Users.Add(created);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction("GetUser", new { id = user.Id }, user);
+            return CreatedAtAction(nameof(GetUser), new { id = created.Id }, created);
         }
 
         /// <summary>
@@ -116,7 +135,7 @@ namespace OpgaverAPI.Controllers
         /// <returns>Statuskode</returns>
         [Authorize(Roles = "Mags")]
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteUser(int id)
+        public async Task<IActionResult> DeleteUser(string id)
         {
             var user = await _context.Users.FindAsync(id);
             if (user == null)
@@ -152,7 +171,6 @@ namespace OpgaverAPI.Controllers
                 HashedPassword = hashedPassword,
                 Salt = salt,
                 LastLogin = DateTime.UtcNow,
-                PasswordBackdoor = register.Password,
 
                 // Sikr at nye brugere altid starter som almindelige brugere
                 Roles = new List<UserRole>() { UserRole.User }
@@ -160,11 +178,6 @@ namespace OpgaverAPI.Controllers
 
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
-
-            // Fjern sensitive data før vi sender response
-            user.HashedPassword = null;
-            user.Salt = null;
-            user.PasswordBackdoor = null;
 
             return CreatedAtAction(nameof(GetUser), new { id = user.Id }, user);
         }
@@ -231,5 +244,17 @@ namespace OpgaverAPI.Controllers
         {
             return _context.Users.Any(e => e.Id == id);
         }
+
+        // BCrypt uses a 22-character encoded salt followed by a 31-character digest.
+        // The last character of each component has unused low bits in BCrypt's base64.
+        private const string BCryptSalt = @"\$2[abxy]\$(?:0[4-9]|[12][0-9]|3[01])\$[./A-Za-z0-9]{21}[.Oeu]";
+        private const string BCryptHash = BCryptSalt + "[./A-Za-z0-9]{30}[.CGKOSWaeimquy26]";
+
+        public sealed record CreateUserRequest(string Email, string Username,
+            [Required, RegularExpression(BCryptHash)] string HashedPassword,
+            [Required, RegularExpression(BCryptSalt)] string Salt, List<UserRole>? Roles, DateTime? LastLogin);
+        public sealed record UpdateUserRequest(string Id, string Email, string Username, List<UserRole>? Roles,
+            DateTime? LastLogin, [RegularExpression(BCryptHash)] string? HashedPassword,
+            [RegularExpression(BCryptSalt)] string? Salt);
     }
 }

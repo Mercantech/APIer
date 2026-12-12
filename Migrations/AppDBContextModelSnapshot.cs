@@ -63,6 +63,32 @@ namespace OpgaverAPI.Migrations
                     b.ToTable("ApiKeys");
                 });
 
+            modelBuilder.Entity("OpgaverAPI.Models.Game", b =>
+                {
+                    b.Property<string>("Id").HasColumnType("text");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Description").HasColumnType("text");
+                    b.Property<string>("Name").IsRequired().HasColumnType("text");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.ToTable("Games");
+                });
+
+            modelBuilder.Entity("OpgaverAPI.Models.Highscore", b =>
+                {
+                    b.Property<string>("Id").HasColumnType("text");
+                    b.Property<DateTime>("AchievedAt").HasColumnType("timestamp with time zone");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("GameId").IsRequired().HasColumnType("text");
+                    b.Property<int>("Score").HasColumnType("integer");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("UserId").IsRequired().HasColumnType("text");
+                    b.HasKey("Id");
+                    b.HasIndex("GameId");
+                    b.HasIndex("UserId");
+                    b.ToTable("Highscores");
+                });
+
             modelBuilder.Entity("OpgaverAPI.Models.LolChampion", b =>
                 {
                     b.Property<string>("Id")
@@ -348,6 +374,26 @@ namespace OpgaverAPI.Migrations
                     b.Navigation("Origin")
                         .IsRequired();
                 });
+            modelBuilder.Entity("OpgaverAPI.Models.Highscore", b =>
+                {
+                    b.HasOne("OpgaverAPI.Models.Game", "Game")
+                        .WithMany("Highscores")
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpgaverAPI.Models.User", "User")
+                        .WithMany("Highscores")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Game");
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("OpgaverAPI.Models.Game", b => b.Navigation("Highscores"));
+            modelBuilder.Entity("OpgaverAPI.Models.User", b => b.Navigation("Highscores"));
 #pragma warning restore 612, 618
         }
     }

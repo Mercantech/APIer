@@ -25,6 +25,7 @@ namespace OpgaverAPI.Models
         public DateTime? UpdatedAt { get; set; }
 
         [BsonElement("secretKey")]
+        [Newtonsoft.Json.JsonIgnore, System.Text.Json.Serialization.JsonIgnore]
         public string? SecretKey { get; set; }
     }
 

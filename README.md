@@ -6,6 +6,27 @@ API’er med data til elevopgaver på tværs af hovedforløb.
 
 Den danske [API-reference](https://api-opgaver.mercantec.tech/docs/) samler vejledninger, parametre og kodeeksempler for begge backends. .NET-ruterne læses fra Swagger ved sidevisning. Ved ændringer i Go-ruterne opdateres deres [OpenAPI-fil](web/public/docs/go-openapi.json).
 
+## Løbende endpoint-tests
+
+[Endpoint-tests i GitHub Actions](https://github.com/Mercantech/APIer/actions/workflows/endpoint-tests.yml) har to kørsler.
+
+| Kørsel | Hvornår | Hvad undersøges |
+|---|---|---|
+| Produktionsopslag | Hver time 17 minutter over, ved push til `main` og ved manuel start | GET gennem den offentlige gateway, anonym adgang til beskyttede læseruter samt HEAD og OPTIONS. Hver rute har en forventet status. Læsetestene kontrollerer også felter, kendte værdier eller svarheaders. |
+| Isolerede API-flows | Ved push og pull requests til `main`, hver sjette time (00.17, 06.17, 12.17 og 18.17 UTC) og ved manuel start | Den aktuelle revision starter med egne databaser i Docker. Testene bruger fiktive brugere, spil, quizzer og køretøjer til at afprøve skrivning, login, API-nøgler og de beskyttede læsninger. |
+
+Prøv **Run workflow** på Actions-siden for at køre begge dele. Åbn kørselsresuméet for at se fejl. JSON-rapporterne ligger som artifacts i 14 dage. De offentlige testkald tæller med i platformens almindelige kaldsstatistik.
+
+Kør fra repoets rod med .NET 10. Integrationskørslen bruger desuden Docker Compose, Python 3 og Node.js.
+
+```sh
+dotnet run --project ops/endpoint-checks -- live
+python ops/endpoint-checks/integration/run.py
+dotnet run --project ops/endpoint-checks -- coverage artifacts/endpoint-checks/swagger.json
+```
+
+Ved en ny rute tilføjes en kontrakt i [produktionsopslagene](ops/endpoint-checks/public.json), [adgangstjekkene](ops/endpoint-checks/access.json) eller et passende isoleret testforløb. Suiten sammenholder operationernes HTTP-metode og ruteskabelon med C#-tjenestens Swagger og [Go-tjenestens ruteregister](go/routes.json). En manglende eller udgået test gør kørslen rød. Quizzer kan være tomme i produktion. Derfor testes et ukendt quiz-id dér, mens integrationstesten opretter og genlæser en rigtig testquiz.
+
 ## Arkitektur
 
 ```text

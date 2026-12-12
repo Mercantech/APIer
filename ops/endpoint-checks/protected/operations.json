@@ -1,0 +1,7 @@
+[
+  {"method":"POST","route":"/api/v1/motorregister/lookup"},
+  {"method":"GET","route":"/api/v1/motorregister/recent"},
+  {"method":"GET","route":"/api/v1/logging/overview"},
+  {"method":"GET","route":"/api/v1/logging/timelines"},
+  {"method":"GET","route":"/api/v1/logging/timelines/{id}"}
+]

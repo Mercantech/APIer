@@ -1,0 +1,79 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: checks
+      POSTGRES_DB: checks
+      POSTGRES_PASSWORD: ${PGPASSWORD:?}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "checks", "-d", "checks"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+
+  mongo:
+    image: mongo:7
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping:1}).ok"]
+      interval: 3s
+      timeout: 8s
+      retries: 40
+
+  minio:
+    build: ../../../ops/minio
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: checks
+      MINIO_ROOT_PASSWORD: ${PGPASSWORD:?}
+
+  # Upstream test records are reachable only inside this Compose project.
+  fixtures:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./fixtures.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${CHECKS_TMP:?}/sources:/data:ro
+      - ${CHECKS_TMP:?}/fixtures:/tls:ro
+    networks:
+      default:
+        aliases: [rickandmortyapi.com, swapi.info, raw.githubusercontent.com, raw.communitydragon.org]
+
+  api:
+    build: ../../..
+    depends_on:
+      postgres: {condition: service_healthy}
+      mongo: {condition: service_healthy}
+      fixtures: {condition: service_started}
+    environment:
+      ConnectionStrings__DefaultConnection: Host=postgres;Database=checks;Username=checks;Password=${PGPASSWORD:?}
+      ConnectionStrings__MongoDB: mongodb://mongo:27017
+      MongoDB__Database: checks
+      Jwt__Key: ${CHECKS_JWT_KEY:?}
+      Seed__ApiKey: ${CHECKS_SEED_KEY:?}
+      S3__SyncChampionsOnStartup: "false"
+      S3__SyncDemoImagesOnStartup: "false"
+      S3__InsecureDdragon: "false"
+      S3__ServiceUrl: http://minio:9000
+      S3__AccessKey: checks
+      S3__SecretKey: ${PGPASSWORD:?}
+
+  go:
+    build: ../../../go
+    environment:
+      DATABASE_URL: postgres://checks:${PGPASSWORD:?}@postgres/checks?sslmode=disable
+      SEED_API_KEY: ${CHECKS_SEED_KEY:?}
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  proxy:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./proxy.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [default, loopback]
+    ports:
+      - "127.0.0.1::80"
+    depends_on: [api, go]
+
+networks:
+  default:
+    internal: true
+  loopback: {}
