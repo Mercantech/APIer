@@ -3,9 +3,9 @@ name: HTTP-lektion
 on:
   push:
     branches: [main]
-    paths: ['web/public/teori/http/**', 'web/public/404.html', 'web/public/lost.*', 'web/nginx.conf', 'web/Dockerfile', 'ops/http-lesson/**', '.github/workflows/http-lesson.yml']
+    paths: ['web/public/teori/http/**', 'web/public/404.html', 'web/public/lost.*', 'web/public/500.html', 'web/nginx.conf', 'web/Dockerfile', 'gateway/**', 'ops/http-lesson/**', '.github/workflows/http-lesson.yml']
   pull_request:
-    paths: ['web/public/teori/http/**', 'web/public/404.html', 'web/public/lost.*', 'web/nginx.conf', 'web/Dockerfile', 'ops/http-lesson/**', '.github/workflows/http-lesson.yml']
+    paths: ['web/public/teori/http/**', 'web/public/404.html', 'web/public/lost.*', 'web/public/500.html', 'web/nginx.conf', 'web/Dockerfile', 'gateway/**', 'ops/http-lesson/**', '.github/workflows/http-lesson.yml']
   workflow_dispatch:
 
 permissions:
@@ -29,5 +29,5 @@ jobs:
           node --test ops/http-lesson/*.test.mjs
       - name: Pak elevprojektet ud, byg det, og kør klient og API
         run: python3 ops/http-lesson/dotnet.py
-      - name: Kontrollér tekanden og 404-siden i webcontaineren
+      - name: Kontrollér tekanden, fejlsider og gateway ved nedbrud
         run: bash ops/http-lesson/web.sh

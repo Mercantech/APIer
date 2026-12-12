@@ -2,16 +2,29 @@
 set -euo pipefail
 
 image=$(docker build -q ./web)
-container=$(docker run --rm -d -p 127.0.0.1::80 "$image")
-trap 'docker rm -f "$container" >/dev/null' EXIT
+gateway_image=$(docker build -q -f gateway/Dockerfile .)
+network=$(docker network create "apier-http-$$-$RANDOM")
+container=''
+gateway=''
+cleanup() {
+    if [[ -n "$gateway" ]]; then docker rm -f "$gateway" >/dev/null; fi
+    if [[ -n "$container" ]]; then docker rm -f "$container" >/dev/null; fi
+    docker network rm "$network" >/dev/null
+}
+trap cleanup EXIT
+# Keep the peer on the network during the outage so the gateway never sees
+# stale DNS. The second alias gives the API probe a closed port (5104).
+container=$(docker run --rm -d --network "$network" --network-alias apier-web \
+    --network-alias opgaver-api -p 127.0.0.1::80 "$image" sh -c 'nginx && exec sleep 600')
 base="http://$(docker port "$container" 80/tcp)"
 url="$base/teori/http/teapot"
 
 request() {
-    curl -siS --retry 5 --retry-connrefused --retry-delay 1 --max-time 5 "$@" | tr -d '\r'
+    curl -siS --retry-connrefused --retry-delay 1 --max-time 5 "$@" | tr -d '\r'
 }
 
-redirect=$(request "$url?test=1")
+# Only retry container startup, never retry intentional 5xx responses.
+redirect=$(request --retry 5 "$url?test=1")
 grep -q '^HTTP/1.1 301 ' <<<"$redirect"
 grep -Fiqx 'Location: /teori/http/teapot/?test=1' <<<"$redirect"
 
@@ -37,8 +50,14 @@ check_page() {
     response=$(request "$base$1")
     grep -q "^HTTP/1.1 $2 " <<<"$response"
     grep -Fq "$3" <<<"$response"
+    if (( $2 >= 500 )); then
+        grep -Fiqx 'Cache-Control: no-store' <<<"$response"
+        grep -Fiq 'Content-Type: text/html' <<<"$response"
+        grep -Fq "HTTP $2" <<<"$response"
+    fi
     response=$(request --head "$base$1")
     grep -q "^HTTP/1.1 $2 " <<<"$response"
+    if (( $2 >= 500 )); then grep -Fiqx 'Cache-Control: no-store' <<<"$response"; fi
 }
 
 for path in '/siden-findes-ikke?fra=test' /teori/forkert/side/ /demo/forkert /docs/ukendt /404/ /404.html; do
@@ -49,3 +68,20 @@ check_page /lost.js 200 'Content-Type: application/javascript'
 check_page / 200 'id="katalog"'
 check_page '/auth/callback?test=1' 200 'class="auth-callback"'
 check_page '/v1/docs/?fra=test' 301 'Location: /docs/?fra=test'
+
+for path in /500 /500/ /500.html; do check_page "$path" 500 '<main id="broken">'; done
+
+gateway=$(docker run --rm -d --network "$network" -p 127.0.0.1::80 "$gateway_image")
+base="http://$(docker port "$gateway" 80/tcp)"
+request --retry 5 "$base/" >/dev/null
+check_page /404/ 404 '<main id="lost">'
+check_page '/500/?test=1' 500 '<main id="broken">'
+api_response=$(request "$base/api/test")
+grep -q '^HTTP/1.1 502 ' <<<"$api_response"
+if grep -Fq '<main id="broken">' <<<"$api_response"; then
+    echo "Gateway replaced an API response with the web error page." >&2
+    exit 1
+fi
+
+docker exec "$container" nginx -s stop
+check_page / 502 '<main id="broken">'

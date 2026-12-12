@@ -237,7 +237,7 @@ export const codes = [
   entry(500, 'Internal Server Error', http('6.1'),
     'En uventet fejl på serveren forhindrede den i at gennemføre kaldet.',
     'En ubehandlet exception opstår under behandlingen af `POST /hold`. Fejlen kan være sket efter gemning i databasen.',
-    'Vis en neutral fejl med et sporings-id. Find hændelsen i serverens logs. Kontrollér resultatet, før du risikerer at oprette samme hold igen.', '', 'trace id intern serverfejl'),
+    'Vis en neutral fejl med et sporings-id. Find hændelsen i serverens logs. Kontrollér resultatet, før du risikerer at oprette samme hold igen.', '', 'trace id intern serverfejl brødrister toast'),
   entry(501, 'Not Implemented', http('6.2'),
     'Serveren understøtter ikke den funktionalitet, som kaldet kræver.',
     'En server kender slet ikke metoden PROPFIND og tilbyder ingen WebDAV-funktioner.',

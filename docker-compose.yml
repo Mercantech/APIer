@@ -9,8 +9,8 @@ x-dmr-logging: &dmr-logging
 services:
   gateway:
     build:
-      context: ./gateway
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: gateway/Dockerfile
     restart: unless-stopped
     networks: [default, ingress]
     depends_on:

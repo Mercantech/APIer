@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061c30">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Serveren kunne ikke vise siden. Se driftsstatus, eller læs om HTTP 500.">
+  <title>HTTP 500 | Internal Server Error | API-opgaver</title>
+  <link rel="icon" href="data:,">
+  <!-- This file is also served by the gateway when apier-web is unreachable. -->
+  <style>
+    /* Hallmark · shape: app screen · genre: playful · theme: blueprint (by request) · signature: toast from the server · v2.0.0 */
+    /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · keep a useful recovery path even with the website down */
+    /* Hallmark · waive 80 · this SVG is the interactive character · the server must eject real animated toast on command */
+    :root {
+      color-scheme: dark;
+      --ink: #061c30;
+      --sky: #0e4370;
+      --glow: #136488;
+      --grid: #91ddff10;
+      --line: #375875;
+      --panel: #103653;
+      --edge: #6899b9;
+      --text: #edf8ff;
+      --muted: #d3e6f4;
+      --cyan: #75e8fa;
+      --gold: #ffce7e;
+      --lit: #ffebbf;
+      --font: "DM Sans", "Segoe UI", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column;
+      background: var(--ink); color: var(--text); font: 1rem/1.5 var(--font);
+    }
+    [hidden] { display: none !important; }
+    a { color: var(--cyan); text-underline-offset: .23em; }
+    a:hover { color: var(--text); }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+    header { border-bottom: 1px solid var(--line); }
+    .mast, .stage { width: min(1192px, 92%); margin-inline: auto; }
+    .mast, .brand, nav, nav a { display: flex; align-items: center; }
+    .mast { gap: clamp(1.6rem, 5vw, 5rem); min-height: 64px; }
+    .brand { gap: .65rem; font-size: 1.16rem; font-weight: 750; color: var(--text); letter-spacing: -.045em; }
+    .brand svg { width: 32px; height: 32px; color: var(--cyan); padding: 4px; background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; }
+    nav { gap: clamp(.95rem, 2.25vw, 1.68rem); }
+    nav a { min-height: 42px; color: var(--muted); font-weight: 600; font-size: .94rem; }
+    header a { text-decoration: none; }
+    header a:hover { color: var(--cyan); }
+    main {
+      display: grid; align-items: center; flex: 1; padding-block: 2rem 4rem;
+      background:
+        linear-gradient(var(--grid) 1px, transparent 1px) center top / 24px 24px,
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px) center top / 24px 24px,
+        linear-gradient(var(--grid) 1px, transparent 1px) center top / 120px 120px,
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px) center top / 120px 120px,
+        radial-gradient(ellipse at 68% 50%, var(--glow), var(--sky) 28%, var(--ink) 82%);
+    }
+    .stage {
+      display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); align-items: center;
+      grid-template-areas: "title machine" "options machine";
+    }
+    .title { grid-area: title; align-self: end; }
+    .options { grid-area: options; align-self: start; }
+    h1 { font-size: clamp(1.8rem, 3.2vw, 2.75rem); line-height: 1.15; font-weight: 720; letter-spacing: -.045em; text-wrap: balance; }
+    h1, .number { margin: 0; min-width: 0; overflow-wrap: break-word; }
+    .number { display: block; font-size: clamp(7rem, 12vw, 10.5rem); font-variant-numeric: tabular-nums; letter-spacing: -.035em; color: var(--gold); line-height: 1.04; margin: 0 0 .06em -.04em; }
+    .joke { font-size: clamp(1rem, 1.58vw, 1.24rem); color: var(--text); margin: 1rem 0 .18rem; text-wrap: balance; }
+    #hint { color: var(--muted); font-size: 1rem; margin: 0; text-wrap: balance; }
+    .actions, .links { display: flex; align-items: center; flex-wrap: wrap; }
+    .actions { margin: 1.85rem 0 .65rem; gap: .75rem; }
+    .links { gap: .3rem 1.5rem; }
+    .links a { padding-block: .7rem; font-weight: 550; font-size: .95rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+      font: 650 1rem/1.25 var(--font); min-height: 48px; padding: .8rem 1.1rem;
+      border-radius: 8px; text-decoration: none; border: 1px solid transparent;
+      color: var(--ink); background: var(--gold);
+    }
+    .btn:hover { color: var(--ink); background: var(--lit); }
+    #roast { min-width: 9.25rem; cursor: pointer; color: var(--text); border-color: var(--edge); background: var(--panel); }
+    #roast:hover { border-color: var(--cyan); background: var(--sky); }
+    #roast:disabled { color: var(--muted); cursor: default; opacity: .7; }
+    .btn:active { transform: translateY(1px); }
+    #roast[data-playing] .slice-icon, #roast:not([data-playing]) .stop-icon { display: none; }
+    #machine { display: block; grid-area: machine; width: 100%; height: auto; overflow: visible; }
+    @media (max-width: 800px) {
+      main { padding-block: 1.75rem; }
+      .stage {
+        grid-template-areas: "title" "machine" "options"; grid-template-columns: minmax(0, 1fr);
+        justify-items: center; text-align: center;
+      }
+      h1 { font-size: clamp(1.38rem, 5vw, 2rem); }
+      .number { font-size: clamp(4.5rem, 17vw, 6rem); }
+      #machine { width: min(108%, 48svh, 510px); margin-block: .35rem; }
+      .actions, .links { justify-content: center; }
+      .actions { margin: 1.2rem 0 .25rem; gap: .55rem; }
+      .joke { margin-top: 0; }
+      #hint { font-size: .92rem; }
+    }
+    @media (max-width: 735px) {
+      .mast { flex-wrap: wrap; padding-top: .65rem; gap: .25rem; }
+      nav { width: 100%; justify-content: space-between; gap: 0; }
+    }
+    @media (max-width: 490px) {
+      nav { display: grid; grid-template-columns: repeat(3, 1fr); }
+      nav a { justify-content: center; min-height: 38px; }
+      .btn { padding: .65rem .82rem; gap: .45rem; font-size: .93rem; }
+      #roast { min-width: 8rem; }
+      .links { column-gap: 1rem; }
+      .links a { font-size: .88rem; }
+    }
+    @media (max-height: 670px) {
+      main { padding-block: 1rem; }
+      #machine { max-height: 75svh; }
+    }
+    @media (max-width: 800px) and (max-height: 670px) {
+      #machine { width: min(94%, 39svh); }
+      .number { font-size: 3.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="mast">
+      <a class="brand" href="/">
+        <!-- Same terminal icon as /ui/icons/terminal.svg, embedded for outages. -->
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 19h8" /> <path d="m4 17 6-6-6-6" /> </svg>
+        API-opgaver
+      </a>
+      <nav aria-label="Hovednavigation">
+        <a href="/#katalog">Katalog</a><a href="/demo/">Demoer</a><a href="/teori/">Teori</a>
+        <a href="/docs/">API-docs</a><a href="/stats/">Statistik</a><a href="/status/">Status</a>
+      </nav>
+    </div>
+  </header>
+  <main id="broken">
+    <div class="stage">
+      <div class="title">
+        <h1><span class="number">500</span> <span lang="en">Internal Server Error</span></h1>
+      </div>
+      <svg id="machine" viewBox="0 0 680 580" role="img" aria-labelledby="illustration" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round">
+        <title id="illustration">En lille server med lys i øjnene, der ved en fejl har ristet et stykke brød med kode på.</title>
+        <defs>
+          <linearGradient id="shell" x2=".12" y2="1">
+            <stop stop-color="#fffdf0"/><stop offset=".54" stop-color="#f8f2d9"/><stop offset="1" stop-color="#efc799"/>
+          </linearGradient>
+          <linearGradient id="frame" x2=".08" y2="1">
+            <stop stop-color="#9bf2ef"/><stop offset=".32" stop-color="#51bfcf"/><stop offset=".85" stop-color="#2b82aa"/><stop offset="1" stop-color="#165777"/>
+          </linearGradient>
+          <linearGradient id="steel" x2=".1" y2="1">
+            <stop stop-color="#295779"/><stop offset=".75" stop-color="#123657"/><stop offset="1" stop-color="#08233f"/>
+          </linearGradient>
+          <linearGradient id="red" x2=".2" y2="1">
+            <stop stop-color="#ffab61"/><stop offset=".45" stop-color="#ff6548"/><stop offset="1" stop-color="#b52d34"/>
+          </linearGradient>
+          <radialGradient id="inside" cx=".5" cy=".4" r=".7">
+            <stop stop-color="#19556b"/><stop offset="1" stop-color="#051e35"/>
+          </radialGradient>
+          <linearGradient id="crust" x2=".15" y2="1">
+            <stop stop-color="#ffb24c"/><stop offset=".55" stop-color="#e77428"/><stop offset="1" stop-color="#a34922"/>
+          </linearGradient>
+          <radialGradient id="baked" cy=".4" r=".65">
+            <stop stop-color="#fff2b0"/><stop offset=".62" stop-color="#ffcf77"/><stop offset="1" stop-color="#f0933c"/>
+          </radialGradient>
+          <clipPath id="slot"><path d="M70 -60 H600 V248 H70Z"/></clipPath>
+          <path id="spark" d="M0 -15 Q2 -2 12 0 Q2 2 0 15 Q-2 2 -12 0 Q-2 -2 0 -15Z"/>
+          <path id="puff" d="M-25 16 C-62 9 -52 -35 -21 -31 C-9 -68 43 -48 36 -15 C62 -4 49 29 22 19 C10 43 -23 37 -25 16Z"/>
+          <g id="vent" stroke="#09243e" stroke-width="6">
+            <path d="M0 0 v13 M11 0 v13 M22 0 v13 M33 0 v13 M44 0 v13"/>
+          </g>
+          <g id="bolt">
+            <circle r="6" fill="#6ba6b7" stroke="#193451" stroke-width="3"/>
+            <path d="M-2 2 L2 -2" stroke="#e2fcff" stroke-width="2"/>
+          </g>
+          <g id="bay">
+            <rect width="336" height="43" rx="11" fill="url(#steel)" stroke="#071a33" stroke-width="5"/>
+            <rect x="14" y="12" width="120" height="19" rx="5" fill="#061c32"/>
+            <path d="M21 19 H126" stroke="#508baa" stroke-width="4"/>
+            <use href="#vent" x="156" y="15"/>
+            <use href="#vent" x="222" y="15"/>
+            <circle cx="298" cy="21" r="6" fill="#79ffdc"/>
+            <circle cx="318" cy="21" r="6" fill="#ffce6b"/>
+          </g>
+        </defs>
+
+        <!-- The calibration marks stay still when the machine jumps. -->
+        <g fill="none" stroke="#92e2ff">
+          <circle cx="338" cy="307" r="256" opacity=".28" stroke-dasharray="7 8"/>
+          <circle cx="338" cy="307" r="229" opacity=".14"/>
+          <path d="M18 238 H662 M33 520 H648 M338 18 V564" opacity=".23"/>
+          <path d="M60 231 v14 m-7 -7 h14 M610 231 v14 m-7 -7 h14 M65 513 v14 m-7 -7 h14 M610 513 v14 m-7 -7 h14 M330 50 h16 M330 563 h16" opacity=".78"/>
+        </g>
+        <g fill="#ffcf78">
+          <use href="#spark" transform="translate(145 160) scale(1.25)"/>
+          <use href="#spark" x="590" y="177"/>
+          <use href="#spark" transform="translate(575 478) scale(.8)"/>
+          <use href="#spark" transform="translate(80 310) scale(.72)"/>
+        </g>
+        <g fill="#acecff">
+          <use href="#spark" transform="translate(523 92) scale(.68)"/>
+          <use href="#spark" transform="translate(634 356) scale(.8)"/>
+          <use href="#spark" x="38" y="420"/>
+          <circle cx="193" cy="94" r="3"/><circle cx="562" cy="156" r="2"/><circle cx="115" cy="186" r="2"/>
+        </g>
+        <ellipse id="shadow" cx="341" cy="522" rx="234" ry="25" fill="#02172d" opacity=".6"/>
+        <g id="unit">
+          <!-- Power cord and lever -->
+          <defs><path id="cord" d="M164 471 C41 545 26 396 81 405 Q112 411 106 372" fill="none"/></defs>
+          <use href="#cord" stroke="#041933" stroke-width="20"/>
+          <use href="#cord" stroke="#346686" stroke-width="9"/>
+          <g id="plug" transform="translate(-21 0) rotate(-25 126 378)" stroke="#061d37">
+            <path d="M115 342 V322 M138 342 V322" stroke-width="12"/>
+            <path d="M115 342 V322 M138 342 V322" stroke="#d8f6f9" stroke-width="6"/>
+            <path d="M104 342 H149 V355 Q149 372 127 375 Q104 372 104 355Z" fill="url(#crust)" stroke-width="5"/>
+            <rect x="100" y="335" width="53" height="12" rx="5" fill="#fcb851" stroke-width="4"/>
+            <path d="M114 362 h24" stroke="#bb5e2e" stroke-width="4"/>
+          </g>
+          <rect x="523" y="282" width="39" height="168" rx="17" fill="url(#steel)" stroke="#051e3a" stroke-width="6"/>
+          <path d="M551 303 V425" stroke="#031e33" stroke-width="10"/>
+          <g id="lever" stroke="#071e39" stroke-width="5">
+            <rect x="550" y="294" width="42" height="19" rx="8" fill="url(#shell)"/>
+            <rect x="570" y="281" width="46" height="45" rx="14" fill="url(#red)"/>
+            <path d="M579 296 Q579 290 585 290 H599" fill="none" stroke="#ffdc96" stroke-width="5"/>
+          </g>
+          <g fill="url(#steel)" stroke="#041a31" stroke-width="6">
+            <rect x="180" y="482" width="69" height="41" rx="13"/>
+            <rect x="429" y="482" width="69" height="41" rx="13"/>
+          </g>
+          <path d="M146 296 Q145 268 165 243 L188 222 Q196 214 210 214 H470 Q482 214 492 222 L520 249 Q534 264 534 295Z"
+            fill="url(#frame)" stroke="#061e38" stroke-width="7"/>
+          <path d="M191 239 H482" stroke="#d3fcf4" stroke-width="28"/>
+          <path d="M191 239 H482" stroke="#122d43" stroke-width="20"/>
+          <path id="heater" d="M191 241 H482" stroke="#ff7850" stroke-width="8" opacity=".35"/>
+
+          <g id="steam" stroke="#fef4d4" fill="none" stroke-width="6" opacity=".74">
+            <path d="M209 213 C176 183 228 173 198 139 M466 208 C499 182 454 161 483 134"/>
+            <path d="M503 187 C520 168 502 161 513 149" opacity=".54"/>
+          </g>
+          <g id="clouds" opacity="0" fill="#daf7ff" stroke="#92ceea" stroke-width="3">
+            <use id="left-cloud" href="#puff" x="203" y="238"/>
+            <use id="right-cloud" href="#puff" x="475" y="238"/>
+          </g>
+
+          <g clip-path="url(#slot)">
+            <g id="toast" transform="translate(337 189) rotate(-6)">
+              <path d="M-77 -16 C-127 -39 -92 -100 -29 -81 Q6 -94 36 -79 C104 -90 117 -28 80 -16
+                L77 59 Q76 76 60 76 H-61 Q-77 76 -77 60Z" fill="url(#crust)" stroke="#532b24" stroke-width="6"/>
+              <path d="M-63 -24 C-105 -43 -76 -80 -28 -68 Q8 -80 35 -66 C78 -76 100 -36 66 -25
+                L63 50 Q63 62 50 62 H-51 Q-64 62 -64 50Z" fill="url(#baked)" stroke="#ffde8c" stroke-width="4"/>
+              <path d="M-79 -53 q8 -17 32 -14 M-16 -72 q15 -4 30 1" stroke="#fff1ba" fill="none" stroke-width="6"/>
+              <g fill="#c77431">
+                <circle cx="-44" cy="-41" r="3"/><circle cx="-27" cy="-49" r="4"/>
+                <circle cx="42" cy="-45" r="2.5"/><circle cx="47" cy="35" r="3.5"/>
+                <circle cx="-50" cy="32" r="3"/><circle cx="-40" cy="41" r="2"/>
+              </g>
+              <g id="stamp" fill="#873f22" transform="translate(0 -5)">
+                <path d="M-26 -16 L-45 0 -26 16 M10 -25 L-9 25 M26 -16 L45 0 26 16"
+                  fill="none" stroke="#873f22" stroke-width="10"/>
+                <text y="17" text-anchor="middle" font-size="52" font-weight="800" opacity="0">404</text>
+                <path opacity="0" d="M0 30 L-28 4 C-56 -26 -15 -45 0 -21 C18 -45 55 -22 27 5Z"/>
+                <text y="17" text-anchor="middle" font-size="52" font-weight="800" opacity="0">418</text>
+              </g>
+            </g>
+          </g>
+
+          <!-- The top lip overlaps the bread as it drops below the slot. -->
+          <rect x="144" y="249" width="388" height="255" rx="33" fill="url(#frame)" stroke="#061d37" stroke-width="7"/>
+          <path d="M170 256 H505" stroke="#c1fcfb" stroke-width="6"/>
+          <rect x="150" y="254" width="369" height="235" rx="26" fill="url(#shell)" stroke="#164967" stroke-width="4"/>
+          <path d="M160 285 Q160 264 182 264 H477" fill="none" stroke="#fffef3" stroke-width="7"/>
+          <g fill="#205476">
+            <use href="#bolt" x="170" y="273"/><use href="#bolt" x="500" y="273"/>
+          </g>
+          <rect x="183" y="271" width="244" height="109" rx="26" fill="#87b5b6" stroke="#123352" stroke-width="5"/>
+          <rect x="191" y="280" width="228" height="91" rx="20" fill="url(#inside)" stroke="#06192e" stroke-width="4"/>
+          <path d="M201 304 Q201 290 215 290 H267 M281 290 H288" fill="none" stroke="#59899c" stroke-width="4"/>
+
+          <g id="face">
+            <g id="eyes" fill="#9ffff1">
+              <rect x="241" y="303" width="22" height="35" rx="11"/>
+              <rect x="347" y="303" width="22" height="35" rx="11"/>
+              <rect x="247" y="307" width="9" height="11" rx="4" fill="white"/>
+              <rect x="353" y="307" width="9" height="11" rx="4" fill="white"/>
+            </g>
+            <path id="crossed" opacity="0" d="M240 309 l24 23 M264 309 l-24 23 M346 309 l24 23 M370 309 l-24 23"
+              stroke="#ff9d67" stroke-width="9"/>
+            <g stroke="#ff9a87" stroke-width="5">
+              <path d="M228 342 l-4 6 M239 342 l-4 6 M375 342 l-4 6 M386 342 l-4 6"/>
+            </g>
+            <g id="mouth" stroke="#9ffff1" stroke-width="6" fill="none">
+              <path d="M286 336 Q305 359 324 336"/>
+              <path opacity="0" d="M284 346 l10 -7 11 7 11 -7 10 7"/>
+              <ellipse opacity="0" cx="305" cy="341" rx="10" ry="12"/>
+            </g>
+          </g>
+          <g transform="translate(470 313)">
+            <circle r="26" fill="#19536b" stroke="#113453" stroke-width="4"/>
+            <circle r="20" fill="url(#red)" stroke="#9c3133" stroke-width="3"/>
+            <path d="M0 -12 V-2 M-8 -7 A11 11 0 1 0 8 -7" fill="none" stroke="#fff2cd" stroke-width="4"/>
+          </g>
+          <g id="lights" fill="#27ae97" stroke="#103e53" stroke-width="3">
+            <circle cx="451" cy="361" r="6.5"/>
+            <circle cx="470" cy="361" r="6.5" fill="#ffb342"/>
+            <circle cx="489" cy="361" r="6.5" fill="#ff6146"/>
+          </g>
+          <use href="#bay" x="166" y="389"/>
+          <use href="#bay" x="166" y="437"/>
+          <g id="alarm" stroke="#ffbe64" fill="none" stroke-width="7" opacity="0">
+            <path d="M118 290 l-32 -18 M135 267 l-24 -29 M559 248 l24 -26 M575 267 l33 -9"/>
+          </g>
+        </g>
+
+        <g id="crumbs" fill="#ffcf78" stroke="#ce692a" stroke-width="2" opacity="0">
+          <rect x="-5" y="-5" width="10" height="10" rx="3"/>
+          <path d="M-6 2 L3 -8 6 6Z"/>
+          <circle r="4"/><rect x="-6" y="-4" width="12" height="8" rx="3"/>
+          <path d="M-5 5 L-3 -5 7 -4 5 5Z"/>
+          <circle r="5"/>
+        </g>
+      </svg>
+      <div class="options">
+        <p class="joke">Du bad om en side. Serveren lavede toast.</p>
+        <p id="hint">Siden kunne ikke vises. Prøv igen om lidt.</p>
+        <div class="actions">
+          <a id="exit" class="btn" href="/#katalog">Til kataloget</a>
+          <button id="roast" class="btn" type="button" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path class="slice-icon" d="M5 10 C-2 4 7 2 12 3 C18 2 26 5 19 10 V19 Q19 21 17 21 H7 Q5 21 5 19Z M9 10 H15 M9 14 H13"/>
+              <rect class="stop-icon" x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>
+            </svg>
+            <span>Rist igen</span>
+          </button>
+        </div>
+        <div class="links">
+          <a href="/teori/http/#kode-500">Hvad betyder HTTP 500?</a>
+          <a href="/status/">Driftsstatus</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const get = id => document.getElementById(id);
+    const exit = get('exit');
+    const control = get('roast');
+    const statusCode = document.querySelector('.number').textContent;
+    if (statusCode === '500' && /^\/500(?:\/|\.html)?$/.test(location.pathname)) {
+      get('hint').textContent = 'Demoen sender et rigtigt HTTP 500-svar.';
+    } else {
+      const hints = {
+        502: 'Gatewayen fik ikke et gyldigt svar fra webserveren.',
+        503: 'Serveren er midlertidigt utilgængelig.',
+        504: 'Webserveren nåede ikke at svare i tide.'
+      };
+      if (hints[statusCode]) get('hint').textContent = hints[statusCode];
+      // Navigate only on request, as a GET. Never replay a form submission.
+      exit.href = location.href.split('#')[0];
+      exit.textContent = 'Prøv igen';
+    }
+
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const move = (id, value) => get(id).setAttribute('transform', value);
+    const fade = (id, value) => get(id).setAttribute('opacity', value);
+    const show = (id, index) => {
+      Array.from(get(id).children).forEach((part, i) => part.setAttribute('opacity', i === index ? 1 : 0));
+    };
+    const trajectories = [[-189, 121], [-128, 183], [-71, 162], [97, 174], [157, 125], [194, 73]];
+    let frame;
+    let stamp = 0;
+
+    function pose(t) {
+      const progress = (from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)));
+      const ease = (from, to) => {
+        const x = progress(from, to);
+        return x * x * (3 - 2 * x);
+      };
+      const wave = (from, to) => Math.sin(Math.PI * progress(from, to));
+      const loading = ease(280, 740) - ease(1600, 1740);
+      const strain = ease(650, 1290) - ease(1500, 1670);
+      const shake = strain * Math.sin(t / 23);
+      const jump = wave(1610, 2000);
+      const impact = wave(2000, 2270);
+      const look = ease(1630, 1840) - ease(3150, 3610);
+
+      // Feet stay planted as the spring compresses, then the whole case hops.
+      const squash = 1 - .055 * strain - .05 * impact;
+      move('unit', `translate(${4 * shake} ${521 - 21 * jump}) rotate(${1.4 * shake - 3 * jump} 337 -200) scale(1 ${squash}) translate(0 -521)`);
+      move('plug', `translate(-21 0) rotate(${-25 - 21 * jump + 10 * impact + 7 * shake} 126 378)`);
+      move('lever', `translate(0 ${118 * loading + 8 * wave(1770, 1920)})`);
+      fade('shadow', .6 - .3 * jump);
+      fade('heater', .35 + .65 * loading);
+      fade('lights', 1 - .68 * Math.abs(shake));
+      fade('alarm', strain);
+
+      // The toast follows a parabola, with two diminishing bounces back in the slot.
+      const arc = (from, to) => {
+        const x = progress(from, to);
+        return 4 * x * (1 - x);
+      };
+      const flight = arc(1790, 2940);
+      const lift = 89 * flight + 23 * arc(2940, 3280) + 6 * arc(3280, 3450);
+      const turn = 16 * flight - 7 * wave(2940, 3280);
+      const y = 189 + 162 * (ease(280, 740) - ease(1610, 1790)) - lift;
+      move('toast', `translate(${337 + 26 * flight} ${y}) rotate(${-6 + turn + 6 * loading})`);
+      show('stamp', stamp);
+      fade('steam', .74 * (1 - ease(0, 430) + ease(3050, 4040)));
+      move('steam', `translate(0 ${-33 * ease(0, 600) + 49 * ease(2700, 3050) - 16 * ease(3050, 4040)})`);
+
+      const burst = ease(1620, 2400);
+      fade('clouds', ease(1620, 1760) - ease(1840, 2400));
+      for (const [id, direction, x] of [['left-cloud', -1, 203], ['right-cloud', 1, 475]]) {
+        move(id, `translate(${x + 62 * direction * burst} ${238 - 108 * burst}) scale(${.4 + .95 * burst}) translate(${-x} -238)`);
+      }
+      const crumbs = progress(1710, 2710);
+      fade('crumbs', ease(1710, 1830) - ease(2330, 2710));
+      trajectories.forEach(([dx, dy], i) => {
+        const x = 337 + Math.sign(dx) * 67 + dx * crumbs;
+        const y = 231 - dy * arc(1710, 2710) + 94 * crumbs ** 2;
+        get('crumbs').children[i].setAttribute('transform', `translate(${x} ${y}) rotate(${i * 32 + 450 * crumbs})`);
+      });
+
+      const blink = 1 - .97 * (wave(115, 245) + wave(3480, 3640));
+      const panic = t > 890 && t < 1690;
+      fade('eyes', panic ? 0 : 1);
+      fade('crossed', panic ? 1 : 0);
+      move('eyes', `translate(${8 * look} ${320 - 9 * look}) scale(1 ${blink}) translate(0 -320)`);
+      show('mouth', t < 520 || t >= 3270 ? 0 : t < 1690 ? 1 : 2);
+    }
+
+    function stop() {
+      cancelAnimationFrame(frame);
+      pose(0);
+      delete control.dataset.playing;
+      control.querySelector('span').textContent = 'Rist igen';
+    }
+
+    function roast() {
+      const start = performance.now();
+      control.dataset.playing = 'true';
+      control.querySelector('span').textContent = 'Stop';
+      function draw(now) {
+        const t = now - start;
+        if (t >= 4100) return stop();
+        pose(t);
+        frame = requestAnimationFrame(draw);
+      }
+      frame = requestAnimationFrame(draw);
+    }
+
+    control.hidden = false;
+    control.addEventListener('click', () => {
+      if (control.dataset.playing) return stop();
+      stamp = (stamp + 1) % get('stamp').children.length;
+      roast();
+    });
+    motion.addEventListener('change', stop);
+    if (!motion.matches) roast();
+  </script>
+</body>
+</html>

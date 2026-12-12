@@ -2,6 +2,11 @@ import {codes, lookupCodes} from './codes-data.js';
 import {scenarios} from './engine.js';
 
 const simulator = new Set(scenarios.map(scenario => scenario.status));
+const demos = new Map([
+  [404, ['Mød rumkatten på 404-siden', '/404/']],
+  [418, ['Besøg tekanden', './teapot/']],
+  [500, ['Prøv serverens brødrister', '/500/']]
+]);
 const families = ['Alle', 'Information', 'Succes', 'Omdirigering', 'Klientfejl', 'Serverfejl'];
 const browser = document.getElementById('code-browser');
 browser.innerHTML = `
@@ -64,8 +69,8 @@ function showDetail(item) {
     element('h4', 'Det kan du gøre'), description(action));
 
   const links = element('div', '', 'cb-links');
-  if (code === 404 || code === 418) {
-    const demo = code === 404 ? link('Mød rumkatten på 404-siden', '/404/') : link('Besøg tekanden', './teapot/');
+  if (demos.has(code)) {
+    const demo = link(...demos.get(code));
     demo.className = 'cb-demo';
     links.append(demo);
   }
