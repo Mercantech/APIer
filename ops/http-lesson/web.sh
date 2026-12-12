@@ -20,11 +20,17 @@ base="http://$(docker port "$container" 80/tcp)"
 url="$base/teori/http/teapot"
 
 request() {
-    curl -siS --retry-connrefused --retry-delay 1 --max-time 5 "$@" | tr -d '\r'
+    curl -siS --max-time 5 "$@" | tr -d '\r'
 }
 
-# Only retry container startup, never retry intentional 5xx responses.
-redirect=$(request --retry 5 "$url?test=1")
+# Docker can publish a port before nginx accepts requests (reset or refusal).
+# Wait on the healthy catalog, never retry an intentional error response.
+wait_ready() {
+    curl -fsS --retry 5 --retry-all-errors --retry-delay 1 --max-time 5 "$base/" >/dev/null
+}
+
+wait_ready
+redirect=$(request "$url?test=1")
 grep -q '^HTTP/1.1 301 ' <<<"$redirect"
 grep -Fiqx 'Location: /teori/http/teapot/?test=1' <<<"$redirect"
 
@@ -73,7 +79,7 @@ for path in /500 /500/ /500.html; do check_page "$path" 500 '<main id="broken">'
 
 gateway=$(docker run --rm -d --network "$network" -p 127.0.0.1::80 "$gateway_image")
 base="http://$(docker port "$gateway" 80/tcp)"
-request --retry 5 "$base/" >/dev/null
+wait_ready
 check_page /404/ 404 '<main id="lost">'
 check_page '/500/?test=1' 500 '<main id="broken">'
 api_response=$(request "$base/api/test")
